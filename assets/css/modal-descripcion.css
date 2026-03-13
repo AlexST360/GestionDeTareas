@@ -1,0 +1,78 @@
+/* ===== Modal de descripción — Brand Guide 2026 ===== */
+.desc-container {
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+}
+.desc-limitada {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  line-height: 1.4;
+  color: rgba(255,255,255,0.65);
+}
+.ver-mas {
+  margin-top: 4px;
+  align-self: flex-start;
+  color: #309499;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.ver-mas:hover { text-decoration: underline; }
+
+/* ===== Modal ===== */
+.modal {
+  position: fixed;
+  z-index: 2000;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.65);
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+.modal-content {
+  background: #160a55;
+  color: #fff;
+  padding: 30px;
+  border-radius: 20px;
+  max-width: 600px;
+  width: 90%;
+  position: relative;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 56px rgba(0,0,0,0.55);
+  border: 1px solid rgba(48,148,153,0.28);
+  font-family: 'Jost', 'Segoe UI', sans-serif;
+}
+.modal-content h3 {
+  color: #4db8bd;
+  margin-bottom: 14px;
+  font-size: 17px;
+  font-weight: 800;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+.modal-content #contenidoModal {
+  text-align: left;
+  line-height: 1.85;
+  white-space: pre-line;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  color: rgba(255,255,255,0.85);
+}
+.close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-size: 24px;
+  cursor: pointer;
+  color: rgba(255,255,255,0.55);
+  transition: color 0.3s ease;
+}
+.close:hover { color: #4db8bd; }

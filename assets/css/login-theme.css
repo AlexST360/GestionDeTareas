@@ -1,0 +1,315 @@
+/* ============================================================
+   LOGIN — Brand Guide 2026 — Light Theme — Fuentes Bros
+   ============================================================ */
+
+body {
+  font-family: 'Jost', 'Segoe UI', sans-serif;
+  margin: 0;
+  background: #EEF2F7;
+}
+
+/* ── Layout split-screen ───────────────────────────────── */
+.login-wrap {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* ══════════════════════════════════════════════════════════
+   PANEL IZQUIERDO — dark navy con patrón geométrico
+   ══════════════════════════════════════════════════════════ */
+.login-left {
+  flex: 1;
+  background: linear-gradient(145deg, #1a2b5e 0%, #0f1e3d 60%, #0a1628 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 64px;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+
+/* ══════════════════════════════════════════════════════════
+   LÍNEAS ANIMADAS DE FONDO
+   ══════════════════════════════════════════════════════════ */
+.login-geo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+/* Glows ambientales */
+.geo-glow-tr {
+  position: absolute;
+  top: -100px; right: -100px;
+  width: 420px; height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(46,196,182,0.13) 0%, transparent 65%);
+}
+.geo-glow-bl {
+  position: absolute;
+  bottom: -80px; left: -80px;
+  width: 340px; height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(46,196,182,0.07) 0%, transparent 65%);
+}
+
+/* Línea base */
+.geo-line {
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  height: 1px;
+  transform-origin: left center;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(46,196,182,0.35) 30%,
+    rgba(46,196,182,0.50) 50%,
+    rgba(46,196,182,0.35) 70%,
+    transparent 100%
+  );
+}
+
+/* Animación de barrido suave */
+@keyframes line-sweep {
+  0%   { transform: translateY(var(--start-y)) rotate(var(--angle)) scaleX(0.4); opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translateY(var(--end-y))   rotate(var(--angle)) scaleX(0.4); opacity: 0; }
+}
+
+.geo-line.l1 {
+  --angle: -18deg; --start-y: -80px; --end-y: 110vh;
+  top: 0; height: 1px;
+  animation: line-sweep 12s ease-in-out infinite;
+  animation-delay: 0s;
+}
+.geo-line.l2 {
+  --angle: -18deg; --start-y: -80px; --end-y: 110vh;
+  top: 0; height: 2px; opacity: 0.6;
+  background: linear-gradient(90deg, transparent 0%, rgba(46,196,182,0.20) 30%, rgba(200,214,240,0.30) 50%, rgba(46,196,182,0.20) 70%, transparent 100%);
+  animation: line-sweep 17s ease-in-out infinite;
+  animation-delay: -5s;
+}
+.geo-line.l3 {
+  --angle: -18deg; --start-y: -80px; --end-y: 110vh;
+  top: 0; height: 1px;
+  animation: line-sweep 9s ease-in-out infinite;
+  animation-delay: -3s;
+}
+.geo-line.l4 {
+  --angle: -25deg; --start-y: -120px; --end-y: 120vh;
+  top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 40%, rgba(255,255,255,0.14) 50%, rgba(255,255,255,0.08) 60%, transparent 100%);
+  animation: line-sweep 14s ease-in-out infinite;
+  animation-delay: -8s;
+}
+.geo-line.l5 {
+  --angle: -12deg; --start-y: -60px; --end-y: 110vh;
+  top: 0; height: 1.5px;
+  animation: line-sweep 20s ease-in-out infinite;
+  animation-delay: -11s;
+}
+.geo-line.l6 {
+  --angle: -22deg; --start-y: -100px; --end-y: 115vh;
+  top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.05) 40%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.05) 60%, transparent 100%);
+  animation: line-sweep 16s ease-in-out infinite;
+  animation-delay: -14s;
+}
+
+/* ── Logo — esquina superior izquierda ── */
+.login-brand {
+  position: absolute;
+  top: -30px;
+  left: 56px;
+  z-index: 1;
+}
+
+.login-logo-img {
+  display: block;
+  height: 280px;
+  width: auto;
+  border-radius: 4px;
+  filter: brightness(1.08) drop-shadow(0 4px 16px rgba(46,196,182,0.20));
+}
+
+.login-tagline {
+  font-size: 52px;
+  font-weight: 700;
+  color: white;
+  line-height: 1.15;
+  margin-bottom: 22px;
+  letter-spacing: -1px;
+  position: relative;
+  z-index: 1;
+}
+.login-tagline span { color: #2ec4b6; }
+
+.login-desc {
+  font-size: 16px;
+  color: rgba(200,214,240,0.75);
+  line-height: 1.75;
+  max-width: 380px;
+  position: relative;
+  z-index: 1;
+  font-weight: 400;
+}
+
+/* ══════════════════════════════════════════════════════════
+   PANEL DERECHO — blanco, formulario
+   ══════════════════════════════════════════════════════════ */
+.login-right {
+  width: 460px;
+  min-width: 460px;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 52px;
+  box-shadow: -4px 0 24px rgba(26,43,94,0.08);
+}
+
+.login-form-wrap {
+  width: 100%;
+  max-width: 340px;
+}
+
+.login-form-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f1e3d;
+  margin-bottom: 6px;
+}
+.login-form-sub {
+  font-size: 13.5px;
+  color: #4a5f82;
+  margin-bottom: 36px;
+}
+
+/* Alertas */
+.alerta {
+  background: rgba(232,69,69,0.06);
+  border: 1.5px solid rgba(232,69,69,0.22);
+  border-left: 3.5px solid #e84545;
+  color: #9b1c1c;
+  padding: 11px 14px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+/* Campos */
+.campo { margin-bottom: 18px; }
+.campo label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4a5f82;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+  letter-spacing: 0.2px;
+}
+.campo label i { color: #2ec4b6; font-size: 12px; }
+.campo input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid #D8E2EE;
+  border-radius: 6px;
+  background: #F8FAFC;
+  color: #0f1e3d;
+  font-family: 'Jost', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.15s ease;
+  box-sizing: border-box;
+}
+.campo input::placeholder { color: #8899bb; }
+.campo input:focus {
+  border-color: #2ec4b6;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(46,196,182,0.10);
+}
+
+/* Ojito */
+.password-wrapper { position: relative; }
+.toggle-password {
+  position: absolute;
+  right: 10px; top: 50%;
+  transform: translateY(-50%);
+  background: #F0F4F8;
+  border: 1.5px solid #D8E2EE;
+  border-radius: 6px;
+  width: 30px; height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  color: #8899bb;
+  transition: all 0.15s ease;
+}
+.toggle-password:hover {
+  background: rgba(46,196,182,0.08);
+  border-color: #2ec4b6;
+  color: #2ec4b6;
+}
+
+/* Botón ingresar */
+.boton-login {
+  background: #1a2b5e;
+  color: #fff;
+  font-family: 'Jost', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.3px;
+  border: none;
+  border-radius: 6px;
+  padding: 13px 20px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 8px;
+  transition: all 0.15s ease;
+}
+.boton-login:hover {
+  background: #243d7a;
+  box-shadow: 0 4px 14px rgba(26,43,94,0.25);
+  transform: translateY(-1px);
+}
+
+.login-footer {
+  margin-top: 32px;
+  font-size: 12px;
+  color: #8899bb;
+  text-align: center;
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .login-left { display: none; }
+  .login-right {
+    width: 100%;
+    min-width: unset;
+    padding: 48px 32px;
+    box-shadow: none;
+    justify-content: center;
+    background: #EEF2F7;
+  }
+  .login-form-wrap {
+    background: white;
+    padding: 36px 28px;
+    border-radius: 14px;
+    border: 1.5px solid #D8E2EE;
+    box-shadow: 0 4px 12px rgba(26,43,94,0.08);
+    max-width: 400px;
+    width: 100%;
+  }
+}

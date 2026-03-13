@@ -1,0 +1,34 @@
+# Configuración / credenciales
+/config/config.php
+/app/config/config.php
+/config/db.php
+.env
+
+# Backups (generados automáticamente, no van en Git)
+/backups/
+
+# Logs de runtime
+*.log
+error_log
+/error_log
+/views/error_log
+/app/controllers/error_log
+/app/tools/error_log
+
+# Archivos de prueba y temporales
+test_backup.php
+/tmp/
+
+# Archivos de diseño/referencia (no son código del sistema)
+fuentes-bros-briefing.docx
+fuentes-bros-sistema-completo.html
+
+# Dependencias
+/vendor/
+/uploads/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

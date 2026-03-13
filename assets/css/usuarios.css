@@ -1,0 +1,98 @@
+/* ============================================================
+   USUARIOS — Brand Guide 2026 — Light Theme — Fuentes Bros
+   ============================================================ */
+
+.usuarios-list,
+.usuarios-container {
+  color: var(--text);
+  font-family: 'Jost', 'Segoe UI', sans-serif;
+}
+
+/* Tabla */
+.table-container {
+  background: #FFFFFF;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  margin-top: 4px;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--text);
+  font-family: 'Jost', sans-serif;
+  font-size: 14.5px;
+}
+.table th {
+  background: #F5F8FC;
+  color: var(--text-muted, var(--text-soft));
+  text-align: left;
+  padding: 11px 16px;
+  border-bottom: 1.5px solid var(--border);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary, var(--text));
+  font-size: 13.5px;
+}
+.table tr:last-child td { border-bottom: none; }
+.table tbody tr { transition: background var(--ease); }
+.table tbody tr:hover { background: #F6F9FC; }
+
+/* Role chips */
+.user-role-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.role-admin   { background: rgba(26,43,94,0.08); color: var(--n); }
+.role-lider   { background: #F3F0FF; color: #6d28d9; }
+.role-usuario { background: #F0F4F8; color: var(--text-soft); }
+
+/* Acciones */
+.acciones,
+.table td .actions { text-align: center; }
+
+.btn-sm {
+  padding: 6px 13px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  margin: 0 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--ease);
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+  gap: 5px;
+  background: #fff;
+  color: var(--text-mid);
+}
+.btn-sm:hover { border-color: var(--t); color: var(--t); }
+
+.btn-edit { color: var(--td); border-color: rgba(46,196,182,0.30); }
+.btn-edit:hover { background: var(--t); color: #fff; border-color: var(--t); }
+
+.btn-reset { color: var(--text-mid); }
+.btn-reset:hover { border-color: var(--n); color: var(--n); }
+
+.btn-delete { color: var(--rojo); border-color: rgba(232,69,69,0.25); background: #FEE8E8; }
+.btn-delete:hover { background: var(--rojo); color: #fff; border-color: var(--rojo); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .table th,
+  .table td { font-size: 13px; padding: 8px; }
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+}
