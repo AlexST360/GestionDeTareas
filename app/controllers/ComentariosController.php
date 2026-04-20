@@ -1,6 +1,6 @@
 <?php
 // ========================================================================
-// Controlador de Comentarios - Sistema Fuentes Bros
+// Controlador de Comentarios - TaskFlow
 // ========================================================================
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -12,13 +12,13 @@ require_once __DIR__ . '/../models/ComentarioModel.php';
 
 // Solo aceptamos POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: /SystemFntsBro/views/panel.php');
+    header('Location: /taskflow/views/panel.php');
     exit;
 }
 
 // Validar login
 if (!isset($_SESSION['usuario_nombre'])) {
-    die("Error: debes iniciar sesión para comentar.");
+    error_app("Sin sesión", "Debes iniciar sesión.", 403);
 }
 
 // Datos del formulario
@@ -31,14 +31,14 @@ $usuarioNombre = $_SESSION['usuario_nombre'];
 
 // Validación básica
 if ($tareaId <= 0 || $texto === '') {
-    die("Error: datos incompletos.");
+    error_app("Datos incompletos", "Datos incompletos.", 400);
 }
 
 // Guardar comentario
 if (crearComentario($conn, $tareaId, $usuarioId, $usuarioNombre, $texto)) {
     // Ajusta "comments" por la acción que uses para ver los comentarios
-    header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=comments&id=" . $tareaId);
+    header("Location: /taskflow/app/controllers/TareasController.php?action=comments&id=" . $tareaId);
     exit;
 } else {
-    die("Error al guardar el comentario.");
+    error_app("Error guardar comentario", "No se pudo guardar el comentario.", 500);
 }

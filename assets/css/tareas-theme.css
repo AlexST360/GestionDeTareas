@@ -1,5 +1,5 @@
 /* ============================================================
-   TAREAS — Brand Guide 2026 — Light Theme — Fuentes Bros
+   TAREAS — Light Theme — TaskFlow
    ============================================================ */
 
 main {
@@ -135,12 +135,12 @@ input[type="date"] { height: 44px !important; color-scheme: light; }
 }
 .table th {
   background: #F5F8FC;
-  color: var(--text-muted, var(--text-soft));
+  color: #1a2b5e;
   padding: 11px 16px;
   border-bottom: 1.5px solid var(--border);
   text-transform: uppercase;
   font-weight: 700;
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 1px;
   white-space: nowrap;
 }

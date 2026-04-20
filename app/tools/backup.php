@@ -1,6 +1,6 @@
 <?php
 // ============================================================
-// Backup Automático - Sistema Fuentes Bros (versión extendida compatible)
+// Backup Automático - TaskFlow
 // ============================================================
 // - Basado en tu versión funcional actual
 // - Respaldos diarios y mensuales
@@ -8,7 +8,17 @@
 // - Registro de logs detallado
 // ============================================================
 
-require_once $_SERVER['DOCUMENT_ROOT'] . '/SystemFntsBro/config/config.php';
+// ── Acceso restringido: solo Admin autenticado o CLI ──────────
+if (PHP_SAPI !== 'cli') {
+    if (session_status() === PHP_SESSION_NONE) session_start();
+    $rolId = (int)($_SESSION['rol_id'] ?? 0);
+    if ($rolId !== 1) {
+        http_response_code(403);
+        exit('Acceso denegado.');
+    }
+}
+
+require_once $_SERVER['DOCUMENT_ROOT'] . '/taskflow/config/config.php';
 date_default_timezone_set('America/Santiago');
 
 // ---------------- CONFIGURACIÓN ----------------

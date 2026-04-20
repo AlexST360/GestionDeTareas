@@ -1,0 +1,12 @@
+# Charset UTF-8 forzado para toda la aplicación
+AddDefaultCharset UTF-8
+
+# Seguridad básica
+Options -Indexes
+ServerSignature Off
+
+# Bloquear acceso a archivos sensibles
+<FilesMatch "^\.env|\.env\..*$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

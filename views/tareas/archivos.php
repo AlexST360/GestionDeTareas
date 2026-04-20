@@ -1,7 +1,7 @@
 <?php 
 if (session_status() === PHP_SESSION_NONE) session_start();
-if (!isset($_SESSION['usuario'])) {
-    header('Location: /SystemFntsBro/views/login.php');
+if (!isset($_SESSION['usuario_data'])) {
+    header('Location: /taskflow/views/login.php');
     exit;
 }
 
@@ -15,22 +15,22 @@ if (!isset($tarea) || !is_array($tarea) || empty($tarea['id'])) {
 }
 ?>
 
-<link rel="stylesheet" href="/SystemFntsBro/assets/css/tareas-theme.css">
-<link rel="stylesheet" href="/SystemFntsBro/assets/css/tareas-detalle.css">
+<link rel="stylesheet" href="/taskflow/assets/css/tareas-theme.css">
+<link rel="stylesheet" href="/taskflow/assets/css/tareas-detalle.css">
 
 <section class="tasks-files">
 
     <h2>📎 Archivos adjuntos</h2>
 
     <!-- Botón volver -->
-    <a href="/SystemFntsBro/app/controllers/TareasController.php?action=list"
+    <a href="/taskflow/app/controllers/TareasController.php?action=list"
        class="btn-back">⬅ Volver</a>
 
     <div class="archivos-wrapper">
 
         <!-- SUBIR ARCHIVO -->
         <form method="POST" enctype="multipart/form-data"
-              action="/SystemFntsBro/app/controllers/TareasController.php?action=upload_file"
+              action="/taskflow/app/controllers/TareasController.php?action=upload_file"
               style="margin-bottom:20px;">
 
             <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
@@ -58,7 +58,7 @@ if (!isset($tarea) || !is_array($tarea) || empty($tarea['id'])) {
                 </thead>
                 <tbody>
                     <?php while($a = $adjuntos->fetch_assoc()):
-                        $url_publica = "/SystemFntsBro/uploads/tareas/" . $tarea['id'] . "/" . rawurlencode($a['nombre_guardado']);
+                        $url_publica = "/taskflow/uploads/tareas/" . $tarea['id'] . "/" . rawurlencode($a['nombre_guardado']);
                         $peso = number_format(($a['tamano'] ?? 0)/1024, 1, ',', '.') . ' KB';
                     ?>
                         <tr>
@@ -66,7 +66,7 @@ if (!isset($tarea) || !is_array($tarea) || empty($tarea['id'])) {
                             <td><?= $peso ?></td>
                             <td><?= htmlspecialchars($a['fecha_subida']) ?></td>
                             <td style="text-align:right;">
-                                <a href="/SystemFntsBro/app/controllers/TareasController.php?action=delete_file&id=<?= $a['id'] ?>&tarea_id=<?= $tarea['id'] ?>&csrf=<?= csrf_token() ?>"
+                                <a href="/taskflow/app/controllers/TareasController.php?action=delete_file&id=<?= $a['id'] ?>&tarea_id=<?= $tarea['id'] ?>&csrf=<?= csrf_token() ?>"
                                    onclick="return confirm('¿Eliminar este archivo?')"
                                    style="color:#ff6b6b;">Eliminar</a>
                             </td>

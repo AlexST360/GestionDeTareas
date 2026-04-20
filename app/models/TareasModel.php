@@ -65,16 +65,17 @@ function tarea_por_id($conn, $id) {
 function tarea_crear($conn, $data) {
   $stmt = $conn->prepare(
     "INSERT INTO tareas
-     (proyecto_nombre, proyecto_id, descripcion, grupo, grupo_id, fecha_inicio, fecha_termino, estado, prioridad, asignado_a)
-     VALUES (?,?,?,?,?,?,?,?,?,?)"
+     (proyecto_nombre, proyecto_id, descripcion, grupo, grupo_id, fecha_inicio, fecha_termino, estado, prioridad, asignado_a, creado_por)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?)"
   );
 
   $asignado_a  = isset($data['asignado_a']) ? (int)$data['asignado_a'] : null;
   $proyecto_id = !empty($data['proyecto_id']) ? (int)$data['proyecto_id'] : null;
   $grupo_id    = !empty($data['grupo_id']) ? (int)$data['grupo_id'] : null;
+  $creado_por  = !empty($data['creado_por']) ? (int)$data['creado_por'] : null;
 
   $stmt->bind_param(
-    "sississssi",
+    "sississssii",
     $data['proyecto_nombre'],
     $proyecto_id,
     $data['descripcion'],
@@ -84,7 +85,8 @@ function tarea_crear($conn, $data) {
     $data['fecha_termino'],
     $data['estado'],
     $data['prioridad'],
-    $asignado_a
+    $asignado_a,
+    $creado_por
   );
 
   $ok = $stmt->execute();
@@ -232,6 +234,49 @@ function adjunto_por_id($conn, $id) {
 function adjunto_eliminar_registro($conn, $id, $tarea_id) {
   $stmt = $conn->prepare("DELETE FROM adjuntos WHERE id=? AND tarea_id=?");
   $stmt->bind_param("ii", $id, $tarea_id);
+  return $stmt->execute();
+}
+
+// ── Adjuntos de subtarea ─────────────────────────────────
+function adjuntos_listar_subtarea($conn, $tarea_id, $subtarea_id) {
+  $stmt = $conn->prepare(
+    "SELECT * FROM adjuntos
+     WHERE tarea_id=? AND subtarea_id=?
+     ORDER BY fecha_subida DESC, id DESC"
+  );
+  $stmt->bind_param("ii", $tarea_id, $subtarea_id);
+  $stmt->execute();
+  return $stmt->get_result();
+}
+
+function adjunto_registrar_subtarea($conn, array $data) {
+  $stmt = $conn->prepare(
+    "INSERT INTO adjuntos
+     (tarea_id, subtarea_id, nombre_original, nombre_guardado, tipo, tamano)
+     VALUES (?,?,?,?,?,?)"
+  );
+  $stmt->bind_param(
+    "iisssi",
+    $data['tarea_id'],
+    $data['subtarea_id'],
+    $data['nombre_original'],
+    $data['nombre_guardado'],
+    $data['tipo'],
+    $data['tamano']
+  );
+  return $stmt->execute();
+}
+
+function adjunto_subtarea_por_id($conn, $id, $subtarea_id) {
+  $stmt = $conn->prepare("SELECT * FROM adjuntos WHERE id=? AND subtarea_id=?");
+  $stmt->bind_param("ii", $id, $subtarea_id);
+  $stmt->execute();
+  return $stmt->get_result()->fetch_assoc();
+}
+
+function adjunto_subtarea_eliminar($conn, $id, $subtarea_id) {
+  $stmt = $conn->prepare("DELETE FROM adjuntos WHERE id=? AND subtarea_id=?");
+  $stmt->bind_param("ii", $id, $subtarea_id);
   return $stmt->execute();
 }
 

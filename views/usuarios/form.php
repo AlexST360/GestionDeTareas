@@ -4,7 +4,7 @@ if (session_status() === PHP_SESSION_NONE) session_start();
 // Solo el administrador puede acceder (robusto)
 $rolSesion = $_SESSION['rol'] ?? ($_SESSION['usuario']['rol'] ?? null);
 if ($rolSesion !== 'admin') {
-  header('Location: /SystemFntsBro/views/login.php');
+  header('Location: /taskflow/views/login.php');
   exit;
 }
 
@@ -29,7 +29,7 @@ $action  = $editing ? 'update' : 'store';
       <p class="page-subtitle"><?= $editing ? 'Modifica los datos del usuario' : 'Registra un nuevo usuario en el sistema' ?></p>
     </div>
     <div class="page-actions">
-      <a href="/SystemFntsBro/app/controllers/UsuariosController.php?action=list" class="btn btn-secondary">
+      <a href="/taskflow/app/controllers/UsuariosController.php?action=list" class="btn btn-secondary">
         <i class="fa fa-arrow-left"></i> Volver
       </a>
     </div>
@@ -49,7 +49,7 @@ $action  = $editing ? 'update' : 'store';
 
 <section class="usuarios-form">
   <div class="form-card">
-    <form method="POST" action="/SystemFntsBro/app/controllers/UsuariosController.php?action=<?= $action ?>">
+    <form method="POST" action="/taskflow/app/controllers/UsuariosController.php?action=<?= $action ?>">
       <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
       <?php if ($editing): ?>
         <input type="hidden" name="id" value="<?= (int)$usuario['id'] ?>">

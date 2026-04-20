@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="48" viewBox="0 0 180 48">
+  <rect width="180" height="48" rx="6" fill="#1a2b5e"/>
+  <rect x="12" y="13" width="5" height="22" rx="2.5" fill="#2ec4b6"/>
+  <rect x="20" y="13" width="5" height="22" rx="2.5" fill="#2ec4b6" opacity="0.6"/>
+  <text x="32" y="28" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff">TaskFlow</text>
+  <text x="32" y="40" font-family="Arial, sans-serif" font-size="8" fill="#8faecf">Gestión de Proyectos</text>
+</svg>

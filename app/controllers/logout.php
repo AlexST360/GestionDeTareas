@@ -2,5 +2,5 @@
 session_start();
 session_unset();
 session_destroy();
-header('Location: /SystemFntsBro/views/login.php');
+header('Location: /taskflow/views/login.php');
 exit;

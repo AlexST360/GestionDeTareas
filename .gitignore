@@ -20,8 +20,10 @@ test_backup.php
 /tmp/
 
 # Archivos de diseño/referencia (no son código del sistema)
-fuentes-bros-briefing.docx
-fuentes-bros-sistema-completo.html
+
+# Imágenes de instalación local (cada quien pone las suyas)
+assets/img/fondo.jpg
+assets/img/panel.jpg
 
 # Dependencias
 /vendor/

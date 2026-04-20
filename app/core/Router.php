@@ -1,7 +1,7 @@
 <?php
 // ============================================================
 // Router.php
-// Sistema de ruteo centralizado del Sistema Fuentes Bros
+// Sistema de ruteo centralizado - TaskFlow
 // ============================================================
 // Este archivo recibe las peticiones desde index.php y decide
 // qué controlador y qué acción ejecutar, siguiendo la estructura
@@ -27,7 +27,7 @@ class Router
         // 3. Si no se pasa ninguna ruta, se redirige al panel principal
         // --------------------------------------------------------
         if ($uri === '' || $uri === 'index.php') {
-            header('Location: /SystemFntsBro/views/panel.php');
+            header('Location: /taskflow/views/panel.php');
             exit;
         }
 

@@ -5,7 +5,8 @@
 // ============================================================
 
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
 
 if (session_status() === PHP_SESSION_NONE) session_start();
 
@@ -41,48 +42,48 @@ if ($action === 'list') {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
   http_response_code(405);
-  die("Método no permitido");
+  error_app("Método no permitido", "Solicitud inválida.", 405);
 }
 
-if (!csrf_check($_POST['csrf'] ?? '')) die('Token CSRF inválido.');
+if (!csrf_check($_POST['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
 
 if ($action === 'create_project') {
   $nombre = limpiar($_POST['nombre'] ?? '');
   if ($nombre === '') {
-    header("Location: /SystemFntsBro/app/controllers/CatalogosController.php?action=list&err=Nombre%20inv%C3%A1lido");
+    header("Location: /taskflow/app/controllers/CatalogosController.php?action=list&err=Nombre%20inv%C3%A1lido");
     exit;
   }
 
   $ok = proyecto_crear($conn, $nombre);
-  header("Location: /SystemFntsBro/app/controllers/CatalogosController.php?action=list&msg=" . ($ok ? "Proyecto%20creado" : "No%20se%20pudo%20crear"));
+  header("Location: /taskflow/app/controllers/CatalogosController.php?action=list&msg=" . ($ok ? "Proyecto%20creado" : "No%20se%20pudo%20crear"));
   exit;
 }
 
 if ($action === 'create_group') {
   $nombre = limpiar($_POST['nombre'] ?? '');
   if ($nombre === '') {
-    header("Location: /SystemFntsBro/app/controllers/CatalogosController.php?action=list&err=Nombre%20inv%C3%A1lido");
+    header("Location: /taskflow/app/controllers/CatalogosController.php?action=list&err=Nombre%20inv%C3%A1lido");
     exit;
   }
 
   $ok = grupo_crear($conn, $nombre);
-  header("Location: /SystemFntsBro/app/controllers/CatalogosController.php?action=list&msg=" . ($ok ? "Grupo%20creado" : "No%20se%20pudo%20crear"));
+  header("Location: /taskflow/app/controllers/CatalogosController.php?action=list&msg=" . ($ok ? "Grupo%20creado" : "No%20se%20pudo%20crear"));
   exit;
 }
 
 if ($action === 'toggle_project') {
   $id = (int)($_POST['id'] ?? 0);
-  if ($id <= 0) die("ID inválido");
+  if ($id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
   proyecto_toggle($conn, $id);
-  header("Location: /SystemFntsBro/app/controllers/CatalogosController.php?action=list&msg=Estado%20de%20proyecto%20actualizado");
+  header("Location: /taskflow/app/controllers/CatalogosController.php?action=list&msg=Estado%20de%20proyecto%20actualizado");
   exit;
 }
 
 if ($action === 'toggle_group') {
   $id = (int)($_POST['id'] ?? 0);
-  if ($id <= 0) die("ID inválido");
+  if ($id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
   grupo_toggle($conn, $id);
-  header("Location: /SystemFntsBro/app/controllers/CatalogosController.php?action=list&msg=Estado%20de%20grupo%20actualizado");
+  header("Location: /taskflow/app/controllers/CatalogosController.php?action=list&msg=Estado%20de%20grupo%20actualizado");
   exit;
 }
 

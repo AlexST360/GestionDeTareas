@@ -1,7 +1,7 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) session_start();
-if (!isset($_SESSION['usuario'])) {
-  header('Location: /SystemFntsBro/views/login.php');
+if (!isset($_SESSION['usuario_data'])) {
+  header('Location: /taskflow/views/login.php');
   exit;
 }
 
@@ -23,7 +23,7 @@ $anios = $anios ?? [$anioActual - 1, $anioActual, $anioActual + 1];
 
 <style>
 /* ================================================================
-   CALENDARIO — Fuentes Bros brand palette
+   CALENDARIO — TaskFlow
    ================================================================ */
 
 .cal-wrap {
@@ -418,7 +418,7 @@ $anios = $anios ?? [$anioActual - 1, $anioActual, $anioActual + 1];
   margin: 3px 0 !important;
 }
 
-/* Chips participantes */
+/* Eventos — contenido */
 .fc-task-title {
   font-weight: 700;
   font-size: 12px;
@@ -427,25 +427,103 @@ $anios = $anios ?? [$anioActual - 1, $anioActual, $anioActual + 1];
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.fc-people {
-  margin-top: 3px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-}
-.fc-chip {
-  font-size: 10px;
-  padding: 1px 5px;
-  border-radius: 999px;
-  background: rgba(255,255,255,.18);
-  border: 1px solid rgba(255,255,255,.22);
-  white-space: nowrap;
-}
 .fc-mini-people {
   margin-top: 2px;
   font-size: 10px;
   opacity: .85;
   white-space: nowrap;
+}
+
+/* Evento expandido (día / semana) */
+.fc-ev-wrap {
+  padding: 2px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.fc-ev-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: normal;
+  word-break: break-word;
+  color: inherit;
+}
+.fc-ev-people {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.fc-ev-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.28);
+  border: 1.5px solid rgba(255,255,255,0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: inherit;
+}
+.fc-ev-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  opacity: .92;
+  white-space: nowrap;
+}
+.fc-ev-sep {
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.45);
+  flex-shrink: 0;
+}
+
+/* Vista día — evento como card, no píldora */
+.fc-dayGridDay-view .fc-event {
+  border-radius: 8px !important;
+  padding: 6px 12px !important;
+  margin: 3px 0 !important;
+}
+.fc-dayGridDay-view .fc-ev-wrap {
+  gap: 4px;
+}
+.fc-dayGridDay-view .fc-ev-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+.fc-dayGridDay-view .fc-ev-avatar {
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.fc-dayGridDay-view .fc-ev-name {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.fc-dayGridDay-view .fc-ev-people {
+  padding-top: 3px;
+  border-top: 1px solid rgba(255,255,255,0.20);
+}
+
+/* Vista semana — eventos más altos con nombres visibles */
+.fc-dayGridWeek-view .fc-event {
+  border-radius: 8px !important;
+  padding: 4px 8px !important;
+}
+.fc-dayGridWeek-view .fc-ev-avatar {
+  width: 20px;
+  height: 20px;
+  font-size: 9px;
+}
+.fc-dayGridWeek-view .fc-ev-name {
+  font-size: 11px;
+  font-weight: 600;
 }
 
 /* ── Modal feriados ───────────────────────────────────────────── */
@@ -549,6 +627,133 @@ $anios = $anios ?? [$anioActual - 1, $anioActual, $anioActual + 1];
   .fg-search { grid-column: span 1; }
   .cal-legend { gap: 10px; }
 }
+
+/* ── Light theme overrides (Brand Guide 2026) ── */
+.cal-filter-card {
+  background: #FFFFFF;
+  border: 1.5px solid #D8E2EE;
+}
+.cal-filter-title { color: #4a5f82; }
+.cal-filters label { color: #4a5f82; }
+.cal-filters select,
+.cal-filters input[type="text"] {
+  background: #F8FAFC;
+  border: 1.5px solid #D8E2EE;
+  color: #0f1e3d;
+  border-radius: 6px;
+}
+.cal-filters select:focus,
+.cal-filters input[type="text"]:focus {
+  border-color: #2ec4b6;
+  box-shadow: 0 0 0 3px rgba(46,196,182,0.10);
+}
+.cal-filters select option { background: #fff; color: #0f1e3d; }
+.cal-legend {
+  background: #FFFFFF;
+  border: 1.5px solid #D8E2EE;
+  border-radius: 10px;
+}
+.cal-legend-item { color: #4a5f82; }
+.cal-legend-sep { background: #D8E2EE; }
+.cal-legend-dot.ok   { background: #10b981; }
+.cal-legend-dot.warn { background: #f59e0b; }
+.cal-legend-dot.due  { background: #e84545; }
+.cal-legend-dot.hol  { background: #e84545; border: none; }
+.cal-title { color: #0f1e3d !important; }
+.cal-btn {
+  border: 1.5px solid #D8E2EE;
+  background: #FFFFFF;
+  color: #4a5f82;
+}
+.cal-btn:hover {
+  background: #F6F9FC;
+  border-color: #2ec4b6;
+  color: #1fa99d;
+}
+.cal-btn.active {
+  background: rgba(46,196,182,0.08);
+  border-color: rgba(46,196,182,0.40);
+  color: #1fa99d;
+}
+.cal-btn-today {
+  background: #2ec4b6;
+  border-color: #2ec4b6;
+  color: #fff;
+}
+.cal-btn-today:hover { background: #1fa99d; border-color: #1fa99d; }
+.cal-btn-holidays {
+  background: #FEE8E8;
+  border-color: rgba(232,69,69,0.30);
+  color: #e84545;
+}
+.cal-btn-holidays:hover { background: #fdd4d4; border-color: rgba(232,69,69,0.50); }
+#calendar {
+  background: #FFFFFF;
+  border: 1.5px solid #D8E2EE;
+}
+.fc { color: #0f1e3d; }
+.fc .fc-col-header-cell-cushion { color: #1fa99d; }
+.fc .fc-daygrid-day-number { color: #0f1e3d; }
+.fc-theme-standard td,
+.fc-theme-standard th { border-color: #D8E2EE; }
+.fc-theme-standard .fc-scrollgrid { border-color: #D8E2EE; }
+.fc .fc-day-today { background: rgba(46,196,182,0.06) !important; }
+.fc .fc-day-today .fc-daygrid-day-number {
+  background: #2ec4b6;
+  color: #fff !important;
+}
+.fc .fc-timegrid-now-indicator-line { border-color: #2ec4b6 !important; }
+.fc .fc-timegrid-now-indicator-arrow { border-top-color: #2ec4b6 !important; }
+.fc .fc-daygrid-more-link {
+  color: #1fa99d !important;
+  background: rgba(46,196,182,0.10) !important;
+  border: 1px solid rgba(46,196,182,0.25) !important;
+}
+.fc .fc-popover {
+  background: #FFFFFF !important;
+  border: 1.5px solid #D8E2EE !important;
+  box-shadow: 0 8px 24px rgba(26,43,94,0.15) !important;
+}
+.fc .fc-popover-header {
+  background: #F8FAFC !important;
+  color: #0f1e3d !important;
+}
+.fc .fc-popover-close { color: #4a5f82 !important; }
+.fc-multimonth .fc-multimonth-title { color: #0f1e3d !important; }
+.fc-multimonth .fc-multimonth-month {
+  background: #F8FAFC;
+  border: 1.5px solid #D8E2EE;
+}
+.holiday-badge {
+  background: rgba(232,69,69,0.12);
+  border-color: rgba(232,69,69,0.30);
+  color: #e84545;
+}
+.fb-modal {
+  background: #FFFFFF;
+  border: 1.5px solid #D8E2EE;
+  box-shadow: 0 20px 60px rgba(26,43,94,0.20);
+}
+.fb-modal-header {
+  background: #F8FAFC;
+  border-bottom-color: #D8E2EE;
+}
+.fb-modal-title { color: #0f1e3d; }
+.fb-modal-close {
+  border-color: #D8E2EE;
+  background: #fff;
+  color: #4a5f82;
+}
+.fb-modal-close:hover { background: #F6F9FC; }
+.fb-modal-body p { color: #4a5f82; }
+.fb-modal-body code { background: rgba(46,196,182,0.10); color: #1fa99d; }
+.fb-modal textarea {
+  background: #F8FAFC;
+  color: #0f1e3d;
+  border-color: #D8E2EE;
+}
+.fb-modal textarea:focus { border-color: #2ec4b6; box-shadow: 0 0 0 3px rgba(46,196,182,0.10); }
+.fb-modal-footer { border-top-color: #D8E2EE; }
 </style>
 
 <div class="page-wrap">
@@ -559,7 +764,7 @@ $anios = $anios ?? [$anioActual - 1, $anioActual, $anioActual + 1];
       <p class="page-subtitle">Visualiza las tareas por fecha de vencimiento</p>
     </div>
     <div class="page-actions">
-      <a href="/SystemFntsBro/app/controllers/TareasController.php?action=list" class="btn btn-secondary">
+      <a href="/taskflow/app/controllers/TareasController.php?action=list" class="btn btn-secondary">
         <i class="fa fa-arrow-left"></i> Volver
       </a>
     </div>
@@ -764,7 +969,11 @@ $anios = $anios ?? [$anioActual - 1, $anioActual, $anioActual + 1];
   /* ── Persistencia vista y fecha ─────────────────────────────── */
   var VIEW_KEY = 'fbros_calendar_last_view_v2';
   var DATE_KEY = 'fbros_calendar_last_date_v2';
-  function loadLastView(){ return localStorage.getItem(VIEW_KEY) || 'dayGridWeek'; }
+  function loadLastView(){
+    var v = localStorage.getItem(VIEW_KEY) || 'dayGridWeek';
+    if (v === 'timeGridDay') v = 'dayGridDay'; // migrar vista guardada
+    return v;
+  }
   function saveLastView(v){ try{ localStorage.setItem(VIEW_KEY, v); }catch(e){} }
   function loadLastDate(){
     var raw = localStorage.getItem(DATE_KEY);
@@ -849,7 +1058,7 @@ $anios = $anios ?? [$anioActual - 1, $anioActual, $anioActual + 1];
     if (gid && gid !== '0') params.set('grupo_id', gid);
     if (pr) params.set('prioridad', pr);
     if (es !== '') params.set('estado', es);
-    return '/SystemFntsBro/app/controllers/TareasController.php?' + params.toString();
+    return '/taskflow/app/controllers/TareasController.php?' + params.toString();
   }
 
   /* ── Colores por fecha ──────────────────────────────────────── */
@@ -905,7 +1114,7 @@ $anios = $anios ?? [$anioActual - 1, $anioActual, $anioActual + 1];
   function syncActiveButtons(cal){
     var v = (cal && cal.view) ? cal.view.type : '';
     [btnYear, btnMonth, btnWeek, btnDay].forEach(function(b){ if(b) b.classList.remove('active'); });
-    var map = { multiMonthYear: btnYear, dayGridMonth: btnMonth, dayGridWeek: btnWeek, timeGridDay: btnDay };
+    var map = { multiMonthYear: btnYear, dayGridMonth: btnMonth, dayGridWeek: btnWeek, dayGridDay: btnDay };
     if (map[v]) map[v].classList.add('active');
   }
 
@@ -948,8 +1157,8 @@ $anios = $anios ?? [$anioActual - 1, $anioActual, $anioActual + 1];
 
     views: {
       dayGridMonth:   { dayMaxEventRows: 3, dayMaxEvents: true },
-      dayGridWeek:    { dayMaxEventRows: 6, dayMaxEvents: true },
-      timeGridDay:    { dayMaxEvents: true },
+      dayGridWeek:    { dayMaxEventRows: false, dayMaxEvents: false },
+      dayGridDay:     { dayMaxEventRows: false, dayMaxEvents: false },
       multiMonthYear: {
         type: 'multiMonth',
         duration: { years: 1 },
@@ -962,7 +1171,7 @@ $anios = $anios ?? [$anioActual - 1, $anioActual, $anioActual + 1];
 
     dayMaxEvents: true,
     dayMaxEventRows: 3,
-    eventMaxStack: 8,
+    eventMaxStack: 99,
     moreLinkClick: 'popover',
     moreLinkText: function(n){ return n + ' más'; },
 
@@ -973,24 +1182,46 @@ $anios = $anios ?? [$anioActual - 1, $anioActual, $anioActual + 1];
         ? arg.event.extendedProps.participantes : [];
       if (!Array.isArray(parts)) parts = [];
 
+      // Vista mes / año: compacto
       if (v === 'dayGridMonth' || v === 'multiMonthYear'){
-        var short = title.split('•')[0].trim();
-        if (!short) short = title;
-        if (short.length > 22) short = short.slice(0,22) + '…';
+        var short = title; // CSS recorta con ellipsis si no cabe
         var html = '<div class="fc-event-title">' + short + '</div>';
         if (parts.length) html += '<div class="fc-mini-people"><i class="fa fa-user" style="font-size:9px;"></i> ' + parts.length + '</div>';
         return { html: html };
       }
 
+      // Vista semana: título completo (CSS recorta con ellipsis si no cabe) + avatar + primer nombre
+      if (v === 'dayGridWeek'){
+        var short2 = title; // sin truncado en JS — CSS maneja el overflow
+        var pHtml = '';
+        if (parts.length){
+          pHtml = '<div class="fc-ev-people" style="margin-top:4px;">';
+          for (var i=0; i<Math.min(parts.length, 3); i++){
+            var ini = (parts[i]||'?').trim().charAt(0).toUpperCase();
+            var firstName = (parts[i]||'').trim().split(' ')[0];
+            if (i > 0) pHtml += '<span class="fc-ev-sep"></span>';
+            pHtml += '<span class="fc-ev-avatar" title="'+parts[i]+'">'+ini+'</span>';
+            pHtml += '<span class="fc-ev-name">'+firstName+'</span>';
+          }
+          if (parts.length > 3) pHtml += '<span class="fc-ev-sep"></span><span class="fc-ev-name">+' + (parts.length-3) + '</span>';
+          pHtml += '</div>';
+        }
+        return { html: '<div class="fc-task-title">'+short2+'</div>'+pHtml };
+      }
+
+      // Vista día (dayGridDay): card expandida
       var peopleHtml = '';
       if (parts.length){
-        peopleHtml = '<div class="fc-people">';
-        for (var i=0; i<parts.length; i++){
-          peopleHtml += '<span class="fc-chip">' + parts[i] + '</span>';
+        peopleHtml = '<div class="fc-ev-people">';
+        for (var j=0; j<parts.length; j++){
+          var ini2 = (parts[j]||'?').trim().charAt(0).toUpperCase();
+          if (j > 0) peopleHtml += '<span class="fc-ev-sep"></span>';
+          peopleHtml += '<span class="fc-ev-avatar" title="'+parts[j]+'">'+ini2+'</span>';
+          peopleHtml += '<span class="fc-ev-name">'+parts[j]+'</span>';
         }
         peopleHtml += '</div>';
       }
-      return { html: '<div class="fc-task-title">' + title + '</div>' + peopleHtml };
+      return { html: '<div class="fc-ev-wrap"><div class="fc-ev-title">'+title+'</div>'+peopleHtml+'</div>' };
     },
 
     events: function(info, success, fail){
@@ -1009,7 +1240,16 @@ $anios = $anios ?? [$anioActual - 1, $anioActual, $anioActual + 1];
     },
 
     datesSet: function(){
-      saveLastView(calendar.view.type);
+      var vt = calendar.view.type;
+      // En semana/día: altura automática para mostrar TODAS las tareas sin truncar
+      if (vt === 'dayGridWeek' || vt === 'dayGridDay') {
+        calendar.setOption('height', 'auto');
+        calendar.setOption('expandRows', false);
+      } else {
+        calendar.setOption('height', 'calc(100vh - 400px)');
+        calendar.setOption('expandRows', true);
+      }
+      saveLastView(vt);
       saveLastDate(calendar.getDate());
       updateTitle(calendar);
       syncActiveButtons(calendar);
@@ -1023,7 +1263,7 @@ $anios = $anios ?? [$anioActual - 1, $anioActual, $anioActual + 1];
       fd.append('tarea_id', info.event.id);
       fd.append('start', info.event.startStr.slice(0,10));
       fd.append('end_exclusive', info.event.endStr ? info.event.endStr.slice(0,10) : info.event.startStr.slice(0,10));
-      fetch('/SystemFntsBro/app/controllers/TareasController.php?action=calendar_move', {
+      fetch('/taskflow/app/controllers/TareasController.php?action=calendar_move', {
         method: 'POST', body: fd, credentials: 'same-origin'
       })
       .then(function(r){ return r.text(); })
@@ -1038,7 +1278,7 @@ $anios = $anios ?? [$anioActual - 1, $anioActual, $anioActual + 1];
       fd.append('tarea_id', info.event.id);
       fd.append('start', info.event.startStr.slice(0,10));
       fd.append('end_exclusive', info.event.endStr ? info.event.endStr.slice(0,10) : info.event.startStr.slice(0,10));
-      fetch('/SystemFntsBro/app/controllers/TareasController.php?action=calendar_move', {
+      fetch('/taskflow/app/controllers/TareasController.php?action=calendar_move', {
         method: 'POST', body: fd, credentials: 'same-origin'
       })
       .then(function(r){ return r.text(); })
@@ -1097,7 +1337,7 @@ $anios = $anios ?? [$anioActual - 1, $anioActual, $anioActual + 1];
   btnYear.addEventListener('click',  function(){ safeChangeView('multiMonthYear'); });
   btnMonth.addEventListener('click', function(){ safeChangeView('dayGridMonth'); });
   btnWeek.addEventListener('click',  function(){ safeChangeView('dayGridWeek'); });
-  btnDay.addEventListener('click',   function(){ safeChangeView('timeGridDay'); });
+  btnDay.addEventListener('click',   function(){ safeChangeView('dayGridDay'); });
 
   /* ── Refresh ────────────────────────────────────────────────── */
   function refreshAll(hard){

@@ -8,10 +8,26 @@
 
   <div class="archivos-wrapper">
 
+    <?php
+    $uploadErr = $_GET['err'] ?? '';
+    if ($uploadErr !== ''): ?>
+      <div style="background:#FEE8E8;border:1px solid #e84545;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#c0392b;display:flex;align-items:center;gap:8px;">
+        <i class="fa fa-triangle-exclamation"></i>
+        <?php
+          echo match($uploadErr) {
+            'ext'  => 'Tipo de archivo no permitido.',
+            'size' => 'El archivo supera el máximo de 10 MB.',
+            'mime' => 'El contenido del archivo no coincide con su extensión.',
+            default => 'No se pudo subir el archivo.',
+          };
+        ?>
+      </div>
+    <?php endif; ?>
+
     <!-- SUBIR ARCHIVO -->
     <form method="POST"
           enctype="multipart/form-data"
-          action="/SystemFntsBro/app/controllers/TareasController.php?action=upload_file"
+          action="/taskflow/app/controllers/TareasController.php?action=upload_file"
           class="upload-row">
 
       <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
@@ -41,7 +57,7 @@
         </thead>
         <tbody>
           <?php while ($a = $adjuntos->fetch_assoc()):
-            $url = "/SystemFntsBro/uploads/tareas/" . (int)$tarea['id'] . "/" . rawurlencode($a['nombre_guardado']);
+            $url = "/taskflow/uploads/tareas/" . (int)$tarea['id'] . "/" . rawurlencode($a['nombre_guardado']);
             $peso = number_format(((int)($a['tamano'] ?? 0)) / 1024, 1, ',', '.') . ' KB';
           ?>
             <tr>
@@ -53,7 +69,7 @@
               <td><?= $peso ?></td>
               <td><?= htmlspecialchars($a['fecha_subida'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
               <td style="text-align:right;">
-                <a href="/SystemFntsBro/app/controllers/TareasController.php?action=delete_file&id=<?= (int)$a['id'] ?>&tarea_id=<?= (int)$tarea['id'] ?>&csrf=<?= csrf_token() ?>"
+                <a href="/taskflow/app/controllers/TareasController.php?action=delete_file&id=<?= (int)$a['id'] ?>&tarea_id=<?= (int)$tarea['id'] ?>&csrf=<?= csrf_token() ?>"
                    onclick="return confirm('¿Eliminar este archivo?')"
                    class="link-warn">
                   Eliminar

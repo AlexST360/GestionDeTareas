@@ -3,7 +3,7 @@ if (session_status() === PHP_SESSION_NONE) session_start();
 
 // Solo administrador
 if (!isset($_SESSION['rol']) || $_SESSION['rol'] !== 'admin') {
-  header('Location: /SystemFntsBro/views/login.php');
+  header('Location: /taskflow/views/login.php');
   exit;
 }
 
@@ -18,17 +18,19 @@ include __DIR__ . '/../layouts/header.php';
       <p class="page-subtitle">Total: <?= $usuarios->num_rows ?> usuario<?= $usuarios->num_rows !== 1 ? 's' : '' ?> registrado<?= $usuarios->num_rows !== 1 ? 's' : '' ?></p>
     </div>
     <div class="page-actions">
-      <a href="/SystemFntsBro/app/controllers/UsuariosController.php?action=create" class="btn btn-primary">
+      <a href="/taskflow/app/controllers/UsuariosController.php?action=create" class="btn btn-primary">
         <i class="fa fa-user-plus"></i> Nuevo usuario
       </a>
     </div>
   </div>
 
-  <?php if (isset($_GET['msg'])): ?>
-    <div class="page-alert <?= $_GET['msg'] === 'ok' ? 'success' : 'error' ?>">
-      <?= $_GET['msg'] === 'ok'
-        ? '<i class="fa fa-circle-check"></i> Operación realizada correctamente.'
-        : '<i class="fa fa-triangle-exclamation"></i> Ocurrió un error al procesar la solicitud.' ?>
+  <?php if (!empty($flash['success'])): ?>
+    <div class="page-alert success">
+      <i class="fa fa-circle-check"></i> <?= htmlspecialchars($flash['success'], ENT_QUOTES, 'UTF-8') ?>
+    </div>
+  <?php elseif (!empty($flash['error'])): ?>
+    <div class="page-alert error">
+      <i class="fa fa-triangle-exclamation"></i> <?= htmlspecialchars($flash['error'], ENT_QUOTES, 'UTF-8') ?>
     </div>
   <?php endif; ?>
 
@@ -52,22 +54,35 @@ include __DIR__ . '/../layouts/header.php';
             <td colspan="6" style="text-align:center; color:#aaa;">Sin usuarios registrados</td>
           </tr>
         <?php else: ?>
-          <?php while ($u = $usuarios->fetch_assoc()): ?>
+          <?php while ($u = $usuarios->fetch_assoc()):
+            $rolVal = strtolower(trim($u['rol'] ?? ''));
+            [$rolCls, $rolDot, $rolLabel] = match($rolVal) {
+              'admin'        => ['role-admin',   '#1a2b5e', 'Administrador'],
+              'lider','líder'=> ['role-lider',   '#8b5cf6', 'Líder'],
+              default        => ['role-usuario',  '#2ec4b6', 'Usuario'],
+            };
+            $fechaFmt = !empty($u['creado_en']) ? date('d/m/Y', strtotime($u['creado_en'])) : '—';
+          ?>
             <tr>
-              <td><?= (int)$u['id'] ?></td>
-              <td><?= htmlspecialchars($u['nombre']) ?></td>
-              <td><?= htmlspecialchars($u['email']) ?></td>
-              <td><?= htmlspecialchars($u['rol']) ?></td>
-              <td><?= htmlspecialchars($u['creado_en']) ?></td>
+              <td class="td-mono"><?= str_pad((int)$u['id'], 3, '0', STR_PAD_LEFT) ?></td>
+              <td style="font-weight:600; color:#0f1e3d;"><?= htmlspecialchars($u['nombre']) ?></td>
+              <td style="color:#4a5f82; font-size:13px;"><?= htmlspecialchars($u['email']) ?></td>
+              <td>
+                <span class="user-role-chip <?= $rolCls ?>">
+                  <span style="width:7px;height:7px;border-radius:50%;background:<?= $rolDot ?>;flex-shrink:0;display:inline-block;"></span>
+                  <?= $rolLabel ?>
+                </span>
+              </td>
+              <td class="td-mono" style="font-size:12.5px; color:#4a5f82;"><?= $fechaFmt ?></td>
               <td class="acciones">
                 <a class="btn-sm btn-edit"
-                   href="/SystemFntsBro/app/controllers/UsuariosController.php?action=edit&id=<?= (int)$u['id'] ?>"
+                   href="/taskflow/app/controllers/UsuariosController.php?action=edit&id=<?= (int)$u['id'] ?>"
                    title="Editar"><i class="fa fa-pen-to-square"></i></a>
                 <a class="btn-sm btn-reset"
-                   href="/SystemFntsBro/app/controllers/UsuariosController.php?action=reset&id=<?= (int)$u['id'] ?>"
+                   href="/taskflow/app/controllers/UsuariosController.php?action=reset&id=<?= (int)$u['id'] ?>"
                    title="Restablecer contraseña"><i class="fa fa-key"></i></a>
                 <a class="btn-sm btn-delete"
-                   href="/SystemFntsBro/app/controllers/UsuariosController.php?action=delete&id=<?= (int)$u['id'] ?>&csrf=<?= csrf_token() ?>"
+                   href="/taskflow/app/controllers/UsuariosController.php?action=delete&id=<?= (int)$u['id'] ?>&csrf=<?= csrf_token() ?>"
                    onclick="return confirm('¿Eliminar este usuario?')"
                    title="Eliminar"><i class="fa fa-trash"></i></a>
               </td>

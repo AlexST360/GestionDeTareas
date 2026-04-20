@@ -1,10 +1,11 @@
 <?php
 // ============================================================
-// Controlador de Usuarios (solo admin) - Sistema Fuentes Bros
+// Controlador de Usuarios (solo admin) - TaskFlow
 // ============================================================
 
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
 
 if (session_status() === PHP_SESSION_NONE) session_start();
 
@@ -37,12 +38,12 @@ function validate_password_policy(string $pass): bool {
 }
 
 // Verificar sesión
-if (!isset($_SESSION['usuario'])) {
-    redirect_to('/SystemFntsBro/views/login.php');
+if (!isset($_SESSION['usuario_data'])) {
+    redirect_to('/taskflow/views/login.php');
 }
 
-// Verificar rol de administrador (robusto)
-$rolSesion = $_SESSION['rol'] ?? ($_SESSION['usuario']['rol'] ?? null);
+// Verificar rol de administrador
+$rolSesion = $_SESSION['rol'] ?? ($_SESSION['usuario_data']['rol'] ?? null);
 if ($rolSesion !== 'admin') {
     http_response_code(403);
     echo "Acceso denegado. Solo administradores.";
@@ -83,7 +84,7 @@ if ($action === 'create') {
 if ($action === 'store' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_check($_POST['csrf'] ?? '')) {
         flash_set('error', 'Token CSRF inválido.');
-        redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=create');
+        redirect_to('/taskflow/app/controllers/UsuariosController.php?action=create');
     }
 
     $nombre = limpiar($_POST['nombre'] ?? '');
@@ -105,12 +106,12 @@ if ($action === 'store' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($nombre === '' || $email === '' || $pass === '') {
         flash_set('error', 'Faltan datos obligatorios.');
-        redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=create');
+        redirect_to('/taskflow/app/controllers/UsuariosController.php?action=create');
     }
 
     if (!validate_password_policy($pass)) {
         flash_set('error', 'La contraseña no cumple la política mínima (10+ chars, 1 mayúscula, 1 dígito, 1 especial).');
-        redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=create');
+        redirect_to('/taskflow/app/controllers/UsuariosController.php?action=create');
     }
 
     $hash = password_hash($pass, PASSWORD_DEFAULT);
@@ -124,11 +125,11 @@ if ($action === 'store' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$ok) {
         flash_set('error', 'Error al crear usuario: ' . $conn->error);
-        redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=create');
+        redirect_to('/taskflow/app/controllers/UsuariosController.php?action=create');
     }
 
     flash_set('success', 'Usuario creado correctamente.');
-    redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=list');
+    redirect_to('/taskflow/app/controllers/UsuariosController.php?action=list');
 }
 
 // Editar (formulario)
@@ -140,7 +141,7 @@ if ($action === 'edit') {
 
     if (!$usuario) {
         flash_set('error', 'Usuario no encontrado.');
-        redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=list');
+        redirect_to('/taskflow/app/controllers/UsuariosController.php?action=list');
     }
 
     // Para mostrar mensajes en el form si vienes de un redirect
@@ -155,7 +156,7 @@ if ($action === 'edit') {
 if ($action === 'update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_check($_POST['csrf'] ?? '')) {
         flash_set('error', 'Token CSRF inválido.');
-        redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=list');
+        redirect_to('/taskflow/app/controllers/UsuariosController.php?action=list');
     }
 
     $id     = (int)($_POST['id'] ?? 0);
@@ -169,7 +170,7 @@ if ($action === 'update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($id <= 0 || $nombre === '' || $email === '') {
         flash_set('error', 'Datos inválidos.');
-        redirect_to("/SystemFntsBro/app/controllers/UsuariosController.php?action=edit&id={$id}");
+        redirect_to("/taskflow/app/controllers/UsuariosController.php?action=edit&id={$id}");
     }
 
     $ok = usuario_actualizar($conn, $id, [
@@ -180,11 +181,11 @@ if ($action === 'update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$ok) {
         flash_set('error', 'Error al actualizar usuario: ' . $conn->error);
-        redirect_to("/SystemFntsBro/app/controllers/UsuariosController.php?action=edit&id={$id}");
+        redirect_to("/taskflow/app/controllers/UsuariosController.php?action=edit&id={$id}");
     }
 
     flash_set('success', 'Usuario actualizado correctamente.');
-    redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=list');
+    redirect_to('/taskflow/app/controllers/UsuariosController.php?action=list');
 }
 
 // Restablecer contraseña (formulario)
@@ -196,7 +197,7 @@ if ($action === 'reset') {
 
     if (!$usuario) {
         flash_set('error', 'Usuario no encontrado.');
-        redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=list');
+        redirect_to('/taskflow/app/controllers/UsuariosController.php?action=list');
     }
 
     $error   = $flash['error'] ?? '';
@@ -210,7 +211,7 @@ if ($action === 'reset') {
 if ($action === 'reset_save' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_check($_POST['csrf'] ?? '')) {
         flash_set('error', 'Token CSRF inválido.');
-        redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=list');
+        redirect_to('/taskflow/app/controllers/UsuariosController.php?action=list');
     }
 
     $id   = (int)($_POST['id'] ?? 0);
@@ -218,12 +219,12 @@ if ($action === 'reset_save' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($id <= 0 || $pass === '') {
         flash_set('error', 'Datos inválidos.');
-        redirect_to("/SystemFntsBro/app/controllers/UsuariosController.php?action=reset&id={$id}");
+        redirect_to("/taskflow/app/controllers/UsuariosController.php?action=reset&id={$id}");
     }
 
     if (!validate_password_policy($pass)) {
         flash_set('error', 'La contraseña no cumple la política mínima (10+ chars, 1 mayúscula, 1 dígito, 1 especial).');
-        redirect_to("/SystemFntsBro/app/controllers/UsuariosController.php?action=reset&id={$id}");
+        redirect_to("/taskflow/app/controllers/UsuariosController.php?action=reset&id={$id}");
     }
 
     $hash = password_hash($pass, PASSWORD_DEFAULT);
@@ -231,41 +232,47 @@ if ($action === 'reset_save' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $ok = usuario_actualizar_password($conn, $id, $hash);
     if (!$ok) {
         flash_set('error', 'Error al actualizar contraseña: ' . $conn->error);
-        redirect_to("/SystemFntsBro/app/controllers/UsuariosController.php?action=reset&id={$id}");
+        redirect_to("/taskflow/app/controllers/UsuariosController.php?action=reset&id={$id}");
     }
 
     flash_set('success', 'Contraseña actualizada correctamente.');
-    redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=list');
+    redirect_to('/taskflow/app/controllers/UsuariosController.php?action=list');
 }
 
 // Eliminar
 if ($action === 'delete') {
     if (!csrf_check($_GET['csrf'] ?? '')) {
         flash_set('error', 'Token CSRF inválido.');
-        redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=list');
+        redirect_to('/taskflow/app/controllers/UsuariosController.php?action=list');
     }
 
     $id = (int)($_GET['id'] ?? 0);
     if ($id <= 0) {
         flash_set('error', 'ID inválido.');
-        redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=list');
+        redirect_to('/taskflow/app/controllers/UsuariosController.php?action=list');
     }
 
     // Evitar que el usuario actual se elimine a sí mismo (admin incluido)
-    $usuarioActualId = (int)($_SESSION['usuario']['id'] ?? 0);
+    $usuarioActualId = (int)($_SESSION['usuario_id'] ?? 0);
     if ($usuarioActualId === $id) {
         flash_set('error', 'No puedes eliminar tu propio usuario.');
-        redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=list');
+        redirect_to('/taskflow/app/controllers/UsuariosController.php?action=list');
+    }
+
+    $bloqueo = usuario_bloqueo_eliminar($conn, $id);
+    if ($bloqueo !== null) {
+        flash_set('error', $bloqueo);
+        redirect_to('/taskflow/app/controllers/UsuariosController.php?action=list');
     }
 
     $ok = usuario_eliminar($conn, $id);
     if (!$ok) {
-        flash_set('error', 'Error al eliminar usuario: ' . $conn->error);
-        redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=list');
+        flash_set('error', 'No se pudo eliminar el usuario: ' . ($conn->error ?: 'error desconocido'));
+        redirect_to('/taskflow/app/controllers/UsuariosController.php?action=list');
     }
 
     flash_set('success', 'Usuario eliminado correctamente.');
-    redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=list');
+    redirect_to('/taskflow/app/controllers/UsuariosController.php?action=list');
 }
 
 // Acción no válida

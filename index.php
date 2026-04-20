@@ -1,7 +1,7 @@
 <?php
 // ============================================================
 // index.php
-// Punto de entrada principal del Sistema Fuentes Bros
+// Punto de entrada principal - TaskFlow
 // ============================================================
 // Este archivo:
 // 1. Conecta la base de datos
@@ -26,27 +26,27 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // 5. Si el usuario no está logeado → mostrar login
-if (!isset($_SESSION['usuario'])) {
+if (!isset($_SESSION['usuario_data'])) {
     include __DIR__ . '/views/login.php';
     exit;
 }
 
 // 6. Si el usuario sí está logeado → usar el Router
 //    Esto permitirá manejar rutas tipo:
-//    - /SystemFntsBro/tareas/list
-//    - /SystemFntsBro/tareas/create
-//    - /SystemFntsBro/tareas/edit/5
+//    - /taskflow/tareas/list
+//    - /taskflow/tareas/create
+//    - /taskflow/tareas/edit/5
 //    sin afectar las rutas antiguas (?action=list)
 Router::handle($conn);
 
 // ============================================================
 // NOTAS IMPORTANTES:
 // - Este archivo sigue permitiendo usar tus URLs clásicas como:
-//   /SystemFntsBro/app/controllers/TareasController.php?action=list
+//   /taskflow/app/controllers/TareasController.php?action=list
 // - Pero además, ya puedes comenzar a usar rutas limpias:
-//   /SystemFntsBro/tareas/list
-//   /SystemFntsBro/tareas/create
-//   /SystemFntsBro/tareas/edit/3
+//   /taskflow/tareas/list
+//   /taskflow/tareas/create
+//   /taskflow/tareas/edit/3
 // - En HostingPlus no necesitas .htaccess si tus enlaces apuntan
 //   directamente a index.php (el servidor ya direcciona correctamente).
 // ============================================================

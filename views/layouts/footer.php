@@ -2,7 +2,7 @@
   </div> <!-- fin .container -->
 
   <footer class="footer">
-    <p>© <?= date('Y') ?> <strong>Fuentes Bros</strong> — Auditores Consultores. Todos los derechos reservados.</p>
+    <p>© <?= date('Y') ?> <strong>TaskFlow</strong> — Sistema de Gestión de Proyectos y Tareas.</p>
   </footer>
 
 </body>

@@ -1,11 +1,12 @@
 <?php
 // ============================================================
-// Controlador de Tareas - Sistema Fuentes Bros (2026)
+// Controlador de Tareas - TaskFlow
 // Sprint: Roles / Permisos + Participantes + Asignado a + Catálogos Normalizados
 // ============================================================
 
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -23,6 +24,46 @@ require_once __DIR__ . '/../models/SubtareasModel.php';
 
 // Sesión nueva obligatoria
 require_login();
+
+// Migración segura: añadir subtarea_id a adjuntos si no existe
+try { $conn->query("ALTER TABLE adjuntos ADD COLUMN subtarea_id INT NULL DEFAULT NULL"); } catch (Throwable $e) { /* columna ya existe */ }
+// Migración segura: añadir creado_por a tareas si no existe
+try { $conn->query("ALTER TABLE tareas ADD COLUMN creado_por INT NULL DEFAULT NULL"); } catch (Throwable $e) { /* columna ya existe */ }
+
+// Migración segura: añadir imagen_nombre a comentarios si no existe
+try { $conn->query("ALTER TABLE comentarios ADD COLUMN imagen_nombre VARCHAR(255) NULL DEFAULT NULL"); } catch (Throwable $e) { /* columna ya existe */ }
+
+// Migración segura: crear tabla notificaciones si no existe
+try {
+    $conn->query("CREATE TABLE IF NOT EXISTS notificaciones (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        usuario_id INT NOT NULL,
+        tipo ENUM('comentario','asignacion','cambio_fecha') NOT NULL,
+        tarea_id INT NULL,
+        comentario_id INT NULL DEFAULT NULL,
+        mensaje VARCHAR(255) NOT NULL,
+        leida TINYINT(1) NOT NULL DEFAULT 0,
+        creada_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_usuario (usuario_id),
+        KEY idx_tarea (tarea_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+} catch (Throwable $e) { /* tabla ya existe */ }
+// Migración segura: agregar comentario_id a notificaciones si no existe
+try { $conn->query("ALTER TABLE notificaciones ADD COLUMN comentario_id INT NULL DEFAULT NULL"); } catch (Throwable $e) { /* columna ya existe */ }
+// Migración segura: agregar subtarea_id a notificaciones si no existe
+try { $conn->query("ALTER TABLE notificaciones ADD COLUMN subtarea_id INT NULL DEFAULT NULL"); } catch (Throwable $e) { /* columna ya existe */ }
+// Migración segura: ampliar ENUM notificaciones con 'archivo'
+try { $conn->query("ALTER TABLE notificaciones MODIFY COLUMN tipo ENUM('comentario','asignacion','cambio_fecha','archivo') NOT NULL"); } catch (Throwable $e) { /* ya existe */ }
+
+// Migración segura: crear tabla adjuntos_vistos si no existe
+try {
+    $conn->query("CREATE TABLE IF NOT EXISTS adjuntos_vistos (
+        user_id INT NOT NULL,
+        tarea_id INT NOT NULL,
+        last_seen_adjunto_id INT NOT NULL DEFAULT 0,
+        PRIMARY KEY (user_id, tarea_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+} catch (Throwable $e) { /* tabla ya existe */ }
 
 // Acción actual (por defecto: list)
 $action = $_GET['action'] ?? 'list';
@@ -95,17 +136,32 @@ function tarea_es_visible_para_usuario(mysqli $conn, array $tarea): bool
         return $ok;
     }
 
-    // Líder: con “líder ve todos”, la visibilidad debe ser:
-    // - si soy responsable
-    // - o si estoy como participante
+    // Líder: puede ver si la tarea es de su equipo (mismo criterio que list())
+    // - El responsable (asignado_a) es el Líder mismo o un usuario con leader_id = $uid
+    // - O el Líder / alguien de su equipo aparece como participante
     if ($rid === 2) {
+        // ¿Soy yo el responsable?
         if ($asignado === $uid) return true;
 
-        $stmt = $conn->prepare("SELECT 1 FROM tarea_participantes WHERE tarea_id=? AND usuario_id=? LIMIT 1");
-        $stmt->bind_param("ii", $tarea_id, $uid);
+        // ¿El responsable es un miembro de mi equipo?
+        $stmt = $conn->prepare("SELECT 1 FROM usuarios WHERE id = ? AND leader_id = ? LIMIT 1");
+        $stmt->bind_param("ii", $asignado, $uid);
         $stmt->execute();
-        $res = $stmt->get_result();
-        $ok  = ($res && $res->num_rows > 0);
+        $ok = ($stmt->get_result()->num_rows > 0);
+        $stmt->close();
+        if ($ok) return true;
+
+        // ¿Yo o alguien de mi equipo es participante?
+        $stmt = $conn->prepare("
+            SELECT 1 FROM tarea_participantes tp
+            JOIN usuarios u ON u.id = tp.usuario_id
+            WHERE tp.tarea_id = ?
+              AND (u.id = ? OR u.leader_id = ?)
+            LIMIT 1
+        ");
+        $stmt->bind_param("iii", $tarea_id, $uid, $uid);
+        $stmt->execute();
+        $ok = ($stmt->get_result()->num_rows > 0);
         $stmt->close();
 
         return $ok;
@@ -118,11 +174,11 @@ function tarea_requiere_visibilidad(mysqli $conn, int $tarea_id): array
 {
     $tarea = tarea_por_id($conn, $tarea_id);
     if (!$tarea || !is_array($tarea)) {
-        die("Error: la tarea no existe.");
+        error_app("Tarea no existe", "La tarea no existe.", 404);
     }
 
     if (!tarea_es_visible_para_usuario($conn, $tarea)) {
-        header("Location: /SystemFntsBro/views/panel.php");
+        header("Location: /taskflow/views/panel.php");
         exit;
     }
 
@@ -208,7 +264,7 @@ class TareasController extends Controller
         $sql .= " ORDER BY fecha_termino ASC, id DESC";
 
         $stmt = $conn->prepare($sql);
-        if (!$stmt) die("Error SQL: " . $conn->error);
+        if (!$stmt) error_app("Error SQL: ".$conn->error, "Error interno del servidor.", 500);
 
         if (!empty($params)) {
             $stmt->bind_param($types, ...$params);
@@ -243,6 +299,7 @@ class TareasController extends Controller
             if (!empty($tareaIds)) {
                 $in = implode(',', array_map('intval', $tareaIds));
 
+                // Comentarios no vistos
                 $sqlUnread = "
                     SELECT c.tarea_id, COUNT(*) AS unread_count
                     FROM comentarios c
@@ -252,26 +309,46 @@ class TareasController extends Controller
                       AND c.id > COALESCE(v.last_seen_comment_id, 0)
                     GROUP BY c.tarea_id
                 ";
-
                 $stmtU = $conn->prepare($sqlUnread);
                 if ($stmtU) {
                     $stmtU->bind_param("i", $uidNotif);
                     $stmtU->execute();
                     $resU = $stmtU->get_result();
-
                     while ($r = $resU->fetch_assoc()) {
                         $unreadCounts[(int)$r['tarea_id']] = (int)$r['unread_count'];
                     }
-
                     $stmtU->close();
+                }
+
+                // Adjuntos no vistos
+                $unreadAdjuntos = [];
+                $sqlUnreadA = "
+                    SELECT a.tarea_id, COUNT(*) AS unread_count
+                    FROM adjuntos a
+                    LEFT JOIN adjuntos_vistos v
+                      ON v.tarea_id = a.tarea_id AND v.user_id = ?
+                    WHERE a.tarea_id IN ($in)
+                      AND a.subtarea_id IS NULL
+                      AND a.id > COALESCE(v.last_seen_adjunto_id, 0)
+                    GROUP BY a.tarea_id
+                ";
+                $stmtUA = $conn->prepare($sqlUnreadA);
+                if ($stmtUA) {
+                    $stmtUA->bind_param("i", $uidNotif);
+                    $stmtUA->execute();
+                    $resUA = $stmtUA->get_result();
+                    while ($r = $resUA->fetch_assoc()) {
+                        $unreadAdjuntos[(int)$r['tarea_id']] = (int)$r['unread_count'];
+                    }
+                    $stmtUA->close();
                 }
             }
         }
 
         $resumen = tareas_resumen_proyectos($conn, 12);
 
-        //  pasar unreadCounts a la vista
-        $this->view('tareas/list', compact('tareas', 'resumen', 'view', 'unreadCounts'));
+        //  pasar unreadCounts y unreadAdjuntos a la vista
+        $this->view('tareas/list', compact('tareas', 'resumen', 'view', 'unreadCounts', 'unreadAdjuntos'));
     }
 }
 
@@ -324,7 +401,7 @@ if ($action === 'create') {
 if ($action === 'store' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     require_role([1,2]);
 
-    if (!csrf_check($_POST['csrf'] ?? '')) die('Token CSRF inválido.');
+    if (!csrf_check($_POST['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
 
     $asignado_a = validar_asignado_a($conn, (int)($_POST['asignado_a'] ?? 0));
 
@@ -350,17 +427,36 @@ if ($action === 'store' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'grupo'            => $grupo_nombre,
         'fecha_inicio'     => $_POST['fecha_inicio'] ?: null,
         'fecha_termino'    => $_POST['fecha_termino'] ?: null,
-        'estado'           => $_POST['estado'],
-        'prioridad'        => $_POST['prioridad'],
+        'estado'           => in_array($_POST['estado'] ?? '', ['Pendiente','Asignado','En curso','Terminado','Listo'], true) ? $_POST['estado'] : 'Asignado',
+        'prioridad'        => in_array($_POST['prioridad'] ?? '', ['Baja','Normal','Importante','Alta'], true) ? $_POST['prioridad'] : 'Normal',
         'asignado_a'       => $asignado_a,
+        'creado_por'       => (int)($_SESSION['usuario_id'] ?? 0),
     ]);
 
-    if (!$tarea_id) die('Error al crear la tarea: ' . $conn->error);
+    if (!$tarea_id) error_app('Error crear tarea: '.$conn->error, 'No se pudo crear la tarea.', 500);
 
     $okp = tarea_participantes_set($conn, (int)$tarea_id, $participantes);
-    if (!$okp) die('Error guardando participantes: ' . $conn->error);
+    if (!$okp) error_app('Error participantes: '.$conn->error, 'No se pudo guardar.', 500);
 
-    header('Location: /SystemFntsBro/app/controllers/TareasController.php?action=list');
+    // Notificación: tarea asignada (campanita interna)
+    $actorCrear = (int)($_SESSION['usuario_id'] ?? 0);
+    if ($asignado_a > 0 && $asignado_a !== $actorCrear) {
+        notif_crear($conn, $asignado_a, 'asignacion', (int)$tarea_id,
+            "Se te asign&oacute; la tarea &quot;{$proyecto_nombre}&quot;");
+    }
+
+    // Correo automático a asignado + participantes
+    try {
+        require_once __DIR__ . '/../helpers/mailer.php';
+        $tarea_data = tarea_por_id($conn, (int)$tarea_id);
+        if ($tarea_data) {
+            mail_notificar_tarea_asignada($conn, $tarea_data, $asignado_a, $participantes, $actorCrear);
+        }
+    } catch (Throwable $e) {
+        error_log('[MAILER] ' . $e->getMessage());
+    }
+
+    header('Location: /taskflow/app/controllers/TareasController.php?action=list');
     exit;
 }
 
@@ -371,7 +467,7 @@ if ($action === 'edit') {
     require_role([1,2]);
 
     $id = (int)($_GET['id'] ?? 0);
-    if ($id <= 0) die("ID inválido.");
+    if ($id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     $tarea = tarea_requiere_visibilidad($conn, $id);
 
@@ -393,7 +489,7 @@ if ($action === 'edit') {
 // ============================================================
 if ($action === 'comments_list') {
     $tarea_id = (int)($_GET['tarea_id'] ?? 0);
-    if ($tarea_id <= 0) die("ID inválido.");
+    if ($tarea_id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
     $comentarios = comentarios_listar($conn, $tarea_id);
@@ -407,7 +503,7 @@ if ($action === 'comments_list') {
 // ============================================================
 if ($action === 'files_list') {
     $tarea_id = (int)($_GET['tarea_id'] ?? 0);
-    if ($tarea_id <= 0) die("ID inválido.");
+    if ($tarea_id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
     $adjuntos = adjuntos_listar($conn, $tarea_id);
@@ -422,10 +518,10 @@ if ($action === 'files_list') {
 if ($action === 'update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     require_role([1,2]);
 
-    if (!csrf_check($_POST['csrf'] ?? '')) die('Token CSRF inválido.');
+    if (!csrf_check($_POST['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
 
     $id = (int)($_POST['id'] ?? 0);
-    if ($id <= 0) die("ID inválido.");
+    if ($id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     $tarea = tarea_requiere_visibilidad($conn, $id);
 
@@ -451,17 +547,34 @@ if ($action === 'update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'grupo'            => $grupo_nombre,
         'fecha_inicio'     => $_POST['fecha_inicio'] ?: null,
         'fecha_termino'    => $_POST['fecha_termino'] ?: null,
-        'estado'           => $_POST['estado'],
-        'prioridad'        => $_POST['prioridad'],
+        'estado'           => in_array($_POST['estado'] ?? '', ['Pendiente','Asignado','En curso','Terminado','Listo'], true) ? $_POST['estado'] : 'Asignado',
+        'prioridad'        => in_array($_POST['prioridad'] ?? '', ['Baja','Normal','Importante','Alta'], true) ? $_POST['prioridad'] : 'Normal',
         'asignado_a'       => $asignado_a,
     ]);
 
-    if (!$ok) die("Error al actualizar tarea: " . $conn->error);
+    if (!$ok) error_app("Error actualizar tarea: ".$conn->error, "No se pudo actualizar la tarea.", 500);
 
     $okp = tarea_participantes_set($conn, $id, $participantes);
-    if (!$okp) die("Error guardando participantes: " . $conn->error);
+    if (!$okp) error_app("Error participantes: ".$conn->error, "No se pudo guardar.", 500);
 
-    header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=list");
+    // Notificaciones: cambio de fecha y/o reasignación
+    $actorUpd    = (int)($_SESSION['usuario_id'] ?? 0);
+    $nombreT     = htmlspecialchars($proyecto_nombre);
+    $fechaAntes  = $tarea['fecha_termino'] ?? '';
+    $fechaNueva  = $_POST['fecha_termino'] ?? '';
+    $asigAntes   = (int)($tarea['asignado_a'] ?? 0);
+
+    if ($fechaAntes !== $fechaNueva && $fechaNueva !== '') {
+        $fechaFmt = date('d/m/Y', strtotime($fechaNueva));
+        notif_a_encargados($conn, $id, $actorUpd, 'cambio_fecha',
+            "Fecha de &quot;{$nombreT}&quot; cambiada a {$fechaFmt}");
+    }
+    if ($asignado_a > 0 && $asignado_a !== $asigAntes && $asignado_a !== $actorUpd) {
+        notif_crear($conn, $asignado_a, 'asignacion', $id,
+            "Se te asign&oacute; la tarea &quot;{$nombreT}&quot;");
+    }
+
+    header("Location: /taskflow/app/controllers/TareasController.php?action=list");
     exit;
 }
 
@@ -471,17 +584,17 @@ if ($action === 'update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 if ($action === 'delete') {
     require_role([1]);
 
-    if (!csrf_check($_GET['csrf'] ?? '')) die('Token CSRF inválido.');
+    if (!csrf_check($_GET['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
 
     $id = (int)($_GET['id'] ?? 0);
-    if ($id <= 0) die("ID inválido.");
+    if ($id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     $tarea = tarea_por_id($conn, $id);
-    if (!$tarea) die("Tarea no encontrada.");
+    if (!$tarea) error_app("Tarea no encontrada", "La tarea no existe.", 404);
 
     tarea_eliminar($conn, $id);
 
-    header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=list");
+    header("Location: /taskflow/app/controllers/TareasController.php?action=list");
     exit;
 }
 
@@ -491,29 +604,91 @@ if ($action === 'delete') {
 // ============================================================
 if ($action === 'comments_add' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    if (!csrf_check($_POST['csrf'] ?? '')) die('Token CSRF inválido.');
+    if (!csrf_check($_POST['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
 
-    $tarea_id = (int)($_POST['tarea_id'] ?? 0);
-    $texto    = limpiar($_POST['comentario'] ?? '');
-
-    //  NUEVO: si viene parent_id => es respuesta
+    $tarea_id  = (int)($_POST['tarea_id'] ?? 0);
+    $texto     = limpiar($_POST['comentario'] ?? '');
     $parent_id = isset($_POST['parent_id']) && $_POST['parent_id'] !== ''
         ? (int)$_POST['parent_id']
         : null;
 
-    if ($tarea_id <= 0) die("ID de tarea inválido.");
+    if ($tarea_id <= 0) error_app("ID tarea inválido", "Solicitud incorrecta.", 400);
 
     $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
 
     $usuario_name = $_SESSION['usuario_nombre'] ?? ($_SESSION['usuario_data']['nombre'] ?? 'Usuario');
 
-    if ($texto !== '') {
-        //  NUEVO: pasa parent_id para soportar hilos
-        comentario_crear($conn, $tarea_id, $usuario_name, $texto, $parent_id);
+    // ── Imagen adjunta (opcional) ──────────────────────────
+    $imagen_nombre = null;
+    if (!empty($_FILES['imagen']['name']) && $_FILES['imagen']['error'] === UPLOAD_ERR_OK) {
+        $allowed_img = ['jpg','jpeg','png','gif','webp'];
+        $max_img     = 5 * 1024 * 1024; // 5 MB
+        $orig        = basename($_FILES['imagen']['name']);
+        $ext         = strtolower(pathinfo($orig, PATHINFO_EXTENSION));
+        $tmp         = $_FILES['imagen']['tmp_name'];
+        $size        = (int)$_FILES['imagen']['size'];
+
+        if (in_array($ext, $allowed_img, true) && $size <= $max_img && validar_mime($tmp, $ext)) {
+            $dir = __DIR__ . '/../../uploads/comentarios/' . $tarea_id . '/';
+            if (!is_dir($dir)) mkdir($dir, 0755, true);
+            $imagen_nombre = preg_replace('/[^a-zA-Z0-9_\-.]/', '_', pathinfo($orig, PATHINFO_FILENAME))
+                . '__' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+            if (!move_uploaded_file($tmp, $dir . $imagen_nombre)) {
+                $imagen_nombre = null;
+            }
+        }
     }
 
-    //  SIEMPRE volver a la vista unificada
-    header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}#comentarios");
+    // Necesita texto o imagen para guardar
+    if ($texto !== '' || $imagen_nombre !== null) {
+        comentario_crear($conn, $tarea_id, $usuario_name, $texto, $parent_id, $imagen_nombre);
+        $nuevo_com_id = (int)$conn->insert_id;
+
+        $actorId     = (int)($_SESSION['usuario_id'] ?? 0);
+        $nombreTarea = htmlspecialchars($tarea['proyecto_nombre'] ?? 'una tarea');
+
+        if ($parent_id > 0) {
+            // Es una respuesta: solo notificar al autor del comentario padre (no el genérico "comentó")
+            $stPA = $conn->prepare(
+                "SELECT u.id FROM comentarios c JOIN usuarios u ON u.nombre = c.usuario
+                 WHERE c.id = ? AND c.tarea_id = ? LIMIT 1"
+            );
+            if ($stPA) {
+                $stPA->bind_param("ii", $parent_id, $tarea_id);
+                $stPA->execute();
+                $rowPA = $stPA->get_result()->fetch_assoc();
+                $stPA->close();
+                $autor_padre = (int)($rowPA['id'] ?? 0);
+                if ($autor_padre > 0 && $autor_padre !== $actorId) {
+                    notif_crear($conn, $autor_padre, 'comentario', $tarea_id,
+                        "{$usuario_name} respondi&oacute; tu comentario en &quot;{$nombreTarea}&quot;",
+                        $nuevo_com_id);
+                }
+            }
+        } else {
+            // Comentario nuevo (no respuesta): notificar a todos los encargados
+            notif_a_encargados($conn, $tarea_id, $actorId, 'comentario',
+                "{$usuario_name} coment&oacute; en &quot;{$nombreTarea}&quot;", $nuevo_com_id);
+        }
+
+        // Marcar como visto para el autor
+        $uidAutor = (int)($_SESSION['usuario_id'] ?? 0);
+        if ($uidAutor > 0) {
+            $stmtMaxC = $conn->prepare("SELECT MAX(id) AS mid FROM comentarios WHERE tarea_id = ?");
+            if ($stmtMaxC) {
+                $stmtMaxC->bind_param("i", $tarea_id);
+                $stmtMaxC->execute();
+                $midC = (int)($stmtMaxC->get_result()->fetch_assoc()['mid'] ?? 0);
+                $stmtMaxC->close();
+                if ($midC > 0) {
+                    $stmtVC = $conn->prepare("INSERT INTO comentarios_vistos (user_id, tarea_id, last_seen_comment_id) VALUES (?,?,?) ON DUPLICATE KEY UPDATE last_seen_comment_id = VALUES(last_seen_comment_id)");
+                    if ($stmtVC) { $stmtVC->bind_param("iii", $uidAutor, $tarea_id, $midC); $stmtVC->execute(); $stmtVC->close(); }
+                }
+            }
+        }
+    }
+
+    header("Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}#comentarios");
     exit;
 }
 
@@ -523,18 +698,18 @@ if ($action === 'comments_add' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 // ============================================================
 if ($action === 'comments_delete') {
 
-    if (!csrf_check($_GET['csrf'] ?? '')) die('Token CSRF inválido.');
+    if (!csrf_check($_GET['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
 
     $tarea_id = (int)($_GET['tarea_id'] ?? 0);
     $id       = (int)($_GET['id'] ?? 0);
 
-    if ($tarea_id <= 0 || $id <= 0) die("ID inválido.");
+    if ($tarea_id <= 0 || $id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
 
     comentario_eliminar($conn, $id, $tarea_id);
 
-    header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}#comentarios");
+    header("Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}#comentarios");
     exit;
 }
 
@@ -543,15 +718,15 @@ if ($action === 'comments_delete') {
 // ============================================================
 if ($action === 'upload_file' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    if (!csrf_check($_POST['csrf'] ?? '')) die('Token CSRF inválido.');
+    if (!csrf_check($_POST['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
 
     $tarea_id = (int)($_POST['tarea_id'] ?? 0);
-    if ($tarea_id <= 0) die("ID inválido.");
+    if ($tarea_id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
 
     if (empty($_FILES['archivo']['name'])) {
-        header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}#archivos");
+        header("Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}#archivos");
         exit;
     }
 
@@ -565,12 +740,17 @@ if ($action === 'upload_file' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $ext       = strtolower(pathinfo($orig_name, PATHINFO_EXTENSION));
 
     if (!in_array($ext, $allowed_ext)) {
-        header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}&err=ext#archivos");
+        header("Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}&err=ext#archivos");
         exit;
     }
 
     if ($size > $max_size) {
-        header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}&err=size#archivos");
+        header("Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}&err=size#archivos");
+        exit;
+    }
+
+    if (!validar_mime($tmp, $ext)) {
+        header("Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}&err=mime#archivos");
         exit;
     }
 
@@ -582,7 +762,7 @@ if ($action === 'upload_file' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $dest = $upload_dir . $unique;
 
-    if (!move_uploaded_file($tmp, $dest)) die("Error subiendo archivo");
+    if (!move_uploaded_file($tmp, $dest)) error_app("Error upload", "No se pudo subir el archivo.", 500);
 
     adjunto_registrar($conn, [
         'tarea_id'        => $tarea_id,
@@ -592,7 +772,30 @@ if ($action === 'upload_file' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         'tamano'          => $size,
     ]);
 
-    header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}#archivos");
+    // Marcar como visto para el autor (evita que su propio archivo aparezca como no leído)
+    $uidUploader = (int)($_SESSION['usuario_id'] ?? 0);
+    if ($uidUploader > 0) {
+        $stmtMaxA = $conn->prepare("SELECT MAX(id) AS mid FROM adjuntos WHERE tarea_id = ? AND subtarea_id IS NULL");
+        if ($stmtMaxA) {
+            $stmtMaxA->bind_param("i", $tarea_id);
+            $stmtMaxA->execute();
+            $midA = (int)($stmtMaxA->get_result()->fetch_assoc()['mid'] ?? 0);
+            $stmtMaxA->close();
+            if ($midA > 0) {
+                $stmtVA = $conn->prepare("INSERT INTO adjuntos_vistos (user_id, tarea_id, last_seen_adjunto_id) VALUES (?,?,?) ON DUPLICATE KEY UPDATE last_seen_adjunto_id = VALUES(last_seen_adjunto_id)");
+                if ($stmtVA) { $stmtVA->bind_param("iii", $uidUploader, $tarea_id, $midA); $stmtVA->execute(); $stmtVA->close(); }
+            }
+        }
+    }
+
+    // Notificación: archivo subido
+    $uploaderName = $_SESSION['usuario_nombre'] ?? ($_SESSION['usuario_data']['nombre'] ?? 'Usuario');
+    $nombreTareaUp = htmlspecialchars($tarea['proyecto_nombre'] ?? 'una tarea');
+    $nombreArchivoUp = htmlspecialchars(pathinfo($orig_name, PATHINFO_FILENAME));
+    notif_a_encargados($conn, $tarea_id, $uidUploader, 'archivo',
+        "{$uploaderName} subi&oacute; &quot;{$orig_name}&quot; en &quot;{$nombreTareaUp}&quot;");
+
+    header("Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}#archivos");
     exit;
 }
 
@@ -601,12 +804,12 @@ if ($action === 'upload_file' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 // ============================================================
 if ($action === 'delete_file') {
 
-    if (!csrf_check($_GET['csrf'] ?? '')) die('Token CSRF inválido.');
+    if (!csrf_check($_GET['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
 
     $tarea_id = (int)($_GET['tarea_id'] ?? 0);
     $id       = (int)($_GET['id'] ?? 0);
 
-    if ($tarea_id <= 0 || $id <= 0) die("ID inválido.");
+    if ($tarea_id <= 0 || $id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
 
@@ -618,7 +821,7 @@ if ($action === 'delete_file') {
         adjunto_eliminar_registro($conn, $id, $tarea_id);
     }
 
-    header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}#archivos");
+    header("Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}#archivos");
     exit;
 }
 // ============================================================
@@ -630,17 +833,17 @@ if ($action === 'task_close' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     require_role([1,2]);
 
-    if (!csrf_check($_POST['csrf'] ?? '')) die('Token CSRF inválido.');
+    if (!csrf_check($_POST['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
 
     $tarea_id = (int)($_POST['tarea_id'] ?? 0);
-    if ($tarea_id <= 0) die("ID inválido.");
+    if ($tarea_id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     //  Valida visibilidad (Admin pasa siempre; Líder solo si es suya o participa)
     $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
 
     // Si ya está terminada, solo vuelve
     if (($tarea['estado'] ?? '') === 'Terminado') {
-        header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}");
+        header("Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}");
         exit;
     }
 
@@ -653,15 +856,15 @@ if ($action === 'task_close' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         WHERE id = ?
         LIMIT 1
     ");
-    if (!$stmt) die("Error SQL: " . $conn->error);
+    if (!$stmt) error_app("Error SQL: ".$conn->error, "Error interno del servidor.", 500);
 
     $stmt->bind_param("i", $tarea_id);
     $ok = $stmt->execute();
     $stmt->close();
 
-    if (!$ok) die("No se pudo terminar la tarea: " . $conn->error);
+    if (!$ok) error_app("Error terminar: ".$conn->error, "No se pudo terminar la tarea.", 500);
 
-    header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}");
+    header("Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}");
     exit;
 }
 
@@ -676,17 +879,17 @@ if ($action === 'task_close' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 // ============================================================
 if ($action === 'subtask_create') {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        header('Location: /SystemFntsBro/app/controllers/TareasController.php?action=list');
+        header('Location: /taskflow/app/controllers/TareasController.php?action=list');
         exit;
     }
 
-    if (!csrf_check($_POST['csrf'] ?? '')) die('Token CSRF inválido.');
+    if (!csrf_check($_POST['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
 
     $rol_id = (int)($_SESSION['rol_id'] ?? 0);
     $es_admin_lider = in_array($rol_id, [1,2], true);
 
     $miId = (int)($_SESSION['usuario_id'] ?? 0);
-    if ($miId <= 0) die('Sesión inválida');
+    if ($miId <= 0) error_app('Sesión inválida', 'Debes iniciar sesión.', 403);
 
     $tarea_id = (int)($_POST['tarea_id'] ?? 0);
     $titulo = trim((string)($_POST['titulo'] ?? ''));
@@ -694,7 +897,7 @@ if ($action === 'subtask_create') {
 
     if ($tarea_id <= 0 || $titulo === '') {
         $_SESSION['flash_error'] = 'El título de la subtarea es obligatorio.';
-        header('Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id=' . $tarea_id . '#subtareas');
+        header('Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id=' . $tarea_id . '#subtareas');
         exit;
     }
 
@@ -760,14 +963,14 @@ if ($action === 'subtask_create') {
 
     if (empty($asignados)) {
         $_SESSION['flash_error'] = 'Debes seleccionar al menos un usuario para asignar la subtarea.';
-        header('Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id=' . $tarea_id . '#subtareas');
+        header('Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id=' . $tarea_id . '#subtareas');
         exit;
     }
 
     foreach ($asignados as $uid) {
         if (!in_array($uid, $idsPermitidos, true)) {
             $_SESSION['flash_error'] = 'Asignación inválida: el usuario seleccionado no pertenece a esta tarea.';
-            header('Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id=' . $tarea_id . '#subtareas');
+            header('Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id=' . $tarea_id . '#subtareas');
             exit;
         }
     }
@@ -784,27 +987,41 @@ if ($action === 'subtask_create') {
 
     if ($subtarea_id <= 0) {
         $_SESSION['flash_error'] = 'No se pudo crear la subtarea. Intenta de nuevo.';
-        header('Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id=' . $tarea_id . '#subtareas');
+        header('Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id=' . $tarea_id . '#subtareas');
         exit;
     }
 
     // Guardar asignados en pivote
     $subModel->asignarUsuarios($subtarea_id, $asignados, $miId);
 
-    header('Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id=' . $tarea_id);
+    // Notificar a cada asignado (excepto quien crea)
+    if (!empty($asignados)) {
+        $actorName   = $_SESSION['usuario_nombre'] ?? ($_SESSION['usuario_data']['nombre'] ?? 'Usuario');
+        $nombreTarea = htmlspecialchars($tarea['proyecto_nombre'] ?? 'una tarea');
+        $nombreSub   = htmlspecialchars($titulo);
+        foreach ($asignados as $uid_asig) {
+            if ($uid_asig !== $miId) {
+                notif_crear($conn, $uid_asig, 'asignacion', $tarea_id,
+                    "{$actorName} te asign&oacute; a la subtarea &quot;{$nombreSub}&quot; en &quot;{$nombreTarea}&quot;",
+                    null, $subtarea_id);
+            }
+        }
+    }
+
+    header('Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id=' . $tarea_id);
     exit;
 }
 
 // CAMBIAR ESTADO SUBTAREA — Admin/Líder/Usuario (si la tarea es visible)
 if ($action === 'subtask_status' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    if (!csrf_check($_POST['csrf'] ?? '')) die('Token CSRF inválido.');
+    if (!csrf_check($_POST['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
 
     $tarea_id    = (int)($_POST['tarea_id'] ?? 0);
     $subtarea_id = (int)($_POST['subtarea_id'] ?? 0);
     $estado      = $_POST['estado'] ?? 'pendiente';
 
-    if ($tarea_id <= 0 || $subtarea_id <= 0) die("ID inválido.");
+    if ($tarea_id <= 0 || $subtarea_id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     // tarea visible para el usuario
     $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
@@ -812,7 +1029,7 @@ if ($action === 'subtask_status' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     subtarea_cambiar_estado($conn, $subtarea_id, $estado);
     //tarea_recalcular_progreso_y_estado($conn, $tarea_id);
 
-    header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}");
+    header("Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}");
     exit;
 }
 
@@ -823,7 +1040,7 @@ if ($action === 'subtask_status' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 if ($action === 'detail') {
 
     $tarea_id = (int)($_GET['tarea_id'] ?? 0);
-    if ($tarea_id <= 0) die("ID inválido.");
+    if ($tarea_id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
 
@@ -837,33 +1054,42 @@ if ($action === 'detail') {
     $adjuntos    = adjuntos_listar($conn, $tarea_id);
 
     // ============================================================
-    // NOTIF NIVEL 1: marcar comentarios como vistos al entrar al detalle
-    // (user_id + tarea_id => last_seen_comment_id = MAX(comentarios.id))
+    // NOTIF: calcular no vistos de comentarios y adjuntos
+    // Se marca como leído solo cuando el usuario hace clic en el tab (AJAX)
     // ============================================================
     $uid = (int)($_SESSION['usuario_id'] ?? 0);
+    $comentariosNoVistos = 0;
+    $adjuntosNoVistos    = 0;
     if ($uid > 0) {
-        $stmtMax = $conn->prepare("SELECT MAX(id) AS max_id FROM comentarios WHERE tarea_id = ?");
-        if ($stmtMax) {
-            $stmtMax->bind_param("i", $tarea_id);
-            $stmtMax->execute();
-            $maxRow = $stmtMax->get_result()->fetch_assoc();
-            $stmtMax->close();
+        // Comentarios no vistos
+        $stmtNV = $conn->prepare("
+            SELECT COUNT(*) AS nv
+            FROM comentarios c
+            LEFT JOIN comentarios_vistos v ON v.tarea_id = c.tarea_id AND v.user_id = ?
+            WHERE c.tarea_id = ?
+              AND c.id > COALESCE(v.last_seen_comment_id, 0)
+        ");
+        if ($stmtNV) {
+            $stmtNV->bind_param("ii", $uid, $tarea_id);
+            $stmtNV->execute();
+            $comentariosNoVistos = (int)($stmtNV->get_result()->fetch_assoc()['nv'] ?? 0);
+            $stmtNV->close();
+        }
 
-            $maxId = (int)($maxRow['max_id'] ?? 0);
-
-            // Solo guardamos si existe al menos 1 comentario
-            if ($maxId > 0) {
-                $stmtUp = $conn->prepare("
-                    INSERT INTO comentarios_vistos (user_id, tarea_id, last_seen_comment_id)
-                    VALUES (?, ?, ?)
-                    ON DUPLICATE KEY UPDATE last_seen_comment_id = VALUES(last_seen_comment_id)
-                ");
-                if ($stmtUp) {
-                    $stmtUp->bind_param("iii", $uid, $tarea_id, $maxId);
-                    $stmtUp->execute();
-                    $stmtUp->close();
-                }
-            }
+        // Adjuntos no vistos (solo de tarea principal, no subtareas)
+        $stmtNA = $conn->prepare("
+            SELECT COUNT(*) AS nv
+            FROM adjuntos a
+            LEFT JOIN adjuntos_vistos v ON v.tarea_id = a.tarea_id AND v.user_id = ?
+            WHERE a.tarea_id = ?
+              AND a.subtarea_id IS NULL
+              AND a.id > COALESCE(v.last_seen_adjunto_id, 0)
+        ");
+        if ($stmtNA) {
+            $stmtNA->bind_param("ii", $uid, $tarea_id);
+            $stmtNA->execute();
+            $adjuntosNoVistos = (int)($stmtNA->get_result()->fetch_assoc()['nv'] ?? 0);
+            $stmtNA->close();
         }
     }
 
@@ -905,7 +1131,7 @@ if ($action === 'subtask_view') {
     $tarea_id    = (int)($_GET['tarea_id'] ?? 0);
     $subtarea_id = (int)($_GET['subtarea_id'] ?? 0);
 
-    if ($tarea_id <= 0 || $subtarea_id <= 0) die("ID inválido.");
+    if ($tarea_id <= 0 || $subtarea_id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     // valida visibilidad tarea
     $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
@@ -913,7 +1139,7 @@ if ($action === 'subtask_view') {
     // carga subtarea
     $subModel = new SubtareasModel($conn);
     $subtarea = $subModel->detallePorId($subtarea_id, $tarea_id);
-    if (!$subtarea) die("Subtarea no encontrada.");
+    if (!$subtarea) error_app("Subtarea no encontrada", "La subtarea no existe.", 404);
 
     // MULTI: carga asignados desde pivote
     $asignadosSubtarea = $subModel->getAsignados($subtarea_id);
@@ -961,7 +1187,106 @@ if ($action === 'subtask_view') {
         }
     }
 
+    // cargar adjuntos de la subtarea
+    $adjuntosSub = adjuntos_listar_subtarea($conn, $tarea_id, $subtarea_id);
+
     include __DIR__ . '/../../views/tareas/subtarea_detalle.php';
+    exit;
+}
+
+// ============================================================
+// SUBTAREA: SUBIR ARCHIVO
+// ============================================================
+if ($action === 'subtask_upload_file' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    if (!csrf_check($_POST['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
+
+    $tarea_id    = (int)($_POST['tarea_id'] ?? 0);
+    $subtarea_id = (int)($_POST['subtarea_id'] ?? 0);
+    if ($tarea_id <= 0 || $subtarea_id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
+
+    $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
+    $redir = "/taskflow/app/controllers/TareasController.php?action=subtask_view&tarea_id={$tarea_id}&subtarea_id={$subtarea_id}&tab=adjuntos";
+
+    if (empty($_FILES['archivo']['name'])) {
+        header("Location: {$redir}");
+        exit;
+    }
+
+    $allowed_ext = ['pdf','png','jpg','jpeg','gif','xls','xlsx','csv','doc','docx','ppt','pptx','txt'];
+    $max_size    = 10 * 1024 * 1024;
+    $orig_name   = basename($_FILES['archivo']['name']);
+    $size        = (int)$_FILES['archivo']['size'];
+    $tmp         = $_FILES['archivo']['tmp_name'];
+    $type        = $_FILES['archivo']['type'];
+    $ext         = strtolower(pathinfo($orig_name, PATHINFO_EXTENSION));
+
+    if (!in_array($ext, $allowed_ext) || $size > $max_size || !validar_mime($tmp, $ext)) {
+        header("Location: {$redir}");
+        exit;
+    }
+
+    $upload_dir = __DIR__ . '/../../uploads/subtareas/' . $subtarea_id . '/';
+    if (!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
+
+    $unique = preg_replace('/[^a-zA-Z0-9_\-.]/', '_', pathinfo($orig_name, PATHINFO_FILENAME))
+            . "__" . date('Ymd_His') . "_" . bin2hex(random_bytes(4)) . "." . $ext;
+    $dest = $upload_dir . $unique;
+
+    if (!move_uploaded_file($tmp, $dest)) error_app("Error upload", "No se pudo subir el archivo.", 500);
+
+    adjunto_registrar_subtarea($conn, [
+        'tarea_id'        => $tarea_id,
+        'subtarea_id'     => $subtarea_id,
+        'nombre_original' => $orig_name,
+        'nombre_guardado' => $unique,
+        'tipo'            => $type,
+        'tamano'          => $size,
+    ]);
+
+    // Notificación: archivo subido a subtarea
+    $uidSubUploader  = (int)($_SESSION['usuario_id'] ?? 0);
+    $uploaderNameSub = $_SESSION['usuario_nombre'] ?? ($_SESSION['usuario_data']['nombre'] ?? 'Usuario');
+    $nombreTareaSub  = htmlspecialchars($tarea['proyecto_nombre'] ?? 'una tarea');
+    $stSN = $conn->prepare("SELECT titulo FROM subtareas WHERE id = ? LIMIT 1");
+    $nombreSubSN = '';
+    if ($stSN) {
+        $stSN->bind_param("i", $subtarea_id);
+        $stSN->execute();
+        $rowSN = $stSN->get_result()->fetch_assoc();
+        $stSN->close();
+        $nombreSubSN = htmlspecialchars($rowSN['titulo'] ?? '');
+    }
+    $contextoSN = $nombreSubSN !== ''
+        ? "subtarea &quot;{$nombreSubSN}&quot; de &quot;{$nombreTareaSub}&quot;"
+        : "subtarea de &quot;{$nombreTareaSub}&quot;";
+    notif_a_encargados($conn, $tarea_id, $uidSubUploader, 'archivo',
+        "{$uploaderNameSub} subi&oacute; &quot;{$orig_name}&quot; en {$contextoSN}", null, $subtarea_id);
+
+    header("Location: {$redir}");
+    exit;
+}
+
+// ============================================================
+// SUBTAREA: ELIMINAR ARCHIVO
+// ============================================================
+if ($action === 'subtask_delete_file') {
+    if (!csrf_check($_GET['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
+
+    $id          = (int)($_GET['id'] ?? 0);
+    $tarea_id    = (int)($_GET['tarea_id'] ?? 0);
+    $subtarea_id = (int)($_GET['subtarea_id'] ?? 0);
+
+    $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
+    $row   = adjunto_subtarea_por_id($conn, $id, $subtarea_id);
+
+    if ($row) {
+        $file_path = __DIR__ . '/../../uploads/subtareas/' . $subtarea_id . '/' . $row['nombre_guardado'];
+        if (is_file($file_path)) @unlink($file_path);
+        adjunto_subtarea_eliminar($conn, $id, $subtarea_id);
+    }
+
+    header("Location: /taskflow/app/controllers/TareasController.php?action=subtask_view&tarea_id={$tarea_id}&subtarea_id={$subtarea_id}&tab=adjuntos");
     exit;
 }
 
@@ -971,7 +1296,7 @@ if ($action === 'subtask_view') {
 // ============================================================
 if ($action === 'subtask_comments_add' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    if (!csrf_check($_POST['csrf'] ?? '')) die('Token CSRF inválido.');
+    if (!csrf_check($_POST['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
 
     $tarea_id    = (int)($_POST['tarea_id'] ?? 0);
     $subtarea_id = (int)($_POST['subtarea_id'] ?? 0);
@@ -982,18 +1307,77 @@ if ($action === 'subtask_comments_add' && $_SERVER['REQUEST_METHOD'] === 'POST')
         ? (int)$_POST['parent_id']
         : null;
 
-    if ($tarea_id <= 0 || $subtarea_id <= 0) die("ID inválido.");
+    if ($tarea_id <= 0 || $subtarea_id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     // valida visibilidad tarea
     $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
 
     $usuario_name = $_SESSION['usuario_nombre'] ?? ($_SESSION['usuario_data']['nombre'] ?? 'Usuario');
 
-    if ($texto !== '') {
-        comentario_subtarea_crear($conn, $tarea_id, $subtarea_id, $usuario_name, $texto, $parent_id);
+    // ── Imagen adjunta (opcional) ──────────────────────────
+    $imagen_nombre = null;
+    if (!empty($_FILES['imagen']['name']) && $_FILES['imagen']['error'] === UPLOAD_ERR_OK) {
+        $allowed_img = ['jpg','jpeg','png','gif','webp'];
+        $orig = basename($_FILES['imagen']['name']);
+        $ext  = strtolower(pathinfo($orig, PATHINFO_EXTENSION));
+        $tmp  = $_FILES['imagen']['tmp_name'];
+        $size = (int)$_FILES['imagen']['size'];
+        if (in_array($ext, $allowed_img, true) && $size <= 5*1024*1024 && validar_mime($tmp, $ext)) {
+            $dir = __DIR__ . '/../../uploads/comentarios/' . $tarea_id . '/';
+            if (!is_dir($dir)) mkdir($dir, 0755, true);
+            $imagen_nombre = preg_replace('/[^a-zA-Z0-9_\-.]/', '_', pathinfo($orig, PATHINFO_FILENAME))
+                . '__' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+            if (!move_uploaded_file($tmp, $dir . $imagen_nombre)) $imagen_nombre = null;
+        }
     }
 
-    header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=subtask_view&tarea_id={$tarea_id}&subtarea_id={$subtarea_id}#comentarios");
+    if ($texto !== '' || $imagen_nombre !== null) {
+        comentario_subtarea_crear($conn, $tarea_id, $subtarea_id, $usuario_name, $texto, $parent_id, $imagen_nombre);
+        $nuevo_com_id = (int)$conn->insert_id;
+
+        $actorId     = (int)($_SESSION['usuario_id'] ?? 0);
+        $nombreTarea = htmlspecialchars($tarea['proyecto_nombre'] ?? 'una tarea');
+
+        // Obtener nombre de la subtarea
+        $stSub = $conn->prepare("SELECT titulo FROM subtareas WHERE id = ? LIMIT 1");
+        $nombreSub = '';
+        if ($stSub) {
+            $stSub->bind_param("i", $subtarea_id);
+            $stSub->execute();
+            $rowSub = $stSub->get_result()->fetch_assoc();
+            $stSub->close();
+            $nombreSub = htmlspecialchars($rowSub['titulo'] ?? '');
+        }
+        $contexto = $nombreSub !== ''
+            ? "subtarea &quot;{$nombreSub}&quot; de &quot;{$nombreTarea}&quot;"
+            : "subtarea de &quot;{$nombreTarea}&quot;";
+
+        if ($parent_id > 0) {
+            // Es una respuesta: solo notificar al autor del comentario padre
+            $stPA = $conn->prepare(
+                "SELECT u.id FROM comentarios c JOIN usuarios u ON u.nombre = c.usuario
+                 WHERE c.id = ? AND c.subtarea_id = ? LIMIT 1"
+            );
+            if ($stPA) {
+                $stPA->bind_param("ii", $parent_id, $subtarea_id);
+                $stPA->execute();
+                $rowPA = $stPA->get_result()->fetch_assoc();
+                $stPA->close();
+                $autor_padre = (int)($rowPA['id'] ?? 0);
+                if ($autor_padre > 0 && $autor_padre !== $actorId) {
+                    notif_crear($conn, $autor_padre, 'comentario', $tarea_id,
+                        "{$usuario_name} respondi&oacute; tu comentario en {$contexto}",
+                        $nuevo_com_id, $subtarea_id);
+                }
+            }
+        } else {
+            // Comentario nuevo (no respuesta): notificar a todos los encargados
+            notif_a_encargados($conn, $tarea_id, $actorId, 'comentario',
+                "{$usuario_name} coment&oacute; en {$contexto}", $nuevo_com_id, $subtarea_id);
+        }
+    }
+
+    header("Location: /taskflow/app/controllers/TareasController.php?action=subtask_view&tarea_id={$tarea_id}&subtarea_id={$subtarea_id}&tab=comentarios");
     exit;
 }
 
@@ -1002,20 +1386,20 @@ if ($action === 'subtask_comments_add' && $_SERVER['REQUEST_METHOD'] === 'POST')
 // ============================================================
 if ($action === 'subtask_comments_delete') {
 
-    if (!csrf_check($_GET['csrf'] ?? '')) die('Token CSRF inválido.');
+    if (!csrf_check($_GET['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
 
     $tarea_id    = (int)($_GET['tarea_id'] ?? 0);
     $subtarea_id = (int)($_GET['subtarea_id'] ?? 0);
     $id          = (int)($_GET['id'] ?? 0);
 
-    if ($tarea_id <= 0 || $subtarea_id <= 0 || $id <= 0) die("ID inválido.");
+    if ($tarea_id <= 0 || $subtarea_id <= 0 || $id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     // valida visibilidad tarea
     $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
 
     comentario_subtarea_eliminar($conn, $id, $tarea_id, $subtarea_id);
 
-    header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=subtask_view&tarea_id={$tarea_id}&subtarea_id={$subtarea_id}#comentarios");
+    header("Location: /taskflow/app/controllers/TareasController.php?action=subtask_view&tarea_id={$tarea_id}&subtarea_id={$subtarea_id}&tab=comentarios");
     exit;
 }
 
@@ -1026,18 +1410,18 @@ if ($action === 'subtask_comments_delete') {
 // ============================================================
 if ($action === 'subtask_update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    if (!csrf_check($_POST['csrf'] ?? '')) die('Token CSRF inválido.');
+    if (!csrf_check($_POST['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
 
     $tarea_id    = (int)($_POST['tarea_id'] ?? 0);
     $subtarea_id = (int)($_POST['subtarea_id'] ?? 0);
 
-    if ($tarea_id <= 0 || $subtarea_id <= 0) die("ID inválido.");
+    if ($tarea_id <= 0 || $subtarea_id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     // valida visibilidad tarea
     $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
 
     $titulo = limpiar($_POST['titulo'] ?? '');
-    if ($titulo === '') die("Título inválido.");
+    if ($titulo === '') error_app("Título vacío", "El título no puede estar vacío.", 400);
 
     $descripcion = trim($_POST['descripcion'] ?? '');
     $descripcion = ($descripcion === '') ? null : $descripcion;
@@ -1055,7 +1439,7 @@ if ($action === 'subtask_update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $subModel->actualizarCompleto($subtarea_id, $tarea_id, $titulo, $descripcion, $estado, $fecha_termino);
 
-    header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=subtask_view&tarea_id={$tarea_id}&subtarea_id={$subtarea_id}");
+    header("Location: /taskflow/app/controllers/TareasController.php?action=subtask_view&tarea_id={$tarea_id}&subtarea_id={$subtarea_id}");
     exit;
 }
 
@@ -1067,23 +1451,23 @@ if ($action === 'subtask_update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 // ============================================================
 if ($action === 'subtask_delete') {
 
-    if (!csrf_check($_GET['csrf'] ?? '')) die('Token CSRF inválido.');
+    if (!csrf_check($_GET['csrf'] ?? '')) error_app('CSRF inválido', 'Solicitud inválida.', 403);
 
     $tarea_id    = (int)($_GET['tarea_id'] ?? 0);
     $subtarea_id = (int)($_GET['subtarea_id'] ?? 0);
 
-    if ($tarea_id <= 0 || $subtarea_id <= 0) die("ID inválido.");
+    if ($tarea_id <= 0 || $subtarea_id <= 0) error_app("ID inválido", "Solicitud incorrecta.", 400);
 
     $rol_id = (int)($_SESSION['rol_id'] ?? 0);
     $miId   = (int)($_SESSION['usuario_id'] ?? 0);
-    if ($miId <= 0) die("Sesión inválida.");
+    if ($miId <= 0) error_app("Sesión inválida", "Debes iniciar sesión.", 403);
 
     // valida visibilidad de la tarea (si no corresponde, redirige/exit)
     $tarea = tarea_requiere_visibilidad($conn, $tarea_id);
 
     $subModel = new SubtareasModel($conn);
     $subtarea = $subModel->detallePorId($subtarea_id, $tarea_id);
-    if (!$subtarea) die("Subtarea no encontrada.");
+    if (!$subtarea) error_app("Subtarea no encontrada", "La subtarea no existe.", 404);
 
     $puede = false;
 
@@ -1112,15 +1496,15 @@ if ($action === 'subtask_delete') {
         }
     }
 
-    if (!$puede) die("Sin permisos para eliminar esta subtarea.");
+    if (!$puede) error_app("Sin permisos", "No tienes permiso para esta acción.", 403);
 
     // borrar (idealmente el model borra pivote primero)
     $ok = $subModel->eliminar($subtarea_id);
-    if (!$ok) die("No se pudo eliminar la subtarea.");
+    if (!$ok) error_app("Error eliminar subtarea: ".$conn->error, "No se pudo eliminar.", 500);
 
     //tarea_recalcular_progreso_y_estado($conn, $tarea_id);
 
-    header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}");
+    header("Location: /taskflow/app/controllers/TareasController.php?action=detail&tarea_id={$tarea_id}");
     exit;
 }
 // ============================================================
@@ -1400,7 +1784,7 @@ if ($action === 'calendar_events') {
             'borderColor'     => $color,
             'textColor'       => '#ffffff',
 
-            'url'   => "/SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id={$id}",
+            'url'   => "/taskflow/app/controllers/TareasController.php?action=detail&tarea_id={$id}",
             'extendedProps' => [
                 'estado' => $estadoRaw,
                 'prioridad' => $row['prioridad'] ?? '',
@@ -1440,10 +1824,10 @@ if ($action === 'calendar_move' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($tarea_id <= 0) { http_response_code(400); echo "BAD_ID"; exit; }
 
-    // ✅ Solo Admin o Líder
+    //  Solo Admin o Líder
     if (!in_array($rol_id, [1,2], true)) { http_response_code(403); echo "NO_PERM"; exit; }
 
-    // ✅ Si es Líder, validar que la tarea sea suya o participe
+    //  Si es Líder, validar que la tarea sea suya o participe
     if ($rol_id === 2) {
         $stmtChk = $conn->prepare("
           SELECT 1
@@ -1488,6 +1872,131 @@ if ($action === 'calendar_move' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$ok) { http_response_code(500); echo "FAIL"; exit; }
 
     echo "OK";
+    exit;
+}
+
+// ============================================================
+// AJAX: marcar adjuntos como vistos (tab Adjuntos clicado)
+// ============================================================
+if ($action === 'mark_adjuntos_seen') {
+    header('Content-Type: application/json');
+    $uid      = (int)($_SESSION['usuario_id'] ?? 0);
+    $tarea_id = (int)($_POST['tarea_id'] ?? 0);
+    if ($uid <= 0 || $tarea_id <= 0) { echo json_encode(['ok' => false]); exit; }
+
+    $stmtMaxA = $conn->prepare("SELECT MAX(id) AS max_id FROM adjuntos WHERE tarea_id = ? AND subtarea_id IS NULL");
+    if ($stmtMaxA) {
+        $stmtMaxA->bind_param("i", $tarea_id);
+        $stmtMaxA->execute();
+        $midA = (int)($stmtMaxA->get_result()->fetch_assoc()['max_id'] ?? 0);
+        $stmtMaxA->close();
+        if ($midA > 0) {
+            $stmtVA = $conn->prepare("INSERT INTO adjuntos_vistos (user_id, tarea_id, last_seen_adjunto_id) VALUES (?,?,?) ON DUPLICATE KEY UPDATE last_seen_adjunto_id = VALUES(last_seen_adjunto_id)");
+            if ($stmtVA) { $stmtVA->bind_param("iii", $uid, $tarea_id, $midA); $stmtVA->execute(); $stmtVA->close(); }
+        }
+    }
+    echo json_encode(['ok' => true]);
+    exit;
+}
+
+// ============================================================
+// AJAX: marcar comentarios como vistos (tab Comentarios clicado)
+// ============================================================
+if ($action === 'mark_comments_seen') {
+    header('Content-Type: application/json');
+    $uid      = (int)($_SESSION['usuario_id'] ?? 0);
+    $tarea_id = (int)($_POST['tarea_id'] ?? 0);
+    if ($uid <= 0 || $tarea_id <= 0) { echo json_encode(['ok' => false]); exit; }
+
+    $stmtMax = $conn->prepare("SELECT MAX(id) AS max_id FROM comentarios WHERE tarea_id = ?");
+    if ($stmtMax) {
+        $stmtMax->bind_param("i", $tarea_id);
+        $stmtMax->execute();
+        $maxRow = $stmtMax->get_result()->fetch_assoc();
+        $stmtMax->close();
+        $maxId = (int)($maxRow['max_id'] ?? 0);
+        if ($maxId > 0) {
+            $stmtUp = $conn->prepare("
+                INSERT INTO comentarios_vistos (user_id, tarea_id, last_seen_comment_id)
+                VALUES (?, ?, ?)
+                ON DUPLICATE KEY UPDATE last_seen_comment_id = VALUES(last_seen_comment_id)
+            ");
+            if ($stmtUp) {
+                $stmtUp->bind_param("iii", $uid, $tarea_id, $maxId);
+                $stmtUp->execute();
+                $stmtUp->close();
+            }
+        }
+    }
+    echo json_encode(['ok' => true]);
+    exit;
+}
+
+// ============================================================
+// ============================================================
+// AJAX: notificaciones — contar no leídas
+// ============================================================
+if ($action === 'notif_count') {
+    header('Content-Type: application/json');
+    $uid = (int)($_SESSION['usuario_id'] ?? 0);
+    echo json_encode(['count' => notif_contar_no_leidas($conn, $uid)]);
+    exit;
+}
+
+// ============================================================
+// AJAX: notificaciones — listar
+// ============================================================
+if ($action === 'notif_list') {
+    header('Content-Type: application/json');
+    $uid   = (int)($_SESSION['usuario_id'] ?? 0);
+    $items = notif_listar($conn, $uid);
+    echo json_encode($items);
+    exit;
+}
+
+// ============================================================
+// AJAX: notificaciones — marcar leída
+// ============================================================
+if ($action === 'notif_read' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    header('Content-Type: application/json');
+    $uid = (int)($_SESSION['usuario_id'] ?? 0);
+    $nid = (int)($_POST['id'] ?? 0);
+    if ($nid > 0) notif_marcar_leida($conn, $nid, $uid);
+    echo json_encode(['ok' => true]);
+    exit;
+}
+
+// ============================================================
+// AJAX: notificaciones — marcar todas leídas
+// ============================================================
+if ($action === 'notif_read_all' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    header('Content-Type: application/json');
+    $uid = (int)($_SESSION['usuario_id'] ?? 0);
+    notif_marcar_todas_leidas($conn, $uid);
+    echo json_encode(['ok' => true]);
+    exit;
+}
+
+// ============================================================
+// AJAX: notificaciones — marcar no leída
+// ============================================================
+if ($action === 'notif_unread' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    header('Content-Type: application/json');
+    $uid = (int)($_SESSION['usuario_id'] ?? 0);
+    $nid = (int)($_POST['id'] ?? 0);
+    if ($nid > 0) notif_marcar_no_leida($conn, $nid, $uid);
+    echo json_encode(['ok' => true]);
+    exit;
+}
+
+// ============================================================
+// AJAX: notificaciones — vaciar todas
+// ============================================================
+if ($action === 'notif_clear_all' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    header('Content-Type: application/json');
+    $uid = (int)($_SESSION['usuario_id'] ?? 0);
+    notif_vaciar($conn, $uid);
+    echo json_encode(['ok' => true]);
     exit;
 }
 

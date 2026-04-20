@@ -1,6 +1,6 @@
 <?php
 // ============================================================
-// Helpers de Autenticación - Sistema Fuentes Bros
+// Helpers de Autenticación - TaskFlow
 // ============================================================
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -13,7 +13,7 @@ function auth_user() {
 
 function require_login(): void {
     if (!isset($_SESSION['usuario_data'])) {
-        header('Location: /SystemFntsBro/views/login.php');
+        header('Location: /taskflow/views/login.php');
         exit;
     }
 }

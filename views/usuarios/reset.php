@@ -3,7 +3,7 @@ if (session_status() === PHP_SESSION_NONE) session_start();
 
 // Solo el administrador puede acceder
 if (!isset($_SESSION['rol']) || $_SESSION['rol'] !== 'admin') {
-  header('Location: /SystemFntsBro/views/login.php');
+  header('Location: /taskflow/views/login.php');
   exit;
 }
 
@@ -17,7 +17,7 @@ include __DIR__ . '/../layouts/header.php';
       <p class="page-subtitle">Establece una nueva contraseña para el usuario</p>
     </div>
     <div class="page-actions">
-      <a href="/SystemFntsBro/app/controllers/UsuariosController.php?action=list" class="btn btn-secondary">
+      <a href="/taskflow/app/controllers/UsuariosController.php?action=list" class="btn btn-secondary">
         <i class="fa fa-arrow-left"></i> Volver
       </a>
     </div>
@@ -31,7 +31,7 @@ include __DIR__ . '/../layouts/header.php';
       <span class="email"><?= htmlspecialchars($usuario['email']) ?></span>
     </p>
 
-    <form method="POST" action="/SystemFntsBro/app/controllers/UsuariosController.php?action=reset_save">
+    <form method="POST" action="/taskflow/app/controllers/UsuariosController.php?action=reset_save">
       <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
       <input type="hidden" name="id" value="<?= (int)$usuario['id'] ?>">
 

@@ -1,7 +1,7 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) session_start();
-if (!isset($_SESSION['usuario'])) {
-    header('Location: /SystemFntsBro/views/login.php');
+if (!isset($_SESSION['usuario_data'])) {
+    header('Location: /taskflow/views/login.php');
     exit;
 }
 
@@ -15,15 +15,15 @@ if (!isset($tarea) || !is_array($tarea) || empty($tarea['id'])) {
 }
 ?>
 
-<link rel="stylesheet" href="/SystemFntsBro/assets/css/tareas-theme.css">
-<link rel="stylesheet" href="/SystemFntsBro/assets/css/tareas-detalle.css">
+<link rel="stylesheet" href="/taskflow/assets/css/tareas-theme.css">
+<link rel="stylesheet" href="/taskflow/assets/css/tareas-detalle.css">
 
 <section class="tasks-comments">
     
     <h2>🗨️ Comentarios de la tarea</h2>
 
     <!-- Botón volver -->
-    <a href="/SystemFntsBro/app/controllers/TareasController.php?action=list"
+    <a href="/taskflow/app/controllers/TareasController.php?action=list"
        class="btn-back">⬅ Volver</a>
 
     <div class="comentarios-wrapper">
@@ -35,7 +35,7 @@ if (!isset($tarea) || !is_array($tarea) || empty($tarea['id'])) {
                     <div class="comment-meta">
                         <strong><?= htmlspecialchars($c['usuario']) ?></strong>
                         <span><?= htmlspecialchars($c['fecha'] ?? '') ?></span>
-                        <a href="/SystemFntsBro/app/controllers/TareasController.php?action=comments_delete&id=<?= $c['id'] ?>&tarea_id=<?= $tarea['id'] ?>&csrf=<?= csrf_token() ?>"
+                        <a href="/taskflow/app/controllers/TareasController.php?action=comments_delete&id=<?= $c['id'] ?>&tarea_id=<?= $tarea['id'] ?>&csrf=<?= csrf_token() ?>"
                            onclick="return confirm('¿Eliminar este comentario?')"
                            style="color:#ff6b6b;">Eliminar</a>
                     </div>
@@ -49,7 +49,7 @@ if (!isset($tarea) || !is_array($tarea) || empty($tarea['id'])) {
         <?php endif; ?>
 
         <!-- NUEVO COMENTARIO -->
-        <form method="POST" action="/SystemFntsBro/app/controllers/TareasController.php?action=comments_add" style="margin-top:20px;">
+        <form method="POST" action="/taskflow/app/controllers/TareasController.php?action=comments_add" style="margin-top:20px;">
             <input type="hidden" name="csrf" value="<?= csrf_token() ?>">
             <input type="hidden" name="tarea_id" value="<?= $tarea['id'] ?>">
 

@@ -1,7 +1,7 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) session_start();
-if (!isset($_SESSION['usuario'])) {
-  header('Location: /SystemFntsBro/views/login.php');
+if (!isset($_SESSION['usuario_data'])) {
+  header('Location: /taskflow/views/login.php');
   exit;
 }
 
@@ -9,7 +9,8 @@ if (!isset($_SESSION['usuario'])) {
 $view = $view ?? ($_GET['view'] ?? 'activas');
 
 // Fallback por si el controller aún no lo pasa
-$unreadCounts = $unreadCounts ?? [];
+$unreadCounts   = $unreadCounts   ?? [];
+$unreadAdjuntos = $unreadAdjuntos ?? [];
 ?>
 <div class="page-wrap">
 
@@ -19,7 +20,7 @@ $unreadCounts = $unreadCounts ?? [];
     <p class="page-subtitle">Listado de tareas asignadas y en curso</p>
   </div>
   <div class="page-actions">
-    <a href="/SystemFntsBro/app/controllers/TareasController.php?action=create" class="btn btn-primary">
+    <a href="/taskflow/app/controllers/TareasController.php?action=create" class="btn btn-primary">
       <i class="fa fa-plus"></i> Nueva tarea
     </a>
   </div>
@@ -27,12 +28,12 @@ $unreadCounts = $unreadCounts ?? [];
 
 <!-- Botones vista: Activas / Terminadas -->
 <div class="tareas-filtros-estado">
-  <a href="/SystemFntsBro/app/controllers/TareasController.php?action=list&view=activas"
+  <a href="/taskflow/app/controllers/TareasController.php?action=list&view=activas"
      class="btn-filtro-estado <?= ($view === 'activas') ? 'activo' : '' ?>">
     Tareas activas
   </a>
 
-  <a href="/SystemFntsBro/app/controllers/TareasController.php?action=list&view=terminadas"
+  <a href="/taskflow/app/controllers/TareasController.php?action=list&view=terminadas"
      class="btn-filtro-estado <?= ($view === 'terminadas') ? 'activo' : '' ?>">
     Terminadas
   </a>
@@ -44,7 +45,7 @@ $unreadCounts = $unreadCounts ?? [];
     <div class="proyectos-grid">
       <?php while ($r = $resumen->fetch_assoc()): ?>
         <a class="card-proyecto"
-           href="/SystemFntsBro/app/controllers/TareasController.php?action=list&q=<?= urlencode($r['proyecto_nombre']) ?>">
+           href="/taskflow/app/controllers/TareasController.php?action=list&q=<?= urlencode($r['proyecto_nombre']) ?>">
           <strong><?= htmlspecialchars($r['proyecto_nombre'] ?? 'Sin nombre', ENT_QUOTES, 'UTF-8') ?></strong>
           <span class="pill"><?= (int)$r['total'] ?> tareas</span>
         </a>
@@ -52,7 +53,7 @@ $unreadCounts = $unreadCounts ?? [];
 
       <?php if (!empty($_GET['q'])): ?>
         <a class="card-proyecto limpiar"
-           href="/SystemFntsBro/app/controllers/TareasController.php?action=list">
+           href="/taskflow/app/controllers/TareasController.php?action=list">
           Ver todas
         </a>
       <?php endif; ?>
@@ -61,7 +62,7 @@ $unreadCounts = $unreadCounts ?? [];
 <?php endif; ?>
 
 <!-- Filtro de color + búsqueda -->
-<form method="GET" action="/SystemFntsBro/app/controllers/TareasController.php" class="filter-form">
+<form method="GET" action="/taskflow/app/controllers/TareasController.php" class="filter-form">
   <input type="hidden" name="action" value="list">
   <input type="hidden" name="view" value="<?= htmlspecialchars($view, ENT_QUOTES, 'UTF-8') ?>">
 
@@ -139,10 +140,11 @@ $unreadCounts = $unreadCounts ?? [];
             $mostrarVerMas = (mb_strlen($descripcion) > 80) || (substr_count($descripcion, "\n") > 0);
 
             // =========================
-            // NOTIF NIVEL 1: unread badge
+            // NOTIF NIVEL 1: unread badges
             // =========================
-            $tid = (int)($t['id'] ?? 0);
-            $unread = (int)($unreadCounts[$tid] ?? 0);
+            $tid            = (int)($t['id'] ?? 0);
+            $unread         = (int)($unreadCounts[$tid]   ?? 0);
+            $unreadAdj      = (int)($unreadAdjuntos[$tid] ?? 0);
           ?>
           <tr>
             <td><?= htmlspecialchars($t['proyecto_nombre'] ?? 'Sin nombre', ENT_QUOTES, 'UTF-8') ?></td>
@@ -208,22 +210,22 @@ $unreadCounts = $unreadCounts ?? [];
               <div class="actions">
 
                 <!-- Editar -->
-                <a href="/SystemFntsBro/app/controllers/TareasController.php?action=edit&id=<?= $tid ?>"
+                <a href="/taskflow/app/controllers/TareasController.php?action=edit&id=<?= $tid ?>"
                    class="btn-accion editar" title="Editar tarea">
                   <i class="fa fa-pen"></i>
                 </a>
 
-                <!-- Ver detalle + badge -->
-                <a href="/SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id=<?= $tid ?>"
+                <!-- Ver detalle + badges -->
+                <a href="/taskflow/app/controllers/TareasController.php?action=detail&tarea_id=<?= $tid ?>"
                    class="btn-accion ver btn-ojo" title="Ver detalle">
                   <i class="fa fa-eye"></i>
-                  <?php if ($unread > 0): ?>
-                    <span class="badge-unread"><?= $unread ?></span>
+                  <?php if ($unread > 0 || $unreadAdj > 0): ?>
+                    <span class="badge-unread"><?= $unread + $unreadAdj ?></span>
                   <?php endif; ?>
                 </a>
 
                 <!-- Eliminar -->
-                <a href="/SystemFntsBro/app/controllers/TareasController.php?action=delete&id=<?= $tid ?>&csrf=<?= csrf_token() ?>"
+                <a href="/taskflow/app/controllers/TareasController.php?action=delete&id=<?= $tid ?>&csrf=<?= csrf_token() ?>"
                    onclick="return confirm('¿Eliminar esta tarea?')"
                    class="btn-accion eliminar" title="Eliminar tarea">
                   <i class="fa fa-trash"></i>
