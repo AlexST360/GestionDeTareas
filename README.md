@@ -343,15 +343,9 @@ Este historial de uso real hace que el sistema sea significativamente más madur
 
 ---
 
-## Capturas de pantalla
-
-> *(Agregar capturas de la interfaz aquí)*
-
----
-
 ## Créditos
 
-Desarrollado por **Fuentes Bros Dev**  
+Desarrollado por **AlexST360**  
 Sistema construido desde cero, sin frameworks de terceros, pensado para equipos que necesitan una herramienta simple, segura y efectiva.
 
 ---
