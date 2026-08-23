@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cotización — Módulos Nuevos | Fuentes Bros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent:       #2ec4b6;
+  --accent-dark:  #1fa99d;
+  --accent-navy:  #1a2b5e;
+  --accent-light: #e8f9f7;
+  --bg:           #EEF2F7;
+  --bg-card:      #fff;
+  --text:         #0f1e3d;
+  --text-mid:     #4a5f82;
+  --text-soft:    #8899bb;
+  --border:       #D8E2EE;
+  --green:        #10b981;
+  --green-bg:     #D1FAF0;
+  --orange:       #f59e0b;
+  --orange-bg:    #FEF3CD;
+  --red:          #e84545;
+  --red-bg:       #FEE8E8;
+  --purple:       #8b5cf6;
+  --purple-bg:    #F3F0FF;
+  --blue:         #3b82f6;
+  --blue-bg:      #EBF5FF;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Jost', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+a { color: var(--accent-dark); }
+
+/* ── Layout ─── */
+.page { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; }
+
+/* ── Header ─── */
+.doc-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding-bottom: 28px; border-bottom: 2px solid var(--accent-navy);
+  margin-bottom: 36px;
+}
+.doc-brand { display: flex; align-items: center; gap: 14px; }
+.doc-logo {
+  width: 48px; height: 48px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 800; color: #fff; letter-spacing: -1px;
+  flex-shrink: 0;
+}
+.doc-brand-text { line-height: 1.2; }
+.doc-brand-name { font-size: 18px; font-weight: 700; color: var(--accent-navy); }
+.doc-brand-sub  { font-size: 12px; color: var(--text-soft); font-weight: 400; }
+.doc-meta { text-align: right; }
+.doc-meta-title { font-size: 22px; font-weight: 700; color: var(--accent-navy); }
+.doc-meta-sub   { font-size: 12.5px; color: var(--text-soft); font-family: 'DM Mono', monospace; margin-top: 4px; }
+.doc-badge {
+  display: inline-block; background: var(--accent-light); color: var(--accent-dark);
+  border: 1px solid var(--accent); border-radius: 20px; padding: 3px 12px;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+  margin-top: 8px;
+}
+
+/* ── Section headings ─── */
+.section { margin-bottom: 40px; }
+.section-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--text-soft); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+}
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ── Cards ─── */
+.card {
+  background: var(--bg-card); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 22px 24px;
+}
+.card + .card { margin-top: 14px; }
+
+/* ── Módulo header ─── */
+.mod-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 18px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.mod-icon {
+  width: 40px; height: 40px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; flex-shrink: 0;
+}
+.mod-icon.a { background: var(--purple-bg); color: var(--purple); }
+.mod-icon.b { background: var(--blue-bg);   color: var(--blue); }
+.mod-title { font-size: 17px; font-weight: 700; }
+.mod-sub   { font-size: 12px; color: var(--text-soft); margin-top: 2px; }
+.mod-total {
+  margin-left: auto; text-align: right;
+  font-family: 'DM Mono', monospace;
+}
+.mod-total .t-hrs  { font-size: 11px; color: var(--text-soft); }
+.mod-total .t-val  { font-size: 22px; font-weight: 700; color: var(--accent-navy); line-height: 1; }
+.mod-total .t-unit { font-size: 11px; color: var(--text-soft); }
+
+/* ── Feature table ─── */
+.feat-table { width: 100%; border-collapse: collapse; }
+.feat-table th {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--text-soft); padding: 6px 10px; text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.feat-table td { padding: 9px 10px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.feat-table tr:last-child td { border-bottom: none; }
+.feat-table tr:hover td { background: var(--bg); }
+.feat-table .td-hrs {
+  text-align: right; font-family: 'DM Mono', monospace;
+  font-weight: 600; font-size: 12.5px; white-space: nowrap; color: var(--accent-navy);
+}
+.feat-table .td-tag {
+  white-space: nowrap;
+}
+.feat-tag {
+  display: inline-block; border-radius: 4px; padding: 1px 7px;
+  font-size: 10.5px; font-weight: 600;
+}
+.feat-tag.bd  { background: var(--accent-light); color: var(--accent-dark); }
+.feat-tag.ctl { background: var(--purple-bg);    color: var(--purple); }
+.feat-tag.ui  { background: var(--blue-bg);      color: var(--blue); }
+.feat-tag.int { background: var(--orange-bg);    color: #92400e; }
+.feat-tag.qa  { background: var(--border);       color: var(--text-mid); }
+.feat-subtotal td {
+  background: var(--bg) !important; font-weight: 700;
+  font-size: 13px; color: var(--accent-navy); border-top: 2px solid var(--border);
+}
+
+/* ── Tabla comparativa ─── */
+.cmp-wrap { overflow-x: auto; }
+.cmp-table { width: 100%; border-collapse: collapse; }
+.cmp-table th {
+  padding: 12px 16px; font-size: 12px; font-weight: 700;
+  text-align: center; border-bottom: 2px solid var(--border);
+}
+.cmp-table th:first-child { text-align: left; }
+.cmp-table td {
+  padding: 11px 16px; font-size: 13px;
+  border-bottom: 1px solid var(--border); vertical-align: middle;
+}
+.cmp-table tr:last-child td { border-bottom: none; }
+.cmp-table td:not(:first-child) { text-align: center; }
+.cmp-table .col-a { background: rgba(139,92,246,.04); }
+.cmp-table .col-b { background: rgba(59,130,246,.04); }
+.cmp-table .col-pkg { background: rgba(46,196,182,.06); }
+.cmp-table th.col-a { color: var(--purple); border-bottom-color: var(--purple); }
+.cmp-table th.col-b { color: var(--blue);   border-bottom-color: var(--blue); }
+.cmp-table th.col-pkg {
+  color: var(--accent-dark); border-bottom-color: var(--accent);
+  position: relative;
+}
+.pkg-label {
+  position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+  background: var(--accent); color: #fff; font-size: 9px; font-weight: 700;
+  padding: 2px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: .5px;
+  white-space: nowrap;
+}
+.cmp-feat-name { font-weight: 600; }
+.cmp-feat-sub  { font-size: 11.5px; color: var(--text-soft); margin-top: 2px; }
+.check { color: var(--green); font-size: 16px; }
+.dash  { color: var(--border); font-size: 20px; }
+.partial { color: var(--orange); font-size: 13px; font-weight: 600; }
+
+/* ── Price cells ─── */
+.price-row td { background: var(--accent-navy) !important; color: #fff; font-weight: 700; }
+.price-row td:first-child { border-radius: 8px 0 0 8px; }
+.price-row td:last-child  { border-radius: 0 8px 8px 0; }
+.price-big { font-size: 22px; font-weight: 700; font-family: 'DM Mono', monospace; line-height: 1; }
+.price-uf  { font-size: 11px; color: rgba(255,255,255,.6); margin-top: 3px; }
+.price-clp { font-size: 11px; color: rgba(255,255,255,.5); font-family: 'DM Mono', monospace; }
+.price-save {
+  display: inline-block; background: var(--accent); color: #fff;
+  border-radius: 20px; padding: 2px 9px; font-size: 10px; font-weight: 700;
+  margin-top: 5px; text-transform: uppercase;
+}
+
+/* ── Pill badges ─── */
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+}
+.pill-green  { background: var(--green-bg); color: var(--green); }
+.pill-orange { background: var(--orange-bg); color: #92400e; }
+.pill-navy   { background: var(--accent-navy); color: #fff; }
+
+/* ── Condiciones ─── */
+.cond-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cond-card {
+  background: var(--bg-card); border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 16px 18px;
+}
+.cond-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px;
+  color: var(--text-soft); margin-bottom: 10px;
+}
+.cond-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+.cond-row:last-child { margin-bottom: 0; }
+.cond-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 6px; flex-shrink: 0; }
+
+/* ── Pago timeline ─── */
+.pago-row { display: flex; gap: 0; margin-top: 12px; }
+.pago-item {
+  flex: 1; text-align: center; padding: 10px 8px;
+  border-top: 3px solid var(--border);
+  font-size: 12px;
+}
+.pago-item.p1 { border-color: var(--accent-navy); }
+.pago-item.p2 { border-color: var(--accent); }
+.pago-item.p3 { border-color: var(--green); }
+.pago-pct  { font-size: 20px; font-weight: 700; margin-bottom: 2px; }
+.pago-desc { font-size: 11px; color: var(--text-soft); }
+
+/* ── Nota final ─── */
+.nota {
+  background: var(--accent-navy); color: rgba(255,255,255,.8);
+  border-radius: 10px; padding: 18px 22px; font-size: 13px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.nota strong { color: #fff; }
+
+/* ── Print ─── */
+@media print {
+  body { background: #fff; }
+  .no-print { display: none; }
+  .page { padding: 20px; }
+}
+
+/* ── Scope toggles ─── */
+.scope-tabs { display: flex; gap: 0; border: 1.5px solid var(--border); border-radius: 6px; overflow: hidden; background: #fff; width: fit-content; margin-bottom: 24px; }
+.scope-tab {
+  padding: 7px 18px; font-size: 13px; font-weight: 600; cursor: pointer;
+  border: none; background: transparent; font-family: 'Jost', sans-serif;
+  color: var(--text-soft); transition: background .12s, color .12s;
+}
+.scope-tab.active { background: var(--accent-navy); color: #fff; }
+.scope-tab:not(.active):hover { background: var(--bg); }
+.scope-tab + .scope-tab { border-left: 1.5px solid var(--border); }
+
+/* ── Alert strip ─── */
+.alert-strip {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 13px;
+}
+.alert-strip.info { background: var(--blue-bg); color: #1e40af; border: 1px solid #93c5fd; }
+.alert-strip.ok   { background: var(--accent-light); color: var(--accent-dark); border: 1px solid var(--accent); }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ══ HEADER ══ -->
+<div class="doc-header">
+  <div class="doc-brand">
+    <div class="doc-logo">FB</div>
+    <div class="doc-brand-text">
+      <div class="doc-brand-name">Fuentes Bros</div>
+      <div class="doc-brand-sub">Sistema Interno — Desarrollo</div>
+    </div>
+  </div>
+  <div class="doc-meta">
+    <div class="doc-meta-title">Cotización de módulos</div>
+    <div class="doc-meta-sub">COT-2026-003 &nbsp;&bull;&nbsp; 27 de marzo 2026</div>
+    <div class="doc-badge">Propuesta en revisión</div>
+  </div>
+</div>
+
+
+<!-- ══ RESUMEN EJECUTIVO ══ -->
+<div class="section">
+  <div class="section-title">Resumen</div>
+  <div class="alert-strip ok">
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" style="flex-shrink:0;margin-top:1px"><circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4M10 14h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <div>Esta cotización cubre el desarrollo e integración de <strong>dos módulos nuevos</strong> sobre el sistema existente. Los precios incluyen diseño UI, desarrollo, testing y despliegue en el servidor actual (XAMPP → producción).</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+    <div class="card" style="text-align:center;padding:20px;">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-soft);margin-bottom:8px;">Módulo A</div>
+      <div style="font-size:16px;font-weight:700;color:var(--purple);margin-bottom:3px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="vertical-align:middle;margin-right:4px"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Tareas Recurrentes</div>
+      <div style="font-size:12px;color:var(--text-soft);">Motor + UI completa</div>
+    </div>
+    <div class="card" style="text-align:center;padding:20px;">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-soft);margin-bottom:8px;">Módulo B</div>
+      <div style="font-size:16px;font-weight:700;color:var(--blue);margin-bottom:3px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="vertical-align:middle;margin-right:4px"><circle cx="12" cy="8" r="3" stroke="currentColor" stroke-width="2"/><path d="M3 21c0-4 3.582-7 8-7h2c4.418 0 8 3 8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="19" cy="6" r="2" fill="currentColor"/></svg> Gestión de Disponibilidad</div>
+      <div style="font-size:12px;color:var(--text-soft);">Vacaciones + reasignación</div>
+    </div>
+    <div class="card" style="text-align:center;padding:20px;border-color:var(--accent);background:var(--accent-light);">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--accent-dark);margin-bottom:8px;">Paquete completo</div>
+      <div style="font-size:16px;font-weight:700;color:var(--accent-navy);margin-bottom:3px;">Ambos módulos</div>
+      <div style="font-size:12px;color:var(--accent-dark);font-weight:600;">Ahorro por desarrollo conjunto</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ MÓDULO A: TAREAS RECURRENTES ══ -->
+<div class="section">
+  <div class="section-title">Módulo A — Tareas Recurrentes</div>
+  <div class="card">
+    <div class="mod-header">
+      <div class="mod-icon a">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <div class="mod-title">Tareas Recurrentes</div>
+        <div class="mod-sub">Motor de ciclos + UI completa con historial por instancia</div>
+      </div>
+      <div class="mod-total">
+        <div class="t-hrs">estimado</div>
+        <div class="t-val">60</div>
+        <div class="t-unit">horas</div>
+      </div>
+    </div>
+    <table class="feat-table">
+      <thead>
+        <tr>
+          <th style="width:36px;">#</th>
+          <th>Componente / Funcionalidad</th>
+          <th style="width:80px;">Capa</th>
+          <th style="width:70px;text-align:right;">Horas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">01</td>
+          <td>
+            <strong>Schema de BD</strong> — tabla <code style="font-family:'DM Mono',monospace;font-size:12px;background:var(--bg);padding:1px 5px;border-radius:3px;">tareas_recurrentes</code> (plantilla, frecuencia, última instancia, estado ciclo), FK a <code style="font-family:'DM Mono',monospace;font-size:12px;background:var(--bg);padding:1px 5px;border-radius:3px;">tareas</code>
+          </td>
+          <td class="td-tag"><span class="feat-tag bd">BD</span></td>
+          <td class="td-hrs">5</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">02</td>
+          <td>
+            <strong>Motor de ciclos</strong> — lógica de generación automática de la siguiente instancia al marcar una como Terminada. Cálculo de fechas por frecuencia (semanal / mensual / trimestral / anual)
+          </td>
+          <td class="td-tag"><span class="feat-tag ctl">Controller</span></td>
+          <td class="td-hrs">8</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">03</td>
+          <td>
+            <strong>Configuración al crear tarea</strong> — sección de recurrencia en el formulario nueva tarea, con preview de la próxima instancia
+          </td>
+          <td class="td-tag"><span class="feat-tag ui">UI</span></td>
+          <td class="td-hrs">5</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">04</td>
+          <td>
+            <strong>Pantalla Recurrentes</strong> — vista ciclo (tarjetas con historial, semáforo, CTA "Cerrar instancia") + vista lista compacta + filtros por frecuencia / encargado / semáforo + stats bar
+          </td>
+          <td class="td-tag"><span class="feat-tag ui">UI</span></td>
+          <td class="td-hrs">14</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">05</td>
+          <td>
+            <strong>Detalle de instancia</strong> — pantalla de historial timeline por tarea recurrente: KPIs (ciclos completados, % cumplimiento), línea de tiempo instancias pasadas + activa + futura
+          </td>
+          <td class="td-tag"><span class="feat-tag ui">UI</span></td>
+          <td class="td-hrs">8</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">06</td>
+          <td>
+            <strong>Acción "Cerrar instancia"</strong> — endpoint AJAX que cierra la instancia actual, la registra en historial y genera la siguiente con fechas calculadas automáticamente
+          </td>
+          <td class="td-tag"><span class="feat-tag ctl">Controller</span></td>
+          <td class="td-hrs">6</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">07</td>
+          <td>
+            <strong>Badge en lista general</strong> — badge <em>Recurrente + frecuencia</em> en la columna descripción de la pantalla de tareas existente. Sin duplicar entradas
+          </td>
+          <td class="td-tag"><span class="feat-tag int">Integración</span></td>
+          <td class="td-hrs">3</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">08</td>
+          <td>
+            <strong>Notificación de nueva instancia</strong> — al generarse automáticamente una nueva instancia, el encargado recibe notificación en la campanita existente
+          </td>
+          <td class="td-tag"><span class="feat-tag int">Integración</span></td>
+          <td class="td-hrs">3</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">09</td>
+          <td>
+            <strong>QA, ajustes visuales y despliegue</strong> — testing funcional, corrección de edge cases (ej: tarea recurrente cuyo encargado sale de vacaciones), revisión en producción
+          </td>
+          <td class="td-tag"><span class="feat-tag qa">QA</span></td>
+          <td class="td-hrs">8</td>
+        </tr>
+        <tr class="feat-subtotal">
+          <td colspan="3" style="text-align:right;padding-right:16px;">Total estimado Módulo A</td>
+          <td class="td-hrs" style="font-size:16px;">60 h</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- ══ MÓDULO B: DISPONIBILIDAD ══ -->
+<div class="section">
+  <div class="section-title">Módulo B — Gestión de Disponibilidad</div>
+  <div class="card">
+    <div class="mod-header">
+      <div class="mod-icon b">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M3 21c0-3.314 2.686-6 6-6h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="18" cy="15" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M18 13v2l1 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <div class="mod-title">Gestión de Disponibilidad</div>
+        <div class="mod-sub">Vacaciones, licencias, cobertura activa y reasignación de tareas</div>
+      </div>
+      <div class="mod-total">
+        <div class="t-hrs">estimado</div>
+        <div class="t-val">80</div>
+        <div class="t-unit">horas</div>
+      </div>
+    </div>
+    <table class="feat-table">
+      <thead>
+        <tr>
+          <th style="width:36px;">#</th>
+          <th>Componente / Funcionalidad</th>
+          <th style="width:80px;">Capa</th>
+          <th style="width:70px;text-align:right;">Horas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">01</td>
+          <td>
+            <strong>Schema de BD</strong> — tabla <code style="font-family:'DM Mono',monospace;font-size:12px;background:var(--bg);padding:1px 5px;border-radius:3px;">disponibilidad</code> (usuario, tipo, fechas, cobertura_por) + tabla <code style="font-family:'DM Mono',monospace;font-size:12px;background:var(--bg);padding:1px 5px;border-radius:3px;">disponibilidad_tareas</code> (reasignaciones con FK y acción de retorno)
+          </td>
+          <td class="td-tag"><span class="feat-tag bd">BD</span></td>
+          <td class="td-hrs">5</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">02</td>
+          <td>
+            <strong>Controller CRUD</strong> — crear, editar y finalizar períodos. Validaciones: fechas solapadas, usuario ya en período activo
+          </td>
+          <td class="td-tag"><span class="feat-tag ctl">Controller</span></td>
+          <td class="td-hrs">8</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">03</td>
+          <td>
+            <strong>Motor de conflictos</strong> — al registrar un período, detecta automáticamente todas las tareas del usuario cuya fecha de término cae dentro del rango; clasifica entre "dentro del período" y "fuera"
+          </td>
+          <td class="td-tag"><span class="feat-tag ctl">Controller</span></td>
+          <td class="td-hrs">8</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">04</td>
+          <td>
+            <strong>Lista de períodos activos + historial</strong> — tabla de períodos activos con alertas de cobertura incompleta + tabla de historial pasado
+          </td>
+          <td class="td-tag"><span class="feat-tag ui">UI</span></td>
+          <td class="td-hrs">8</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">05</td>
+          <td>
+            <strong>Wizard Paso 1</strong> — formulario de registro de período: usuario, tipo (vacaciones / licencia / reemplazo), fechas, opción "sin fecha definida", cobertura asignada, notas internas
+          </td>
+          <td class="td-tag"><span class="feat-tag ui">UI</span></td>
+          <td class="td-hrs">6</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">06</td>
+          <td>
+            <strong>Wizard Paso 2</strong> — selección de tareas a reasignar con checkboxes, opción "reasignar vs solo marcar visualmente", confirmación y persistencia
+          </td>
+          <td class="td-tag"><span class="feat-tag ui">UI</span></td>
+          <td class="td-hrs">10</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">07</td>
+          <td>
+            <strong>Lógica de reasignación</strong> — endpoint que mueve el encargado de las tareas seleccionadas al colaborador de cobertura, conservando el encargado original para el reverso posterior
+          </td>
+          <td class="td-tag"><span class="feat-tag ctl">Controller</span></td>
+          <td class="td-hrs">6</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">08</td>
+          <td>
+            <strong>Finalizar período + reverso</strong> — modal de finalización con opción de devolver tareas al dueño original o mantenerlas con el cobertor. Limpieza de badges en el tablero
+          </td>
+          <td class="td-tag"><span class="feat-tag ctl">Controller</span></td>
+          <td class="td-hrs">6</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">09</td>
+          <td>
+            <strong>Integración con módulo de Tareas</strong> — badges "De vacaciones" y "Cubre a…" en columna Encargado, alerta en Panel de control cuando hay períodos activos sin cobertura completa
+          </td>
+          <td class="td-tag"><span class="feat-tag int">Integración</span></td>
+          <td class="td-hrs">8</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">10</td>
+          <td>
+            <strong>Notificaciones</strong> — al usuario cuando se le registra un período; al cobertor cuando se le asignan tareas; al líder cuando hay tareas sin cobertura próximas a vencer
+          </td>
+          <td class="td-tag"><span class="feat-tag int">Integración</span></td>
+          <td class="td-hrs">5</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-soft);font-size:12px;">11</td>
+          <td>
+            <strong>QA, ajustes visuales y despliegue</strong> — testing de flujos completos, edge cases (períodos solapados, tareas ya terminadas, cobertura que se va de vacaciones), revisión en producción
+          </td>
+          <td class="td-tag"><span class="feat-tag qa">QA</span></td>
+          <td class="td-hrs">10</td>
+        </tr>
+        <tr class="feat-subtotal">
+          <td colspan="3" style="text-align:right;padding-right:16px;">Total estimado Módulo B</td>
+          <td class="td-hrs" style="font-size:16px;">80 h</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- ══ TABLA COMPARATIVA DE PRECIOS ══ -->
+<div class="section">
+  <div class="section-title">Opciones de contratación — Comparativa de precios</div>
+
+  <div class="alert-strip info" style="margin-bottom:22px;">
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" style="flex-shrink:0;margin-top:1px"><circle cx="10" cy="10" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4M10 14h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <div>Tarifa base: <strong>2.5 UF / hora</strong> (≈ $96,250 CLP/h · UF $38,500). El paquete ambos módulos aplica descuento por infraestructura compartida y eficiencias de desarrollo conjunto.</div>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden;">
+    <div class="cmp-wrap">
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th style="width:38%;">Funcionalidad incluida</th>
+          <th class="col-a" style="width:20%;position:relative;">
+            <span style="color:var(--purple);">&#9632;</span> Solo Módulo A<br>
+            <span style="font-size:11px;font-weight:400;color:var(--text-soft);">Tareas Recurrentes</span>
+          </th>
+          <th class="col-b" style="width:20%;position:relative;">
+            <span style="color:var(--blue);">&#9632;</span> Solo Módulo B<br>
+            <span style="font-size:11px;font-weight:400;color:var(--text-soft);">Disponibilidad</span>
+          </th>
+          <th class="col-pkg" style="width:22%;position:relative;">
+            <span class="pkg-label">Recomendado</span>
+            &#9733; Paquete Completo<br>
+            <span style="font-size:11px;font-weight:400;color:var(--text-soft);">Ambos módulos</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <!-- GRUPO A -->
+        <tr>
+          <td colspan="4" style="background:var(--purple-bg);padding:7px 16px;">
+            <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--purple);">Tareas Recurrentes</span>
+          </td>
+        </tr>
+        <tr>
+          <td><div class="cmp-feat-name">Motor de ciclos + BD</div><div class="cmp-feat-sub">Schema, generación automática</div></td>
+          <td class="col-a"><span class="check">&#10003;</span></td>
+          <td class="col-b"><span class="dash">&mdash;</span></td>
+          <td class="col-pkg"><span class="check">&#10003;</span></td>
+        </tr>
+        <tr>
+          <td><div class="cmp-feat-name">Pantalla Recurrentes completa</div><div class="cmp-feat-sub">Cards ciclo + lista toggle + stats</div></td>
+          <td class="col-a"><span class="check">&#10003;</span></td>
+          <td class="col-b"><span class="dash">&mdash;</span></td>
+          <td class="col-pkg"><span class="check">&#10003;</span></td>
+        </tr>
+        <tr>
+          <td><div class="cmp-feat-name">Detalle historial por tarea</div><div class="cmp-feat-sub">Timeline, KPIs, % cumplimiento</div></td>
+          <td class="col-a"><span class="check">&#10003;</span></td>
+          <td class="col-b"><span class="dash">&mdash;</span></td>
+          <td class="col-pkg"><span class="check">&#10003;</span></td>
+        </tr>
+        <tr>
+          <td><div class="cmp-feat-name">CTA "Cerrar instancia"</div><div class="cmp-feat-sub">Cierre + auto-generación siguiente</div></td>
+          <td class="col-a"><span class="check">&#10003;</span></td>
+          <td class="col-b"><span class="dash">&mdash;</span></td>
+          <td class="col-pkg"><span class="check">&#10003;</span></td>
+        </tr>
+        <tr>
+          <td><div class="cmp-feat-name">Notificación nueva instancia</div><div class="cmp-feat-sub">En campanita existente</div></td>
+          <td class="col-a"><span class="check">&#10003;</span></td>
+          <td class="col-b"><span class="dash">&mdash;</span></td>
+          <td class="col-pkg"><span class="check">&#10003;</span></td>
+        </tr>
+
+        <!-- GRUPO B -->
+        <tr>
+          <td colspan="4" style="background:var(--blue-bg);padding:7px 16px;">
+            <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--blue);">Gestión de Disponibilidad</span>
+          </td>
+        </tr>
+        <tr>
+          <td><div class="cmp-feat-name">BD + Controller CRUD períodos</div><div class="cmp-feat-sub">Vacaciones, licencias, reemplazos</div></td>
+          <td class="col-a"><span class="dash">&mdash;</span></td>
+          <td class="col-b"><span class="check">&#10003;</span></td>
+          <td class="col-pkg"><span class="check">&#10003;</span></td>
+        </tr>
+        <tr>
+          <td><div class="cmp-feat-name">Wizard 2 pasos</div><div class="cmp-feat-sub">Registrar período + tareas afectadas</div></td>
+          <td class="col-a"><span class="dash">&mdash;</span></td>
+          <td class="col-b"><span class="check">&#10003;</span></td>
+          <td class="col-pkg"><span class="check">&#10003;</span></td>
+        </tr>
+        <tr>
+          <td><div class="cmp-feat-name">Reasignación de tareas</div><div class="cmp-feat-sub">Un clic, con reverso al finalizar</div></td>
+          <td class="col-a"><span class="dash">&mdash;</span></td>
+          <td class="col-b"><span class="check">&#10003;</span></td>
+          <td class="col-pkg"><span class="check">&#10003;</span></td>
+        </tr>
+        <tr>
+          <td><div class="cmp-feat-name">Lista activos + historial</div><div class="cmp-feat-sub">Con alertas cobertura incompleta</div></td>
+          <td class="col-a"><span class="dash">&mdash;</span></td>
+          <td class="col-b"><span class="check">&#10003;</span></td>
+          <td class="col-pkg"><span class="check">&#10003;</span></td>
+        </tr>
+        <tr>
+          <td><div class="cmp-feat-name">Badges en tablero de tareas</div><div class="cmp-feat-sub">"De vacaciones", "Cubre a…"</div></td>
+          <td class="col-a"><span class="dash">&mdash;</span></td>
+          <td class="col-b"><span class="check">&#10003;</span></td>
+          <td class="col-pkg"><span class="check">&#10003;</span></td>
+        </tr>
+        <tr>
+          <td><div class="cmp-feat-name">Alerta en Panel de control</div><div class="cmp-feat-sub">Períodos activos sin cobertura</div></td>
+          <td class="col-a"><span class="dash">&mdash;</span></td>
+          <td class="col-b"><span class="check">&#10003;</span></td>
+          <td class="col-pkg"><span class="check">&#10003;</span></td>
+        </tr>
+        <tr>
+          <td><div class="cmp-feat-name">Notificaciones</div><div class="cmp-feat-sub">Usuario, cobertor y líder</div></td>
+          <td class="col-a"><span class="dash">&mdash;</span></td>
+          <td class="col-b"><span class="check">&#10003;</span></td>
+          <td class="col-pkg"><span class="check">&#10003;</span></td>
+        </tr>
+
+        <!-- INTEGRACIÓN CRUZADA — solo paquete -->
+        <tr>
+          <td colspan="4" style="background:var(--accent-light);padding:7px 16px;">
+            <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--accent-dark);">Integración cruzada — exclusivo paquete completo</span>
+          </td>
+        </tr>
+        <tr>
+          <td><div class="cmp-feat-name">Recurrente + encargado de vacaciones</div><div class="cmp-feat-sub">Al registrar vacaciones, detecta si hay instancias activas de tareas recurrentes y sugiere cobertura</div></td>
+          <td class="col-a"><span class="dash">&mdash;</span></td>
+          <td class="col-b"><span class="dash">&mdash;</span></td>
+          <td class="col-pkg"><span class="check">&#10003;</span></td>
+        </tr>
+        <tr>
+          <td><div class="cmp-feat-name">Nueva instancia → cobertor activo</div><div class="cmp-feat-sub">Si el encargado base está en período no disponible al generarse una nueva instancia, se asigna automáticamente al cobertor</div></td>
+          <td class="col-a"><span class="dash">&mdash;</span></td>
+          <td class="col-b"><span class="dash">&mdash;</span></td>
+          <td class="col-pkg"><span class="check">&#10003;</span></td>
+        </tr>
+
+        <!-- HORAS y PRECIOS -->
+        <tr>
+          <td colspan="4" style="padding:0;"><div style="height:12px;background:var(--bg);"></div></td>
+        </tr>
+        <tr>
+          <td style="font-size:12px;color:var(--text-soft);font-weight:600;">Horas de desarrollo estimadas</td>
+          <td class="col-a" style="font-family:'DM Mono',monospace;font-weight:700;font-size:15px;color:var(--purple);">60 h</td>
+          <td class="col-b" style="font-family:'DM Mono',monospace;font-weight:700;font-size:15px;color:var(--blue);">80 h</td>
+          <td class="col-pkg" style="font-family:'DM Mono',monospace;font-weight:700;font-size:15px;color:var(--accent-dark);">
+            128 h
+            <div style="font-size:11px;color:var(--text-soft);font-weight:400;">(ahorro 12 h vs separados)</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="font-size:12px;color:var(--text-soft);font-weight:600;">Plazo estimado de entrega</td>
+          <td class="col-a" style="font-size:13px;font-weight:600;">3 – 4 semanas</td>
+          <td class="col-b" style="font-size:13px;font-weight:600;">4 – 5 semanas</td>
+          <td class="col-pkg" style="font-size:13px;font-weight:600;color:var(--accent-dark);">6 – 7 semanas<div style="font-size:11px;color:var(--text-soft);font-weight:400;">(desarrollo en paralelo)</div></td>
+        </tr>
+
+        <tr class="price-row">
+          <td style="font-size:14px;font-weight:700;">Precio total</td>
+          <td class="col-a">
+            <div class="price-big">150 UF</div>
+            <div class="price-clp">≈ $5.775.000</div>
+          </td>
+          <td class="col-b">
+            <div class="price-big">200 UF</div>
+            <div class="price-clp">≈ $7.700.000</div>
+          </td>
+          <td class="col-pkg">
+            <div class="price-big">320 UF</div>
+            <div class="price-clp">≈ $12.320.000</div>
+            <div><span class="price-save">Ahorro 30 UF &#8594; 8.6%</span></div>
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div style="margin-top:14px;font-size:11.5px;color:var(--text-soft);">
+    * Precios en UF calculados a $38,500 CLP. Se reajustan al valor UF vigente a fecha de firma. No incluye IVA (aplica si la contraparte es empresa; si es persona natural honorarios sujetos a retención 15.25%).
+  </div>
+</div>
+
+
+<!-- ══ PRECIO NORMAL — TABLA COMPLETA ══ -->
+<div class="section">
+  <div class="section-title">Precio normal — todos los módulos</div>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr style="background:var(--accent-navy);">
+          <th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.5);width:40px;">#</th>
+          <th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.5);">Módulo</th>
+          <th style="padding:12px 16px;text-align:right;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.5);width:160px;">Bruto</th>
+          <th style="padding:12px 16px;text-align:right;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.5);width:160px;">Líquido</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:13px 16px;color:var(--text-soft);font-size:12px;">1</td>
+          <td style="padding:13px 16px;">
+            <div style="font-weight:600;font-size:13.5px;">Columna Encargado</div>
+            <div style="font-size:12px;color:var(--text-soft);margin-top:2px;">Nueva columna en el tablero con avatar, nombre y badges de estado</div>
+          </td>
+          <td style="padding:13px 16px;text-align:right;font-family:'DM Mono',monospace;font-size:13.5px;font-weight:600;">$94.395</td>
+          <td style="padding:13px 16px;text-align:right;font-family:'DM Mono',monospace;font-size:13.5px;font-weight:700;color:var(--accent-navy);">$80.000</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:13px 16px;color:var(--text-soft);font-size:12px;">2</td>
+          <td style="padding:13px 16px;">
+            <div style="font-weight:600;font-size:13.5px;">Filtros profesionales</div>
+            <div style="font-size:12px;color:var(--text-soft);margin-top:2px;">Por encargado, semáforo, estado y búsqueda libre — combinables</div>
+          </td>
+          <td style="padding:13px 16px;text-align:right;font-family:'DM Mono',monospace;font-size:13.5px;font-weight:600;">$176.991</td>
+          <td style="padding:13px 16px;text-align:right;font-family:'DM Mono',monospace;font-size:13.5px;font-weight:700;color:var(--accent-navy);">$150.000</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:13px 16px;color:var(--text-soft);font-size:12px;">3</td>
+          <td style="padding:13px 16px;">
+            <div style="font-weight:600;font-size:13.5px;">Tareas recurrentes</div>
+            <div style="font-size:12px;color:var(--text-soft);margin-top:2px;">Motor de ciclos automático + pantalla propia + historial de instancias</div>
+          </td>
+          <td style="padding:13px 16px;text-align:right;font-family:'DM Mono',monospace;font-size:13.5px;font-weight:600;">$259.585</td>
+          <td style="padding:13px 16px;text-align:right;font-family:'DM Mono',monospace;font-size:13.5px;font-weight:700;color:var(--accent-navy);">$220.000</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:13px 16px;color:var(--text-soft);font-size:12px;">4</td>
+          <td style="padding:13px 16px;">
+            <div style="font-weight:600;font-size:13.5px;">Reasignación masiva</div>
+            <div style="font-size:12px;color:var(--text-soft);margin-top:2px;">Mover tareas de usuario a usuario en bloque con notificaciones</div>
+          </td>
+          <td style="padding:13px 16px;text-align:right;font-family:'DM Mono',monospace;font-size:13.5px;font-weight:600;">$188.790</td>
+          <td style="padding:13px 16px;text-align:right;font-family:'DM Mono',monospace;font-size:13.5px;font-weight:700;color:var(--accent-navy);">$160.000</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:13px 16px;color:var(--text-soft);font-size:12px;">5</td>
+          <td style="padding:13px 16px;">
+            <div style="font-weight:600;font-size:13.5px;">Gestión de vacaciones</div>
+            <div style="font-size:12px;color:var(--text-soft);margin-top:2px;">Registro de períodos, detección de conflictos, wizard, reverso y notificaciones</div>
+          </td>
+          <td style="padding:13px 16px;text-align:right;font-family:'DM Mono',monospace;font-size:13.5px;font-weight:600;">$176.991</td>
+          <td style="padding:13px 16px;text-align:right;font-family:'DM Mono',monospace;font-size:13.5px;font-weight:700;color:var(--accent-navy);">$150.000</td>
+        </tr>
+        <tr style="border-bottom:2px solid var(--border);background:var(--accent-light);">
+          <td style="padding:13px 16px;color:var(--text-soft);font-size:12px;">6</td>
+          <td style="padding:13px 16px;">
+            <div style="font-weight:600;font-size:13.5px;">Proyectos filtrados por usuario <span style="background:var(--accent);color:#fff;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700;margin-left:6px;">Nuevo</span></div>
+            <div style="font-size:12px;color:var(--text-soft);margin-top:2px;">Mostrar solo los proyectos donde el usuario tiene tareas activas · sincronizado con pestaña activas/terminadas · mejora visual de tarjetas</div>
+          </td>
+          <td style="padding:13px 16px;text-align:right;font-family:'DM Mono',monospace;font-size:13.5px;font-weight:600;">$106.195</td>
+          <td style="padding:13px 16px;text-align:right;font-family:'DM Mono',monospace;font-size:13.5px;font-weight:700;color:var(--accent-navy);">$90.000</td>
+        </tr>
+        <tr style="background:var(--accent-navy);">
+          <td colspan="2" style="padding:14px 16px;font-size:14px;font-weight:700;color:#fff;border-radius:0 0 0 10px;">Total</td>
+          <td style="padding:14px 16px;text-align:right;font-family:'DM Mono',monospace;font-size:15px;font-weight:700;color:rgba(255,255,255,.7);">$1.002.947</td>
+          <td style="padding:14px 16px;text-align:right;font-family:'DM Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);border-radius:0 0 10px 0;">$850.000</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="margin-top:10px;font-size:11.5px;color:var(--text-soft);">
+    * Precios en CLP. Bruto calculado con retención 15.25% (bruto = líquido / 0.8475). Módulos contratables por separado o en conjunto.
+  </div>
+</div>
+
+
+<!-- ══ CONDICIONES ══ -->
+<div class="section">
+  <div class="section-title">Condiciones de contratación</div>
+  <div class="cond-grid">
+
+    <div class="cond-card">
+      <div class="cond-label">Forma de pago — Módulo individual</div>
+      <div class="pago-row">
+        <div class="pago-item p1"><div class="pago-pct" style="color:var(--accent-navy);">40%</div><div class="pago-desc">Al iniciar (firma contrato)</div></div>
+        <div class="pago-item p2"><div class="pago-pct" style="color:var(--accent);">30%</div><div class="pago-desc">Entrega versión beta para revisión</div></div>
+        <div class="pago-item p3"><div class="pago-pct" style="color:var(--green);">30%</div><div class="pago-desc">Aprobación y despliegue en prod.</div></div>
+      </div>
+    </div>
+
+    <div class="cond-card">
+      <div class="cond-label">Forma de pago — Paquete completo</div>
+      <div class="pago-row">
+        <div class="pago-item p1"><div class="pago-pct" style="color:var(--accent-navy);">35%</div><div class="pago-desc">Al iniciar (firma contrato)</div></div>
+        <div class="pago-item p2"><div class="pago-pct" style="color:var(--accent);">35%</div><div class="pago-desc">Entrega Módulo A en beta</div></div>
+        <div class="pago-item p3"><div class="pago-pct" style="color:var(--green);">30%</div><div class="pago-desc">Aprobación Módulo B y despliegue</div></div>
+      </div>
+    </div>
+
+    <div class="cond-card">
+      <div class="cond-label">Alcance y garantía</div>
+      <div class="cond-row"><div class="cond-dot"></div><div>El alcance es exactamente el prototipado en <code style="font-family:'DM Mono',monospace;font-size:11.5px;background:var(--bg);padding:1px 5px;border-radius:3px;">prototipo_modulos.html</code></div></div>
+      <div class="cond-row"><div class="cond-dot"></div><div>Garantía de 30 días post-entrega para corrección de bugs sin costo adicional</div></div>
+      <div class="cond-row"><div class="cond-dot"></div><div>Cambios de alcance fuera de prototipo se cotizan por separado a la misma tarifa hora</div></div>
+      <div class="cond-row"><div class="cond-dot"></div><div>El código queda como propiedad total de Fuentes Bros al completarse el pago</div></div>
+    </div>
+
+    <div class="cond-card">
+      <div class="cond-label">Plazos y entregables</div>
+      <div class="cond-row"><div class="cond-dot"></div><div>Inicio en un máximo de 5 días hábiles desde el primer pago</div></div>
+      <div class="cond-row"><div class="cond-dot"></div><div>Reunión de kick-off para confirmar detalles técnicos con acceso al servidor</div></div>
+      <div class="cond-row"><div class="cond-dot"></div><div>Reporte de avance semanal por escrito</div></div>
+      <div class="cond-row"><div class="cond-dot"></div><div>Una ronda de revisión por módulo antes del pago final</div></div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══ NOTA FINAL ══ -->
+<div class="nota">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;margin-top:1px;color:var(--accent)"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <div>
+    <strong>Recomendación:</strong> El <strong>Paquete Completo</strong> entrega mayor valor al integrar ambos módulos entre sí — detecta automáticamente si un encargado de tarea recurrente sale de vacaciones y redirige la instancia al cobertor, sin intervención manual. Eso no es posible si se desarrollan por separado en momentos distintos.
+    <br style="margin-bottom:6px;">
+    La diferencia de precio respecto a contratar ambos por separado (350 UF vs 320 UF) es de <strong>30 UF (~$1.155.000)</strong>, menor que el costo de integración posterior.
+  </div>
+</div>
+
+</div><!-- /page -->
+</body>
+</html>

@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 // Validar login
 if (!isset($_SESSION['usuario_nombre'])) {
-    die("Error: debes iniciar sesión para comentar.");
+    error_app("Sin sesión", "Debes iniciar sesión.", 403);
 }
 
 // Datos del formulario
@@ -31,7 +31,7 @@ $usuarioNombre = $_SESSION['usuario_nombre'];
 
 // Validación básica
 if ($tareaId <= 0 || $texto === '') {
-    die("Error: datos incompletos.");
+    error_app("Datos incompletos", "Datos incompletos.", 400);
 }
 
 // Guardar comentario
@@ -40,5 +40,5 @@ if (crearComentario($conn, $tareaId, $usuarioId, $usuarioNombre, $texto)) {
     header("Location: /SystemFntsBro/app/controllers/TareasController.php?action=comments&id=" . $tareaId);
     exit;
 } else {
-    die("Error al guardar el comentario.");
+    error_app("Error guardar comentario", "No se pudo guardar el comentario.", 500);
 }

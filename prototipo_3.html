@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sistema de Gestión — Fuentes Bros · Administrador de Clientes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --accent:#2ec4b6; --accent-dark:#1fa99d; --accent-navy:#1a2b5e; --accent-light:#e8f9f7;
+  --bg-base:#EEF2F7; --bg-card:#FFFFFF; --bg-input:#F8FAFC;
+  --text-primary:#0f1e3d; --text-secondary:#4a5f82; --text-muted:#8899bb;
+  --border:#D8E2EE; --sidebar-bg:#1a2b5e;
+  --red:#e84545; --red-bg:#FEE8E8; --orange:#f59e0b; --orange-bg:#FEF3CD;
+  --green:#10b981; --green-bg:#D1FAF0; --blue:#3b82f6; --blue-bg:#EBF5FF;
+  --purple:#8b5cf6; --purple-bg:#F3F0FF;
+  --radius:8px;
+}
+*{box-sizing:border-box;}
+body{margin:0; font-family:'Jost',sans-serif; background:var(--bg-base); color:var(--text-primary); font-size:14px; line-height:1.5;}
+.num{font-family:'DM Mono',monospace;}
+
+/* ══ TOPBAR ══ */
+.topbar{
+  background:#fff; border-bottom:1px solid var(--border);
+  padding:14px 28px; display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:100;
+}
+.topbar-left{display:flex; align-items:center; gap:14px;}
+.logo-icon{
+  width:34px; height:34px; border-radius:8px; flex-shrink:0;
+  background:linear-gradient(135deg, var(--accent), var(--accent-dark));
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-weight:700; font-size:14px;
+}
+.brand-name{font-size:14px; font-weight:700; letter-spacing:.02em; margin:0; color:var(--accent-navy);}
+.brand-sub{font-size:10.5px; color:var(--text-muted); letter-spacing:.06em; margin:2px 0 0; text-transform:uppercase;}
+.preview-badge{background:var(--accent-light); color:var(--accent-dark); font-size:11px; font-weight:700; padding:5px 14px; border-radius:20px; letter-spacing:.02em;}
+
+/* ══ LAYOUT ══ */
+.layout{display:flex;}
+.sidebar{
+  width:200px; flex-shrink:0; background:var(--sidebar-bg); min-height:calc(100vh - 63px);
+  padding:20px 0;
+}
+.sidebar-title{font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:rgba(255,255,255,.35); padding:0 20px; margin:0 0 10px;}
+.sidebar-menu{list-style:none; margin:0; padding:0;}
+.sidebar-menu a{
+  display:flex; align-items:center; gap:10px;
+  padding:9px 20px; font-size:13.5px; color:rgba(255,255,255,.7); text-decoration:none;
+  border-left:3px solid transparent;
+}
+.sidebar-menu a i{width:16px; text-align:center; font-size:12.5px;}
+.sidebar-menu li.active a{background:rgba(255,255,255,.08); color:#fff; border-left-color:var(--accent);}
+.sidebar-menu a:hover{background:rgba(255,255,255,.05); color:#fff;}
+
+.content{flex:1; min-width:0;}
+
+/* ══ BREADCRUMB ══ */
+.crumbbar{background:#fff; border-bottom:1px solid var(--border); padding:10px 28px; display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-muted);}
+.crumb-active{color:var(--accent-navy); font-weight:700;}
+.crumb-link{cursor:pointer; color:var(--text-muted);}
+.crumb-link:hover{color:var(--accent-dark);}
+
+.view{padding:24px 28px 60px; max-width:1240px; margin:0 auto; display:none;}
+.view.active{display:block;}
+
+.page-title{font-size:22px; font-weight:700; color:var(--accent-navy); margin:0 0 4px; display:flex; align-items:center; gap:10px;}
+.page-title i{color:var(--accent);}
+.page-sub{font-size:13px; color:var(--text-muted); margin:0 0 22px;}
+
+/* ══ TOOLBAR ══ */
+.toolbar{display:flex; gap:10px; margin-bottom:16px; align-items:center; flex-wrap:wrap;}
+.search-wrap{flex:1; position:relative; max-width:340px; min-width:220px;}
+.search-wrap input{width:100%; padding:10px 12px 10px 36px; border:1.5px solid var(--border); border-radius:var(--radius); font-size:13px; font-family:inherit; background:var(--bg-input);}
+.search-wrap input:focus{outline:none; border-color:var(--accent); background:#fff;}
+.search-wrap i{position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:13px;}
+select.tb-select{padding:10px 12px; border:1.5px solid var(--border); border-radius:var(--radius); font-family:inherit; font-size:13px; background:var(--bg-input); color:var(--text-primary);}
+.btn{display:inline-flex; align-items:center; gap:7px; padding:9px 16px; border-radius:var(--radius); font-size:13px; font-weight:600; border:1.5px solid var(--border); background:#fff; color:var(--text-primary); cursor:pointer; font-family:inherit; transition:all .15s;}
+.btn:hover{border-color:var(--accent); color:var(--accent-dark); background:var(--accent-light);}
+.btn-primary{background:var(--accent); color:#fff; border-color:var(--accent);}
+.btn-primary:hover{background:var(--accent-dark); border-color:var(--accent-dark); color:#fff;}
+.btn-navy{background:var(--accent-navy); color:#fff; border-color:var(--accent-navy);}
+.btn-navy:hover{background:#243570; border-color:#243570; color:#fff;}
+.col-wrap{position:relative;}
+.col-panel{display:none; position:absolute; top:calc(100% + 6px); right:0; background:#fff; border:1.5px solid var(--border); border-radius:var(--radius); box-shadow:0 12px 32px rgba(15,30,61,.14); padding:10px 0; z-index:20; min-width:230px;}
+.col-panel.open{display:block;}
+.col-item{display:flex; align-items:center; gap:9px; padding:7px 16px; font-size:13px;}
+.col-item.disabled{color:var(--text-muted);}
+.col-item input{accent-color:var(--accent);}
+
+/* ══ TABLA ══ */
+.table-card{background:var(--bg-card); border:1.5px solid var(--border); border-radius:12px; overflow:auto; max-height:560px;}
+table{border-collapse:collapse; width:100%; min-width:820px;}
+thead th{position:sticky; top:0; background:var(--bg-base); font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-muted); font-weight:700; text-align:left; padding:12px 16px; border-bottom:1px solid var(--border); z-index:5;}
+tbody td{padding:13px 16px; border-bottom:1px solid #EEF2F7; font-size:13.5px; vertical-align:middle; white-space:nowrap; color:var(--text-primary);}
+tbody tr{cursor:pointer; transition:background .12s;}
+tbody tr:hover td{background:var(--accent-light);}
+th.sticky-col, td.sticky-col{position:sticky; left:0; background:#fff; z-index:4;}
+th.sticky-col2, td.sticky-col2{position:sticky; left:150px; background:#fff; z-index:4;}
+tbody tr:hover td.sticky-col, tbody tr:hover td.sticky-col2{background:var(--accent-light);}
+.chip{display:inline-block; font-size:11px; font-weight:600; padding:3px 10px; border-radius:20px; background:var(--green-bg); color:#0d7d5c; margin:0 4px 3px 0;}
+.chip-grupo{background:var(--purple-bg); color:var(--purple); font-weight:700;}
+.key-cell{display:flex; align-items:center; gap:7px; font-family:'DM Mono',monospace; font-size:12px; color:var(--text-muted);}
+.key-cell i{cursor:pointer; color:var(--text-muted); font-size:11px;}
+.key-cell i:hover{color:var(--accent-dark);}
+.table-footer{display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:12px; color:var(--text-muted);}
+
+/* ══ FICHA ══ */
+.ficha-head{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;}
+.ficha-name{font-size:21px; font-weight:700; color:var(--accent-navy); margin:0 0 5px;}
+.ficha-meta{font-size:12.5px; color:var(--text-muted); display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.grupo-tag{background:var(--purple-bg); color:var(--purple); font-weight:700; padding:4px 11px; border-radius:20px; font-size:11.5px; cursor:pointer;}
+.grupo-list{display:none; margin-top:9px; background:var(--purple-bg); border-radius:8px; padding:11px 15px; font-size:12.5px; color:var(--purple);}
+.grupo-list.open{display:block;}
+.grupo-list div{padding:2px 0;}
+
+.svc-row{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;}
+.svc-chip{padding:9px 15px; border-radius:9px; border:1.5px solid var(--border); background:#fff; font-size:12.5px; cursor:pointer; display:flex; flex-direction:column; gap:2px; min-width:126px; transition:all .15s;}
+.svc-chip .svc-name{font-weight:700; color:var(--text-primary);}
+.svc-chip .svc-period{font-size:10.5px; color:var(--text-muted);}
+.svc-chip:hover{border-color:var(--accent);}
+.svc-chip.active{border-color:var(--accent-navy); background:var(--accent-navy);}
+.svc-chip.active .svc-name{color:#fff;}
+.svc-chip.active .svc-period{color:rgba(255,255,255,.6);}
+
+.proceso-card{background:var(--bg-card); border:1.5px solid var(--border); border-left:4px solid var(--accent); border-radius:12px; padding:20px 22px; margin-bottom:20px;}
+.proceso-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;}
+.proceso-title{font-size:11.5px; font-weight:700; color:var(--accent-navy); letter-spacing:.04em; text-transform:uppercase; margin:0;}
+.status-badge{font-size:11px; padding:4px 11px; border-radius:20px; font-weight:700;}
+.status-open{background:var(--orange-bg); color:#92400e;}
+.status-closed{background:var(--green-bg); color:#0d7d5c;}
+
+.proceso-grid{display:grid; grid-template-columns:1.5fr 1fr; gap:24px;}
+.subhead{font-size:10.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; font-weight:700; margin:0 0 11px;}
+.task-list{display:flex; flex-direction:column; gap:6px;}
+.task-row{display:flex; align-items:center; gap:10px; background:var(--bg-base); border-radius:7px; padding:9px 11px;}
+.task-row input[type=checkbox]{width:16px; height:16px; accent-color:var(--accent);}
+.task-row.done{background:var(--green-bg);}
+.task-row.done .task-text{text-decoration:line-through; color:var(--text-muted);}
+.task-text{font-size:13px; flex:1;}
+.task-toggle{font-size:10.5px; color:var(--text-muted); cursor:pointer; border:1px solid var(--border); border-radius:6px; padding:3px 8px; background:#fff; white-space:nowrap; font-weight:600;}
+.task-toggle.off{background:var(--red-bg); color:var(--red); border-color:transparent;}
+.add-task-row{display:flex; gap:8px; margin-top:8px;}
+.add-task-row input{flex:1; border:1.5px dashed var(--border); border-radius:7px; padding:8px 11px; font-size:12.5px; font-family:inherit; background:var(--bg-input);}
+.add-task-row button{border:none; background:var(--accent-light); color:var(--accent-dark); font-size:12px; font-weight:700; border-radius:7px; padding:0 14px; cursor:pointer;}
+.add-task-row button:hover{background:var(--accent); color:#fff;}
+
+.maestro-box{background:var(--bg-base); border-radius:9px; padding:14px 16px;}
+.maestro-row{margin-bottom:12px;}
+.maestro-label{font-size:10.5px; color:var(--text-muted); margin:0 0 3px; text-transform:uppercase; letter-spacing:.04em; font-weight:600;}
+.maestro-val{font-size:13.5px; color:var(--text-primary); margin:0; display:flex; align-items:center; gap:7px; font-weight:500;}
+.maestro-link{font-size:11.5px; color:var(--accent-dark); font-weight:700; cursor:pointer; margin-top:8px; display:inline-block;}
+.maestro-link:hover{text-decoration:underline;}
+
+.split-2{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+.panel-title{font-size:12.5px; font-weight:700; color:var(--accent-navy); margin:0 0 11px;}
+textarea.obs{width:100%; min-height:80px; border:1.5px solid var(--border); border-radius:9px; padding:11px 13px; font-family:inherit; font-size:12.5px; resize:vertical; color:var(--text-primary); background:var(--bg-input);}
+textarea.obs:focus{outline:none; border-color:var(--accent); background:#fff;}
+.obs-foot{display:flex; justify-content:space-between; align-items:center; margin-top:9px;}
+.obs-time{font-size:11px; color:var(--text-muted);}
+
+.hist-item{border:1.5px solid var(--border); border-radius:9px; margin-bottom:7px; overflow:hidden;}
+.hist-head{display:flex; justify-content:space-between; align-items:center; padding:10px 13px; cursor:pointer; font-size:12.5px; font-weight:500;}
+.hist-body{display:none; padding:0 13px 11px; font-size:12px; color:var(--text-muted); border-top:1px solid var(--border); padding-top:9px;}
+.hist-item.open .hist-body{display:block;}
+.hist-item.open .chev{transform:rotate(90deg);}
+.chev{transition:transform .15s; color:var(--text-muted); font-size:11px;}
+
+.toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--accent-navy); color:#fff; padding:13px 22px; border-radius:9px; font-size:13px; opacity:0; pointer-events:none; transition:all .25s; display:flex; align-items:center; gap:9px; z-index:200; box-shadow:0 12px 32px rgba(15,30,61,.25);}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+.toast i{color:var(--accent);}
+
+.demo-note{background:var(--orange-bg); color:#92400e; font-size:12px; padding:10px 15px; border-radius:9px; margin-bottom:18px; display:flex; align-items:center; gap:8px;}
+.demo-note i{flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-icon">FB</div>
+    <div>
+      <p class="brand-name">FUENTES BROS AUDITORES CONSULTORES</p>
+      <p class="brand-sub">Sistema de Gestión · Administrador de Clientes</p>
+    </div>
+  </div>
+  <span class="preview-badge"><i class="fa fa-circle-info"></i> Vista previa · datos de ejemplo</span>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <p class="sidebar-title">Navegación</p>
+    <ul class="sidebar-menu">
+      <li><a href="#"><i class="fa fa-house"></i> Inicio</a></li>
+      <li><a href="#"><i class="fa fa-list-check"></i> Tareas</a></li>
+      <li><a href="#"><i class="fa fa-calendar-days"></i> Calendario</a></li>
+      <li><a href="#"><i class="fa fa-rotate"></i> Recurrentes</a></li>
+      <li class="active"><a href="#" onclick="showView('tablero');return false;"><i class="fa fa-users"></i> Clientes</a></li>
+      <li><a href="#"><i class="fa fa-folder-open"></i> Catálogos</a></li>
+    </ul>
+  </aside>
+
+  <div class="content">
+    <div class="crumbbar">
+      <span class="crumb-link" onclick="showView('tablero')">Administrador de clientes</span>
+      <span id="crumb-sep" style="display:none;">›</span>
+      <span id="crumb-client" class="crumb-active" style="display:none;"></span>
+    </div>
+
+    <!-- ===================== SECCIÓN 1 — TABLERO ===================== -->
+    <div id="view-tablero" class="view active">
+      <h1 class="page-title"><i class="fa fa-users"></i> Administrador de Clientes</h1>
+      <p class="page-sub">Cartera completa, agrupaciones empresariales y encargados asignados.</p>
+
+      <div class="demo-note"><i class="fa fa-triangle-exclamation"></i> Los datos de esta vista son ficticios, incluida la agrupación "Familia Boldo" — reemplázalos por clientes reales antes de mostrarla a producción.</div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <i class="fa fa-magnifying-glass"></i>
+          <input id="search" placeholder="Buscar por RUT, nombre o grupo..." oninput="renderTable()">
+        </div>
+        <select id="filtroEncargado" class="tb-select" onchange="renderTable()">
+          <option value="">Todos los encargados</option>
+        </select>
+        <div class="col-wrap">
+          <button class="btn" onclick="toggleColPanel()">
+            <i class="fa fa-table-columns"></i> Columnas
+          </button>
+          <div id="colPanel" class="col-panel"></div>
+        </div>
+        <button class="btn btn-primary" onclick="exportCSV()">
+          <i class="fa fa-file-excel"></i> Exportar Excel
+        </button>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead><tr id="theadRow"></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span id="tableCount"></span>
+        <span>Las columnas activas se respetan también al exportar.</span>
+      </div>
+    </div>
+
+    <!-- ===================== SECCIÓN 2 — FICHA ===================== -->
+    <div id="view-ficha" class="view">
+      <div class="ficha-head">
+        <div>
+          <p class="ficha-name" id="fichaNombre"></p>
+          <div class="ficha-meta">
+            <span class="num" id="fichaRut"></span>
+            <span>·</span>
+            <span id="fichaEncargado"></span>
+            <span id="fichaGrupoWrap" style="display:none;">·</span>
+            <span id="fichaGrupoTag" class="grupo-tag" style="display:none;" onclick="toggleGrupoList()"></span>
+          </div>
+          <div id="grupoList" class="grupo-list"></div>
+        </div>
+        <button class="btn" onclick="showView('tablero')"><i class="fa fa-arrow-left"></i> Volver al tablero</button>
+      </div>
+
+      <div class="svc-row" id="svcRow"></div>
+
+      <div class="proceso-card">
+        <div class="proceso-top">
+          <p class="proceso-title" id="procesoTitle"></p>
+          <span class="status-badge status-open" id="procesoStatus">En ejecución</span>
+        </div>
+        <div class="proceso-grid">
+          <div>
+            <p class="subhead" id="paqueteLabel">Tareas recurrentes</p>
+            <div class="task-list" id="taskList"></div>
+            <div class="add-task-row">
+              <input id="newTaskInput" placeholder="Agregar subtarea suelta y presionar Enter" onkeydown="if(event.key==='Enter')addTask()">
+              <button onclick="addTask()">+ Agregar</button>
+            </div>
+          </div>
+          <div>
+            <p class="subhead">Datos del maestro · Ficha del cliente</p>
+            <div class="maestro-box">
+              <div class="maestro-row">
+                <p class="maestro-label">Clave SII</p>
+                <p class="maestro-val"><span id="claveVal">••••••••</span>
+                  <i id="claveEye" class="fa fa-eye" onclick="toggleClave()"></i>
+                </p>
+              </div>
+              <div class="maestro-row">
+                <p class="maestro-label">Contacto</p>
+                <p class="maestro-val" id="contactoVal"></p>
+              </div>
+              <div class="maestro-row" style="margin-bottom:0;">
+                <p class="maestro-label">Última modificación</p>
+                <p class="maestro-val" id="modVal"></p>
+              </div>
+              <a class="maestro-link" onclick="showView('tablero')">Editar en el tablero →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div>
+          <p class="panel-title">Observaciones del período</p>
+          <textarea class="obs" id="obsText"></textarea>
+          <div class="obs-foot">
+            <span class="obs-time">Última edición: hoy 10:42 · M. Soto</span>
+            <button class="btn btn-navy" onclick="cerrarProceso()"><i class="fa fa-check"></i> Cerrar proceso</button>
+          </div>
+        </div>
+        <div>
+          <p class="panel-title">Histórico de períodos</p>
+          <div id="histList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const TASK_TEMPLATES = {
+  "Renta": ["Conciliación de libros","Cálculo de IVA","Declaración F29","Cartola bancaria conciliada"],
+  "Remuneraciones": ["Cálculo de sueldos","Pago de cotizaciones","Emisión de liquidaciones","Libro de remuneraciones"],
+  "Patente Municipal": ["Verificación de capital propio","Pago de patente","Certificado de vigencia"],
+  "Impuestos Mensuales": ["Cálculo de PPM","Declaración F29","Pago SII"]
+};
+
+const clients = [
+  {rut:"76.234.xxx-x", nombre:"Comercial Rivas Ltda.", grupo:null, encargado:"M. Soto",
+   servicios:[{n:"Renta",p:"Mensual"},{n:"Remuneraciones",p:"Mensual"}],
+   clave:"R7v4s#22", contacto:"M. Rivas · +56 9 5521 4488", mod:"Hoy 11:20"},
+  {rut:"78.901.xxx-x", nombre:"Inversiones Maule SpA", grupo:null, encargado:"J. Vera",
+   servicios:[{n:"Renta",p:"Mensual"}],
+   clave:"Mau73!Sp", contacto:"J. Maturana · +56 9 6612 0099", mod:"Ayer 16:04"},
+  {rut:"81.556.xxx-x", nombre:"Transportes Bío-Bío", grupo:null, encargado:"M. Soto",
+   servicios:[{n:"Patente Municipal",p:"Anual"},{n:"Impuestos Mensuales",p:"Mensual"}],
+   clave:"B10B10#9", contacto:"R. Vidal · +56 9 4432 7710", mod:"12 ago"},
+  {rut:"77.410.xxx-1", nombre:"Boldo Comercial SpA", grupo:"Familia Boldo", encargado:"J. Vera",
+   servicios:[{n:"Renta",p:"Mensual"},{n:"Remuneraciones",p:"Mensual"}],
+   clave:"B0ld0#41", contacto:"P. Boldo · +56 9 8823 1150", mod:"Hoy 09:02"},
+  {rut:"77.410.xxx-2", nombre:"Boldo Inversiones Ltda.", grupo:"Familia Boldo", encargado:"J. Vera",
+   servicios:[{n:"Renta",p:"Mensual"}],
+   clave:"B0ld0#77", contacto:"P. Boldo · +56 9 8823 1150", mod:"Hoy 09:02"},
+  {rut:"79.220.xxx-x", nombre:"Servicios Andinos EIRL", grupo:null, encargado:"C. Lira",
+   servicios:[{n:"Remuneraciones",p:"Mensual"}],
+   clave:"And1n0$5", contacto:"F. Reyes · +56 9 7710 3345", mod:"10 ago"}
+];
+
+const COLUMNS = [
+  {key:"rut", label:"RUT", fixed:true},
+  {key:"nombre", label:"Cliente", fixed:true},
+  {key:"grupo", label:"Grupo empresarial"},
+  {key:"servicios", label:"Servicios contratados"},
+  {key:"encargado", label:"Encargado"},
+  {key:"clave", label:"Clave SII"},
+  {key:"mod", label:"Últ. modificación"}
+];
+let visibleCols = {}; COLUMNS.forEach(c=>visibleCols[c.key]=true);
+
+const state = {};
+clients.forEach((c,i)=>{
+  const svc = c.servicios[0].n;
+  state[c.rut] = {
+    activeSvc: svc,
+    tasksBySvc: {},
+    hist: [
+      {period:"Julio 2026", status:"Cerrado", result:"Cierre sin observaciones. Documentación completa."},
+      {period:"Junio 2026", status:"Cerrado", result:"Cliente entregó boletas con 2 días de atraso, sin impacto en el cierre."},
+      {period:"Mayo 2026", status:"Cerrado", result:"Cierre sin observaciones."}
+    ],
+    obs: i===0 ? "Cliente entregó boletas incompletas de julio — pendiente respaldo de 2 facturas antes del cierre." : ""
+  };
+  c.servicios.forEach(s=>{
+    state[c.rut].tasksBySvc[s.n] = TASK_TEMPLATES[s.n].map((t,idx)=>({text:t, done: idx<2, enabled:true}));
+  });
+});
+
+let currentRut = null;
+
+function showView(v){
+  document.getElementById('view-tablero').classList.toggle('active', v==='tablero');
+  document.getElementById('view-ficha').classList.toggle('active', v==='ficha');
+  document.getElementById('crumb-sep').style.display = v==='ficha' ? 'inline' : 'none';
+  document.getElementById('crumb-client').style.display = v==='ficha' ? 'inline' : 'none';
+  window.scrollTo(0,0);
+}
+
+function openFicha(rut){
+  currentRut = rut;
+  const c = clients.find(x=>x.rut===rut);
+  document.getElementById('fichaNombre').textContent = c.nombre;
+  document.getElementById('fichaRut').textContent = c.rut;
+  document.getElementById('fichaEncargado').textContent = "Encargado: " + c.encargado;
+  document.getElementById('crumb-client').textContent = c.nombre;
+
+  const grupoTag = document.getElementById('fichaGrupoTag');
+  const grupoWrap = document.getElementById('fichaGrupoWrap');
+  if(c.grupo){
+    grupoTag.style.display='inline-block'; grupoWrap.style.display='inline';
+    grupoTag.innerHTML = c.grupo + ' <i class="fa fa-chevron-down" style="font-size:9px;"></i>';
+    const linked = clients.filter(x=>x.grupo===c.grupo);
+    document.getElementById('grupoList').innerHTML = linked.map(x=>`<div>${x.nombre} · <span class="num">${x.rut}</span></div>`).join('');
+    document.getElementById('grupoList').classList.remove('open');
+  } else {
+    grupoTag.style.display='none'; grupoWrap.style.display='none';
+  }
+
+  document.getElementById('claveVal').textContent = '••••••••';
+  document.getElementById('claveVal').dataset.real = c.clave;
+  document.getElementById('claveVal').dataset.shown = 'false';
+  document.getElementById('contactoVal').textContent = c.contacto;
+  document.getElementById('modVal').textContent = c.mod;
+  document.getElementById('obsText').value = state[c.rut].obs;
+
+  renderServicios(c);
+  renderHistorial(c);
+  showView('ficha');
+}
+
+function renderServicios(c){
+  const wrap = document.getElementById('svcRow');
+  wrap.innerHTML = c.servicios.map(s=>`
+    <div class="svc-chip ${state[c.rut].activeSvc===s.n?'active':''}" onclick="selectSvc('${s.n}')">
+      <span class="svc-name">${s.n}</span>
+      <span class="svc-period">${s.p}</span>
+    </div>`).join('');
+  renderProceso(c);
+}
+
+function selectSvc(svc){
+  state[currentRut].activeSvc = svc;
+  const c = clients.find(x=>x.rut===currentRut);
+  renderServicios(c);
+}
+
+function renderProceso(c){
+  const svc = state[c.rut].activeSvc;
+  document.getElementById('procesoTitle').textContent = `Proceso activo · ${svc} — Agosto 2026`;
+  document.getElementById('paqueteLabel').textContent = `Tareas recurrentes · paquete ${svc}`;
+  renderTasks();
+}
+
+function renderTasks(){
+  const svc = state[currentRut].activeSvc;
+  const tasks = state[currentRut].tasksBySvc[svc];
+  document.getElementById('taskList').innerHTML = tasks.map((t,i)=>`
+    <div class="task-row ${t.done?'done':''}">
+      <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i})">
+      <span class="task-text">${t.text}</span>
+      <span class="task-toggle ${t.enabled?'':'off'}" onclick="toggleEnabled(${i})">${t.enabled?'Incluida próx. período':'Excluida próx. período'}</span>
+    </div>`).join('');
+}
+function toggleTask(i){
+  const svc = state[currentRut].activeSvc;
+  state[currentRut].tasksBySvc[svc][i].done = !state[currentRut].tasksBySvc[svc][i].done;
+  renderTasks();
+}
+function toggleEnabled(i){
+  const svc = state[currentRut].activeSvc;
+  state[currentRut].tasksBySvc[svc][i].enabled = !state[currentRut].tasksBySvc[svc][i].enabled;
+  renderTasks();
+}
+function addTask(){
+  const input = document.getElementById('newTaskInput');
+  if(!input.value.trim()) return;
+  const svc = state[currentRut].activeSvc;
+  state[currentRut].tasksBySvc[svc].push({text:input.value.trim(), done:false, enabled:true});
+  input.value='';
+  renderTasks();
+}
+
+function toggleClave(){
+  const el = document.getElementById('claveVal');
+  const eye = document.getElementById('claveEye');
+  const shown = el.dataset.shown === 'true';
+  el.textContent = shown ? '••••••••' : el.dataset.real;
+  el.dataset.shown = shown ? 'false' : 'true';
+  eye.className = shown ? 'fa fa-eye' : 'fa fa-eye-slash';
+}
+
+function toggleGrupoList(){ document.getElementById('grupoList').classList.toggle('open'); }
+
+function renderHistorial(c){
+  const hist = state[c.rut].hist;
+  document.getElementById('histList').innerHTML = hist.map((h,i)=>`
+    <div class="hist-item" id="hist-${i}">
+      <div class="hist-head" onclick="toggleHist(${i})">
+        <span>${h.period}</span>
+        <span style="display:flex;align-items:center;gap:9px;">
+          <span class="status-badge status-closed">${h.status}</span>
+          <i class="fa fa-chevron-right chev"></i>
+        </span>
+      </div>
+      <div class="hist-body">${h.result}</div>
+    </div>`).join('');
+}
+function toggleHist(i){ document.getElementById('hist-'+i).classList.toggle('open'); }
+
+function cerrarProceso(){
+  const svc = state[currentRut].activeSvc;
+  const c = clients.find(x=>x.rut===currentRut);
+  state[currentRut].hist.unshift({period: svc + " — Agosto 2026", status:"Cerrado", result: document.getElementById('obsText').value || "Cierre sin observaciones."});
+  document.getElementById('procesoStatus').textContent = 'Cerrado';
+  document.getElementById('procesoStatus').className = 'status-badge status-closed';
+  renderHistorial(c);
+  showToast('Proceso cerrado — ' + svc + ', agosto 2026');
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.innerHTML = '<i class="fa fa-circle-check"></i> ' + msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ---------- Tablero (Sección 1) ---------- */
+function buildEncargadoFilter(){
+  const sel = document.getElementById('filtroEncargado');
+  const set = [...new Set(clients.map(c=>c.encargado))];
+  set.forEach(e=>{
+    const o = document.createElement('option'); o.value=e; o.textContent=e; sel.appendChild(o);
+  });
+}
+
+function toggleColPanel(){
+  const p = document.getElementById('colPanel');
+  if(!p.innerHTML){
+    p.innerHTML = COLUMNS.map(c=>`
+      <label class="col-item ${c.fixed?'disabled':''}">
+        <input type="checkbox" ${visibleCols[c.key]?'checked':''} ${c.fixed?'disabled':''} onchange="toggleCol('${c.key}')">
+        ${c.label}${c.fixed?' (fija)':''}
+      </label>`).join('');
+  }
+  p.classList.toggle('open');
+}
+function toggleCol(key){
+  visibleCols[key] = !visibleCols[key];
+  renderTable();
+}
+document.addEventListener('click', e=>{
+  const wrap = document.querySelector('.col-wrap');
+  if(wrap && !wrap.contains(e.target)) document.getElementById('colPanel').classList.remove('open');
+});
+
+function getFiltered(){
+  const q = document.getElementById('search').value.toLowerCase();
+  const enc = document.getElementById('filtroEncargado').value;
+  return clients.filter(c=>{
+    const matchQ = !q || c.rut.toLowerCase().includes(q) || c.nombre.toLowerCase().includes(q) || (c.grupo||'').toLowerCase().includes(q);
+    const matchE = !enc || c.encargado===enc;
+    return matchQ && matchE;
+  });
+}
+
+function renderTable(){
+  const rows = getFiltered();
+  const thead = document.getElementById('theadRow');
+  thead.innerHTML = COLUMNS.map((c)=>{
+    if(!visibleCols[c.key]) return '';
+    const stickyClass = c.key==='rut' ? 'sticky-col' : (c.key==='nombre' ? 'sticky-col2' : '');
+    return `<th class="${stickyClass}">${c.label}</th>`;
+  }).join('');
+
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = rows.map(c=>{
+    let cells = '';
+    if(visibleCols.rut) cells += `<td class="sticky-col num">${c.rut}</td>`;
+    if(visibleCols.nombre) cells += `<td class="sticky-col2"><strong>${c.nombre}</strong></td>`;
+    if(visibleCols.grupo) cells += `<td>${c.grupo?`<span class="chip chip-grupo">${c.grupo}</span>`:'<span style="color:var(--text-muted);">—</span>'}</td>`;
+    if(visibleCols.servicios) cells += `<td>${c.servicios.map(s=>`<span class="chip">${s.n}</span>`).join('')}</td>`;
+    if(visibleCols.encargado) cells += `<td>${c.encargado}</td>`;
+    if(visibleCols.clave) cells += `<td><span class="key-cell">•••••••• <i class="fa fa-eye" onclick="event.stopPropagation()"></i></span></td>`;
+    if(visibleCols.mod) cells += `<td style="color:var(--text-muted);">${c.mod}</td>`;
+    return `<tr onclick="openFicha('${c.rut}')">${cells}</tr>`;
+  }).join('');
+
+  document.getElementById('tableCount').textContent = `${rows.length} de ${clients.length} clientes`;
+}
+
+function exportCSV(){
+  const rows = getFiltered();
+  const cols = COLUMNS.filter(c=>visibleCols[c.key]);
+  const header = cols.map(c=>c.label).join(',');
+  const lines = rows.map(c=>{
+    return cols.map(col=>{
+      if(col.key==='servicios') return `"${c.servicios.map(s=>s.n).join(' / ')}"`;
+      if(col.key==='grupo') return c.grupo||'';
+      if(col.key==='clave') return '****';
+      return c[col.key] ?? '';
+    }).join(',');
+  });
+  const csv = [header, ...lines].join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'clientes_fuentes_bros.csv';
+  link.click();
+  showToast('Exportado: ' + rows.length + ' clientes, ' + cols.length + ' columnas visibles');
+}
+
+buildEncargadoFilter();
+renderTable();
+</script>
+</body>
+</html>

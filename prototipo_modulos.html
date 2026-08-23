@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fuentes Bros | Sistema Interno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/SystemFntsBro/assets/css/panel-theme.css?v=28">
+<link rel="stylesheet" href="/SystemFntsBro/assets/css/tareas-theme.css?v=25">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+/* ── Pantallas ─────────────────────────────────── */
+.proto-screen { display: none; }
+.proto-screen.active { display: block; }
+
+/* ── Sidebar activo ────────────────────────────── */
+.sidebar-menu a { cursor: pointer; }
+.sidebar-menu a.active {
+  background: rgba(46,196,182,.18);
+  color: #fff;
+  font-weight: 600;
+  border-left: 3px solid var(--accent);
+  padding-left: 9px;
+}
+
+/* ── Sidebar separador de módulo nuevo ────────── */
+.sidebar-section-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.3);
+  padding: 16px 14px 4px;
+}
+
+/* ── Banner prototipo (solo etiqueta) ──────────── */
+.proto-label {
+  position: fixed;
+  bottom: 0;
+  left: 200px;
+  right: 0;
+  background: var(--accent-navy);
+  border-top: 1px solid rgba(46,196,182,.3);
+  padding: 5px 16px;
+  font-size: 11.5px;
+  color: rgba(255,255,255,.6);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 999;
+}
+.proto-label strong { color: var(--accent); }
+.proto-label .proto-crumb {
+  margin-left: auto;
+  font-size: 11px;
+  color: rgba(255,255,255,.45);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: .3px;
+}
+
+/* ── Content padding inferior ──────────────────── */
+.content { padding-bottom: 36px; }
+
+/* ── Steps ────────────────────────────────────── */
+.steps-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 28px;
+}
+.step-item { display: flex; align-items: center; gap: 8px; }
+.step-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex-shrink: 0;
+}
+.step-dot.done  { background: var(--green);       color: #fff; }
+.step-dot.now   { background: var(--accent-navy);  color: #fff; }
+.step-dot.later { background: var(--border);       color: var(--text-muted); }
+.step-label { font-size: 13px; font-weight: 500; margin-left: 8px; }
+.step-connector { flex: 1; height: 2px; background: var(--border); margin: 0 12px; }
+.step-connector.done { background: var(--green); }
+
+/* ── Task check rows ──────────────────────────── */
+.task-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 13px 0; border-bottom: 1px solid var(--border);
+}
+.task-row:last-child { border-bottom: none; }
+.task-row input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; flex-shrink: 0; }
+.task-row-info { flex: 1; }
+.task-row-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.task-row-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.task-row-right { text-align: right; flex-shrink: 0; }
+.task-row-date { font-size: 12.5px; font-family: 'DM Mono', monospace; color: var(--text-secondary); }
+.task-row.disabled { opacity: .4; }
+
+/* ── Radio options ────────────────────────────── */
+.radio-opts { display: flex; flex-direction: column; gap: 10px; }
+.radio-opt {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 13px 16px; border: 1.5px solid var(--border);
+  border-radius: 8px; cursor: pointer; transition: border-color .15s, background .15s;
+}
+.radio-opt.sel { border-color: var(--accent); background: var(--accent-light); }
+.radio-opt input { accent-color: var(--accent); margin-top: 3px; flex-shrink: 0; }
+.radio-opt-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.radio-opt-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; }
+
+/* ── Badges extra ─────────────────────────────── */
+.badge-vac  { display: inline-flex; align-items: center; gap: 4px; background: #fff3cd; color: #856404; border-radius: 20px; padding: 2px 9px; font-size: 11px; font-weight: 600; }
+.badge-cob  { display: inline-flex; align-items: center; gap: 4px; background: var(--purple-bg); color: var(--purple); border-radius: 20px; padding: 2px 9px; font-size: 11px; font-weight: 600; }
+.badge-rec  { display: inline-flex; align-items: center; gap: 4px; background: var(--purple-bg); color: var(--purple); border-radius: 20px; padding: 2px 9px; font-size: 11px; font-weight: 600; }
+
+/* ── Avatar ───────────────────────────────────── */
+.uav { display: inline-flex; align-items: center; gap: 7px; }
+.av  { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; color: #fff; }
+.enc-cell { display: flex; flex-direction: column; gap: 4px; }
+
+/* ── Alert strip ──────────────────────────────── */
+.alert-strip {
+  padding: 12px 16px; border-radius: 8px; font-size: 13.5px;
+  display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px;
+}
+.alert-strip.warn { background: var(--orange-bg); color: #92400e; border: 1px solid #fcd34d; }
+.alert-strip.info { background: var(--blue-bg); color: #1e40af; border: 1px solid #93c5fd; }
+.alert-strip.ok   { background: var(--accent-light); color: var(--accent-dark); border: 1px solid var(--accent); }
+
+/* ── Recurrence box ───────────────────────────── */
+.rec-box {
+  border: 1.5px solid var(--purple);
+  border-radius: 10px;
+  padding: 20px 24px;
+  background: var(--purple-bg);
+  margin-top: 24px;
+}
+.rec-box-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 700; color: var(--purple);
+  text-transform: uppercase; letter-spacing: .5px; margin-bottom: 14px;
+}
+.freq-opts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.freq-btn {
+  padding: 7px 15px; border: 1.5px solid var(--border);
+  border-radius: 6px; font-size: 13px; font-weight: 500;
+  cursor: pointer; background: #fff; color: var(--text-secondary);
+  transition: all .15s; font-family: 'Jost', sans-serif;
+}
+.freq-btn.sel { border-color: var(--purple); color: var(--purple); font-weight: 700; }
+.rec-preview {
+  background: #fff; border: 1px solid #c4b5fd;
+  border-radius: 8px; padding: 12px 16px; margin-top: 14px;
+  font-size: 13.5px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+
+/* ── Modal ────────────────────────────────────── */
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,30,61,.5); z-index: 400; align-items: center; justify-content: center; }
+.modal-bg.open { display: flex; }
+.modal-box { background: #fff; border-radius: 12px; width: 520px; max-width: 95vw; box-shadow: 0 20px 60px rgba(15,30,61,.25); overflow: hidden; }
+.modal-hd { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-hd h3 { font-size: 16px; font-weight: 700; }
+.modal-bd { padding: 22px; }
+.modal-ft { padding: 14px 22px; border-top: 1px solid var(--border); background: var(--bg-base); display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ── Toggle de vista ──────────────────────────── */
+.view-toggle {
+  display: flex;
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+}
+.view-toggle-btn {
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: 'Jost', sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: background .12s, color .12s;
+}
+.view-toggle-btn:first-child { border-right: 1.5px solid var(--border); }
+.view-toggle-btn.active {
+  background: var(--accent-navy);
+  color: #fff;
+}
+.view-toggle-btn:not(.active):hover {
+  background: var(--bg-base);
+}
+
+/* ── Recurrentes: grupo label ─────────────────── */
+.rec-group-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+/* ── Recurrentes: grid de tarjetas ────────────── */
+.rec-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px;
+}
+
+.rec-card {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  border-left-width: 4px;
+}
+.rec-card-red    { border-left-color: var(--red); }
+.rec-card-orange { border-left-color: var(--orange); }
+.rec-card-green  { border-left-color: var(--green); }
+
+.rec-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.rec-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+.rec-card-meta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+.rec-card-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.rec-card-enc {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+/* ── Ciclo: actual → próxima ──────────────────── */
+.rec-cycle {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  background: var(--bg-base);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.rec-cycle-slot {
+  flex: 1;
+  padding: 10px 12px;
+}
+.rec-cycle-slot.rec-cycle-now {
+  border-right: 1px solid var(--border);
+}
+.rec-cycle-slot.red    { background: var(--red-bg); }
+.rec-cycle-slot.orange { background: var(--orange-bg); }
+.rec-cycle-slot.green  { background: var(--green-bg); }
+.rec-cycle-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.rec-cycle-dates {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.rec-cycle-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  color: var(--text-muted);
+  font-size: 11px;
+  gap: 3px;
+  flex-shrink: 0;
+  background: var(--bg-base);
+}
+.rec-cycle-arrow i { font-size: 13px; }
+
+/* ── Disponibilidad: card de usuario ──────────── */
+.disp-user-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px; background: var(--bg-base);
+  border-radius: 10px; margin-bottom: 14px;
+  border: 1.5px solid var(--border);
+}
+.disp-user-card .av-lg { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: #fff; flex-shrink: 0; }
+
+/* ══ TAREAS RECURRENTES — diseño mejorado ══════════════════ */
+
+/* Stats bar */
+.rec-stats-bar { display:flex; gap:12px; margin-bottom:22px; flex-wrap:wrap; }
+.rec-stat-pill {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 16px; border-radius:8px;
+  background:#fff; border:1.5px solid var(--border);
+  font-size:12.5px; font-weight:500; color:var(--text-secondary);
+  min-width:110px;
+}
+.rec-stat-pill .rs-num { font-size:22px; font-weight:700; line-height:1; }
+.rec-stat-pill.rs-red    { border-color:var(--red);    background:var(--red-bg);    color:var(--red); }
+.rec-stat-pill.rs-orange { border-color:var(--orange); background:var(--orange-bg); color:#92400e; }
+.rec-stat-pill.rs-green  { border-color:var(--green);  background:var(--green-bg);  color:var(--accent-dark); }
+
+/* Frequency chip */
+.rec-freq-chip {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:2px 9px; border-radius:20px;
+  font-size:10.5px; font-weight:700; letter-spacing:.2px; flex-shrink:0;
+}
+.rec-freq-chip.fc-mensual    { background:var(--purple-bg); color:var(--purple); }
+.rec-freq-chip.fc-trimestral { background:var(--blue-bg);   color:var(--blue); }
+.rec-freq-chip.fc-anual      { background:#fef3c7;          color:#92400e; }
+.rec-freq-chip.fc-semanal    { background:var(--accent-light); color:var(--accent-dark); }
+
+/* Group header with status breakdown */
+.rec-group-hd {
+  display:flex; align-items:center; gap:8px;
+  margin-bottom:12px; flex-wrap:wrap;
+}
+
+/* Mini history strip */
+.rec-history { display:flex; align-items:center; gap:4px; margin-bottom:10px; flex-wrap:wrap; }
+.rec-hist-label { font-size:9.5px; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:.6px; margin-right:2px; }
+.rec-hist-pill {
+  display:inline-flex; align-items:center; gap:3px;
+  padding:2px 7px; border-radius:4px;
+  font-size:10.5px; font-weight:600; font-family:'DM Mono',monospace;
+}
+.rec-hist-pill.hp-done   { background:var(--green-bg); color:var(--green); }
+.rec-hist-pill.hp-late   { background:var(--red-bg);   color:var(--red); }
+.rec-hist-pill.hp-active { background:var(--accent-navy); color:#fff; }
+
+/* Current period block */
+.rec-current { border-radius:8px; padding:12px 14px; margin-bottom:8px; }
+.rec-current.cp-red    { background:var(--red-bg);    border:1px solid #fca5a5; }
+.rec-current.cp-orange { background:var(--orange-bg); border:1px solid #fcd34d; }
+.rec-current.cp-green  { background:var(--green-bg);  border:1px solid #6ee7b7; }
+.rec-current-label { font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--text-muted); margin-bottom:5px; }
+.rec-current-dates { font-family:'DM Mono',monospace; font-size:13.5px; font-weight:700; color:var(--text-primary); margin-bottom:10px; }
+.rec-current-footer { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.rec-close-btn { margin-left:auto; white-space:nowrap; }
+
+/* Next instance row */
+.rec-next-row {
+  display:flex; align-items:center; gap:8px;
+  padding:8px 12px; border-radius:6px;
+  background:var(--bg-base); border:1.5px dashed var(--border);
+  font-size:12px; color:var(--text-muted);
+}
+.rec-next-dates { font-family:'DM Mono',monospace; font-weight:600; color:var(--text-secondary); font-size:12.5px; }
+.rec-next-auto { margin-left:auto; font-size:11px; color:var(--accent-dark); font-weight:600; display:flex; align-items:center; gap:4px; }
+
+/* Detail screen — KPI cards */
+.rec-detail-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+.rec-detail-kpi { padding:16px 18px; }
+.rec-kpi-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--text-muted); margin-bottom:6px; }
+.rec-kpi-val { font-size:26px; font-weight:700; color:var(--text-primary); line-height:1; }
+.rec-kpi-sub { font-size:12px; color:var(--text-muted); margin-top:4px; }
+
+/* Detail screen — timeline */
+.rec-timeline { position:relative; padding-left:32px; }
+.rec-timeline::before { content:''; position:absolute; left:11px; top:8px; bottom:8px; width:2px; background:var(--border); }
+.rec-tl-item { position:relative; margin-bottom:16px; }
+.rec-tl-dot {
+  position:absolute; left:-28px; top:13px;
+  width:18px; height:18px; border-radius:50%;
+  border:2px solid var(--border); background:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-size:7px; z-index:1;
+}
+.rec-tl-dot.tld-done   { background:var(--green);       border-color:var(--green);       color:#fff; }
+.rec-tl-dot.tld-late   { background:var(--red);         border-color:var(--red);         color:#fff; }
+.rec-tl-dot.tld-active { background:var(--accent-navy); border-color:var(--accent-navy); color:#fff; }
+.rec-tl-dot.tld-future { background:#fff; border-color:var(--border); border-style:dashed; }
+.rec-tl-card { background:#fff; border:1.5px solid var(--border); border-radius:8px; padding:13px 16px; }
+.rec-tl-card.tl-active { border-color:var(--accent-navy); box-shadow:0 3px 14px rgba(26,43,94,.1); }
+.rec-tl-card.tl-future { border-style:dashed; background:var(--bg-base); }
+.rec-tl-dates { font-family:'DM Mono',monospace; font-size:13px; font-weight:600; color:var(--text-primary); }
+.rec-tl-meta { font-size:12px; color:var(--text-muted); margin-top:4px; }
+</style>
+</head>
+<body>
+<div class="main-layout">
+
+<!-- ══════════════════════════════════════
+     SIDEBAR
+════════════════════════════════════════ -->
+<aside class="sidebar">
+  <a class="sidebar-logo" onclick="goTo('inicio')" style="cursor:pointer;">
+    <img src="/SystemFntsBro/assets/img/navegacion.jpg" alt="Fuentes Bros" class="sidebar-logo-img">
+  </a>
+  <p class="sidebar-title">Navegación</p>
+  <ul class="sidebar-menu">
+    <li><a id="nav-inicio" onclick="goTo('inicio')"><i class="fa fa-house"></i> Inicio</a></li>
+    <li><a id="nav-tareas" onclick="goTo('tareas')"><i class="fa fa-list-check"></i> Tareas</a></li>
+    <li><a id="nav-recurrentes" onclick="goTo('recurrentes')" style="padding-left:28px;font-size:12.5px;"><i class="fa fa-rotate" style="font-size:11px;"></i> Recurrentes</a></li>
+    <li><a id="nav-calendario" onclick="goTo('calendario')"><i class="fa fa-calendar-days"></i> Calendario</a></li>
+    <li><a id="nav-catalogos" onclick="goTo('catalogos')"><i class="fa fa-folder-open"></i> Catálogos</a></li>
+
+    <!-- Módulo nuevo -->
+    <li style="list-style:none;">
+      <div class="sidebar-section-label">Gestión</div>
+    </li>
+    <li><a id="nav-disp" onclick="goTo('disp')"><i class="fa fa-user-clock"></i> Disponibilidad</a></li>
+
+    <li><a id="nav-usuarios" onclick="goTo('usuarios')"><i class="fa fa-users"></i> Usuarios</a></li>
+  </ul>
+  <div class="sidebar-bottom">
+    <a><i class="fa fa-arrow-right-from-bracket"></i> Cerrar sesión</a>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════
+     CONTENT
+════════════════════════════════════════ -->
+<main class="content">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-fecha">Jueves, 26 de marzo 2026</span>
+    <span class="topbar-hora" id="topbar-clock">14:32:07</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div style="position:relative;cursor:pointer;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:#fff;">
+      <i class="fa fa-bell" style="font-size:15px;color:var(--text-secondary);"></i>
+      <span style="position:absolute;top:2px;right:2px;background:var(--red);color:#fff;border-radius:50%;width:14px;height:14px;font-size:8px;display:flex;align-items:center;justify-content:center;font-weight:700;">2</span>
+    </div>
+    <div class="topbar-user">
+      <div class="topbar-avatar">A</div>
+      <span class="topbar-nombre">Administrador</span>
+    </div>
+  </div>
+</header>
+
+
+<!-- ══ PANTALLA: INICIO ══ -->
+<div class="proto-screen active" id="screen-inicio">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title"><i class="fa fa-gauge"></i> Panel de control</h1>
+        <p class="page-subtitle">Resumen del día</p>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;">
+      <div class="card" style="text-align:center;padding:24px 16px;">
+        <div style="font-size:32px;font-weight:700;color:var(--accent-navy);">12</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">Tareas activas</div>
+      </div>
+      <div class="card" style="text-align:center;padding:24px 16px;">
+        <div style="font-size:32px;font-weight:700;color:var(--red);">3</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">Vencidas</div>
+      </div>
+      <div class="card" style="text-align:center;padding:24px 16px;cursor:pointer;" onclick="goTo('disp')">
+        <div style="font-size:32px;font-weight:700;color:var(--orange);">2</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">Períodos activos <i class="fa fa-arrow-right" style="font-size:11px;"></i></div>
+      </div>
+    </div>
+    <div class="alert-strip warn" style="cursor:pointer;" onclick="goTo('disp')">
+      <i class="fa fa-triangle-exclamation" style="font-size:16px;flex-shrink:0;"></i>
+      <div><strong>Juan Pérez</strong> está de vacaciones hasta el 10/04. Tiene 3 tareas activas en ese período — <u>ver disponibilidad</u></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ PANTALLA: TAREAS ══ -->
+<div class="proto-screen" id="screen-tareas">
+  <div class="page-wrap">
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title"><i class="fa fa-list-check"></i> Gestión de Tareas</h1>
+        <p class="page-subtitle">Listado de tareas asignadas y en curso</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-primary" onclick="goTo('nueva-tarea')"><i class="fa fa-plus"></i> Nueva tarea</button>
+      </div>
+    </div>
+
+    <div class="tareas-filtros-estado">
+      <a id="tab-activas" class="btn-filtro-estado activo" onclick="setTab('activas')" style="cursor:pointer;">Tareas activas</a>
+      <a id="tab-terminadas" class="btn-filtro-estado" onclick="setTab('terminadas')" style="cursor:pointer;">Terminadas</a>
+    </div>
+
+    <!-- ─── TAB: ACTIVAS ─────────────────────────────── -->
+    <div id="tareas-tab-activas">
+      <form class="filter-form" onsubmit="return false;">
+        <label>Mostrar:</label>
+        <select><option>Todas</option><option>A tiempo</option><option>Por vencer</option><option>Vencidas</option></select>
+        <select><option>Todos los encargados</option><option>Juan Pérez</option><option>María González</option><option>Rodrigo Díaz</option></select>
+        <input type="text" placeholder="Buscar tarea...">
+        <button type="button"><i class="fa fa-magnifying-glass"></i></button>
+      </form>
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Proyecto</th><th>Descripción</th><th>Grupo</th>
+              <th>Encargado</th><th>Inicio</th><th>Término</th>
+              <th>Semáforo</th><th>Estado</th><th>Prioridad</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Cumpl. Mensual</td>
+              <td><div class="desc-container"><div class="desc-limitada">Revisión F29 — Montoya</div><span class="badge-rec" style="margin-top:5px;display:inline-flex;"><i class="fa fa-rotate" style="font-size:9px;"></i> Mensual</span></div></td>
+              <td>Fuentes Bro</td>
+              <td><div class="enc-cell"><div class="uav"><div class="av" style="background:var(--accent-navy);">JP</div> Juan Pérez</div><span class="badge-vac"><i class="fa fa-umbrella-beach" style="font-size:9px;"></i> De vacaciones</span></div></td>
+              <td class="td-fecha">01/03/2026</td><td class="td-fecha">02/04/2026</td>
+              <td><span class="badge red">Vencida</span></td>
+              <td><span class="estado-badge estado-encurso">En curso</span></td>
+              <td><span class="prio-badge prio-urgente">Urgente</span></td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a><a class="btn-accion eliminar"><i class="fa fa-trash"></i></a></div></td>
+            </tr>
+            <tr>
+              <td>Contabilidad</td>
+              <td><div class="desc-container"><div class="desc-limitada">Cierre mensual — García Ltda.</div><span class="badge-rec" style="margin-top:5px;display:inline-flex;"><i class="fa fa-rotate" style="font-size:9px;"></i> Mensual</span></div></td>
+              <td>Agua de Palo</td>
+              <td><div class="enc-cell"><div class="uav"><div class="av" style="background:var(--accent);">MG</div> María González</div><span class="badge-cob"><i class="fa fa-arrows-left-right" style="font-size:9px;"></i> Cubre a Juan P.</span></div></td>
+              <td class="td-fecha">01/03/2026</td><td class="td-fecha">05/04/2026</td>
+              <td><span class="badge orange">Por vencer</span></td>
+              <td><span class="estado-badge estado-encurso">En curso</span></td>
+              <td><span class="prio-badge prio-alta">Alta</span></td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a><a class="btn-accion eliminar"><i class="fa fa-trash"></i></a></div></td>
+            </tr>
+            <tr>
+              <td>Patente Comercial</td>
+              <td><div class="desc-container"><div class="desc-limitada">Renovación patente — Conix SpA</div></div></td>
+              <td>KS</td>
+              <td><div class="enc-cell"><div class="uav"><div class="av" style="background:var(--accent-navy);">JP</div> Juan Pérez</div><span class="badge-vac"><i class="fa fa-umbrella-beach" style="font-size:9px;"></i> De vacaciones</span></div></td>
+              <td class="td-fecha">15/03/2026</td><td class="td-fecha">15/04/2026</td>
+              <td><span class="badge orange">Por vencer</span></td>
+              <td><span class="estado-badge estado-asignado">Asignado</span></td>
+              <td><span class="prio-badge prio-alta">Alta</span></td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a><a class="btn-accion eliminar"><i class="fa fa-trash"></i></a></div></td>
+            </tr>
+            <tr>
+              <td>Cumpl. Remuneraciones</td>
+              <td><div class="desc-container"><div class="desc-limitada">Liquidaciones mensuales</div><span class="badge-rec" style="margin-top:5px;display:inline-flex;"><i class="fa fa-rotate" style="font-size:9px;"></i> Mensual</span></div></td>
+              <td>Fuentes Bro</td>
+              <td><div class="uav"><div class="av" style="background:var(--accent);">MG</div> María González</div></td>
+              <td class="td-fecha">01/04/2026</td><td class="td-fecha">28/04/2026</td>
+              <td><span class="badge green">A tiempo</span></td>
+              <td><span class="estado-badge estado-otro">Pendiente</span></td>
+              <td><span class="prio-badge prio-normal">Normal</span></td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a><a class="btn-accion eliminar"><i class="fa fa-trash"></i></a></div></td>
+            </tr>
+            <tr>
+              <td>Cumpl. Tributario</td>
+              <td><div class="desc-container"><div class="desc-limitada">Declaración F22 — Notco</div></div></td>
+              <td>KS</td>
+              <td><div class="uav"><div class="av" style="background:var(--purple);">RD</div> Rodrigo Díaz</div></td>
+              <td class="td-fecha">01/04/2026</td><td class="td-fecha">30/06/2026</td>
+              <td><span class="badge green">A tiempo</span></td>
+              <td><span class="estado-badge estado-otro">Pendiente</span></td>
+              <td><span class="prio-badge prio-normal">Normal</span></td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a><a class="btn-accion eliminar"><i class="fa fa-trash"></i></a></div></td>
+            </tr>
+            <tr>
+              <td>Auditoría Interna</td>
+              <td><div class="desc-container"><div class="desc-limitada">Revisión contable trimestral</div><span class="badge-rec" style="margin-top:5px;display:inline-flex;background:var(--blue-bg);color:var(--blue);"><i class="fa fa-rotate" style="font-size:9px;"></i> Trimestral</span></div></td>
+              <td>Agua de Palo</td>
+              <td><div class="uav"><div class="av" style="background:var(--purple);">RD</div> Rodrigo Díaz</div></td>
+              <td class="td-fecha">01/04/2026</td><td class="td-fecha">30/06/2026</td>
+              <td><span class="badge green">A tiempo</span></td>
+              <td><span class="estado-badge estado-encurso">En curso</span></td>
+              <td><span class="prio-badge prio-normal">Normal</span></td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a><a class="btn-accion eliminar"><i class="fa fa-trash"></i></a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── TAB: TERMINADAS ──────────────────────────── -->
+    <div id="tareas-tab-terminadas" style="display:none;">
+      <form class="filter-form" onsubmit="return false;">
+        <label>Mostrar:</label>
+        <select><option>Todas</option><option>A tiempo</option><option>Vencidas</option></select>
+        <select><option>Todos los encargados</option><option>Juan Pérez</option><option>María González</option></select>
+        <input type="text" placeholder="Buscar tarea...">
+        <button type="button"><i class="fa fa-magnifying-glass"></i></button>
+      </form>
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr><th>Proyecto</th><th>Descripción</th><th>Grupo</th><th>Encargado</th><th>Inicio</th><th>Término</th><th>Semáforo</th><th>Estado</th><th>Prioridad</th><th>Acciones</th></tr>
+          </thead>
+          <tbody>
+            <tr style="opacity:.65;">
+              <td>Cumpl. Mensual</td>
+              <td><div class="desc-container"><div class="desc-limitada">Revisión F29 — Montoya</div><span class="badge-rec" style="margin-top:5px;display:inline-flex;"><i class="fa fa-rotate" style="font-size:9px;"></i> Mensual</span></div></td>
+              <td>Fuentes Bro</td>
+              <td><div class="uav"><div class="av" style="background:var(--accent-navy);width:22px;height:22px;font-size:9px;">JP</div> Juan Pérez</div></td>
+              <td class="td-fecha">01/02/2026</td><td class="td-fecha">28/02/2026</td>
+              <td><span class="badge green">A tiempo</span></td>
+              <td><span class="estado-badge estado-listo">Terminado</span></td>
+              <td><span class="prio-badge prio-normal">Normal</span></td>
+              <td><div class="actions"><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+            <tr style="opacity:.65;">
+              <td>Contabilidad</td>
+              <td><div class="desc-container"><div class="desc-limitada">Cierre mensual — García Ltda.</div><span class="badge-rec" style="margin-top:5px;display:inline-flex;"><i class="fa fa-rotate" style="font-size:9px;"></i> Mensual</span></div></td>
+              <td>Agua de Palo</td>
+              <td><div class="uav"><div class="av" style="background:var(--accent);width:22px;height:22px;font-size:9px;">MG</div> María González</div></td>
+              <td class="td-fecha">01/02/2026</td><td class="td-fecha">05/03/2026</td>
+              <td><span class="badge green">A tiempo</span></td>
+              <td><span class="estado-badge estado-listo">Terminado</span></td>
+              <td><span class="prio-badge prio-alta">Alta</span></td>
+              <td><div class="actions"><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══ PANTALLA: TAREAS RECURRENTES ══ -->
+<div class="proto-screen" id="screen-recurrentes">
+  <div class="page-wrap">
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title"><i class="fa fa-rotate"></i> Tareas recurrentes</h1>
+        <p class="page-subtitle">Ciclos activos &mdash; al cerrar una instancia, la siguiente se genera automáticamente</p>
+      </div>
+      <div class="page-actions">
+        <div class="view-toggle">
+          <button class="view-toggle-btn active" id="btn-vista-ciclo" onclick="setVista('ciclo')" title="Vista ciclo"><i class="fa fa-table-cells-large"></i> Ciclo</button>
+          <button class="view-toggle-btn" id="btn-vista-lista" onclick="setVista('lista')" title="Vista lista"><i class="fa fa-list"></i> Lista</button>
+        </div>
+        <button class="btn btn-primary" onclick="goTo('nueva-tarea')"><i class="fa fa-plus"></i> Nueva tarea</button>
+      </div>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="rec-stats-bar">
+      <div class="rec-stat-pill">
+        <div class="rs-num" style="color:var(--accent-navy);">5</div>
+        <div>ciclos activos</div>
+      </div>
+      <div class="rec-stat-pill rs-red">
+        <div class="rs-num">2</div>
+        <div>vencidas</div>
+      </div>
+      <div class="rec-stat-pill rs-orange">
+        <div class="rs-num">1</div>
+        <div>por vencer</div>
+      </div>
+      <div class="rec-stat-pill rs-green">
+        <div class="rs-num">2</div>
+        <div>a tiempo</div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <form class="filter-form" onsubmit="return false;" style="margin-bottom:22px;">
+      <label>Frecuencia:</label>
+      <select><option>Todas</option><option>Mensual</option><option>Trimestral</option><option>Anual</option></select>
+      <select><option>Todos los encargados</option><option>Juan Pérez</option><option>María González</option><option>Rodrigo Díaz</option></select>
+      <select><option>Todos los semáforos</option><option>Vencidas</option><option>Por vencer</option><option>A tiempo</option></select>
+      <input type="text" placeholder="Buscar tarea...">
+      <button type="button"><i class="fa fa-magnifying-glass"></i></button>
+    </form>
+
+    <!-- ══ VISTA CICLO ══ -->
+    <div id="rec-vista-ciclo">
+
+      <!-- GRUPO: MENSUAL -->
+      <div class="rec-group-hd">
+        <span class="rec-freq-chip fc-mensual"><i class="fa fa-rotate"></i> Mensual</span>
+        <span style="color:var(--text-muted);font-size:12px;">4 tareas &mdash;</span>
+        <span style="color:var(--red);font-size:12.5px;font-weight:700;">2 vencidas</span>
+        <span style="color:var(--text-muted);font-size:12px;">&middot;</span>
+        <span style="color:#92400e;font-size:12.5px;font-weight:700;">1 por vencer</span>
+        <span style="color:var(--text-muted);font-size:12px;">&middot;</span>
+        <span style="color:var(--accent-dark);font-size:12.5px;font-weight:700;">1 a tiempo</span>
+      </div>
+      <div class="rec-cards" style="margin-bottom:28px;">
+
+        <!-- Tarjeta 1: vencida + vacaciones (CTA prominente) -->
+        <div class="rec-card rec-card-red">
+          <div class="rec-card-top">
+            <div class="rec-card-info">
+              <div class="rec-card-title">Revisión F29 — Montoya</div>
+              <div class="rec-card-meta">Cumpl. Mensual &bull; Fuentes Bro &bull; Instancia #15</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:5px;">
+              <a class="btn-accion editar" title="Editar plantilla"><i class="fa fa-pen"></i></a>
+              <a class="btn-accion ver btn-ojo" title="Ver historial completo" onclick="goTo('rec-detalle')"><i class="fa fa-eye"></i></a>
+            </div>
+          </div>
+          <div class="rec-card-enc" style="margin-bottom:10px;">
+            <div class="uav"><div class="av" style="background:var(--accent-navy);width:22px;height:22px;font-size:9px;">JP</div> Juan Pérez</div>
+            <span class="badge-vac"><i class="fa fa-umbrella-beach" style="font-size:9px;"></i> De vacaciones hasta 10/04</span>
+          </div>
+          <!-- Mini history -->
+          <div class="rec-history">
+            <span class="rec-hist-label">Historial:</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> ene</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> feb</span>
+            <span class="rec-hist-pill hp-late"><i class="fa fa-xmark" style="font-size:8px;"></i> mar (tardío)</span>
+            <span class="rec-hist-pill hp-active"><i class="fa fa-circle" style="font-size:6px;"></i> abr activo</span>
+          </div>
+          <!-- Instancia actual -->
+          <div class="rec-current cp-red">
+            <div class="rec-current-label">Instancia actual</div>
+            <div class="rec-current-dates">01/03/2026 &rarr; 02/04/2026</div>
+            <div class="rec-current-footer">
+              <span class="badge red">Vencida</span>
+              <span class="estado-badge estado-encurso">En curso</span>
+              <button class="btn btn-danger btn-sm rec-close-btn"><i class="fa fa-check-circle"></i> Cerrar instancia</button>
+            </div>
+          </div>
+          <!-- Próxima -->
+          <div class="rec-next-row">
+            <i class="fa fa-rotate-right"></i>
+            <span>Al cerrar se genera</span>
+            <span class="rec-next-dates">01/04 &rarr; 30/04/2026</span>
+            <span class="rec-next-auto"><i class="fa fa-wand-magic-sparkles"></i> Automático</span>
+          </div>
+        </div>
+
+        <!-- Tarjeta 2: vencida · encargado normal -->
+        <div class="rec-card rec-card-red">
+          <div class="rec-card-top">
+            <div class="rec-card-info">
+              <div class="rec-card-title">Declaración IVA — Agua de Palo</div>
+              <div class="rec-card-meta">IVA Mensual &bull; Agua de Palo &bull; Instancia #15</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:5px;">
+              <a class="btn-accion editar"><i class="fa fa-pen"></i></a>
+              <a class="btn-accion ver btn-ojo" onclick="goTo('rec-detalle')"><i class="fa fa-eye"></i></a>
+            </div>
+          </div>
+          <div class="rec-card-enc" style="margin-bottom:10px;">
+            <div class="uav"><div class="av" style="background:var(--accent-navy);width:22px;height:22px;font-size:9px;">JP</div> Juan Pérez</div>
+            <span class="badge-vac"><i class="fa fa-umbrella-beach" style="font-size:9px;"></i> De vacaciones hasta 10/04</span>
+          </div>
+          <div class="rec-history">
+            <span class="rec-hist-label">Historial:</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> ene</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> feb</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> mar</span>
+            <span class="rec-hist-pill hp-active"><i class="fa fa-circle" style="font-size:6px;"></i> abr activo</span>
+          </div>
+          <div class="rec-current cp-red">
+            <div class="rec-current-label">Instancia actual</div>
+            <div class="rec-current-dates">01/03/2026 &rarr; 12/04/2026</div>
+            <div class="rec-current-footer">
+              <span class="badge red">Vencida</span>
+              <span class="estado-badge estado-encurso">En curso</span>
+              <button class="btn btn-danger btn-sm rec-close-btn"><i class="fa fa-check-circle"></i> Cerrar instancia</button>
+            </div>
+          </div>
+          <div class="rec-next-row">
+            <i class="fa fa-rotate-right"></i>
+            <span>Al cerrar se genera</span>
+            <span class="rec-next-dates">01/04 &rarr; 12/05/2026</span>
+            <span class="rec-next-auto"><i class="fa fa-wand-magic-sparkles"></i> Automático</span>
+          </div>
+        </div>
+
+        <!-- Tarjeta 3: por vencer · cobertura activa -->
+        <div class="rec-card rec-card-orange">
+          <div class="rec-card-top">
+            <div class="rec-card-info">
+              <div class="rec-card-title">Cierre mensual — García Ltda.</div>
+              <div class="rec-card-meta">Contabilidad &bull; Agua de Palo &bull; Instancia #08</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:5px;">
+              <a class="btn-accion editar"><i class="fa fa-pen"></i></a>
+              <a class="btn-accion ver btn-ojo" onclick="goTo('rec-detalle')"><i class="fa fa-eye"></i></a>
+            </div>
+          </div>
+          <div class="rec-card-enc" style="margin-bottom:10px;">
+            <div class="uav"><div class="av" style="background:var(--accent);width:22px;height:22px;font-size:9px;">MG</div> María González</div>
+            <span class="badge-cob"><i class="fa fa-arrows-left-right" style="font-size:9px;"></i> Cubre a Juan P.</span>
+          </div>
+          <div class="rec-history">
+            <span class="rec-hist-label">Historial:</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> ene</span>
+            <span class="rec-hist-pill hp-late"><i class="fa fa-xmark" style="font-size:8px;"></i> feb (tardío)</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> mar</span>
+            <span class="rec-hist-pill hp-active"><i class="fa fa-circle" style="font-size:6px;"></i> abr activo</span>
+          </div>
+          <div class="rec-current cp-orange">
+            <div class="rec-current-label">Instancia actual</div>
+            <div class="rec-current-dates">01/03/2026 &rarr; 05/04/2026</div>
+            <div class="rec-current-footer">
+              <span class="badge orange">Por vencer</span>
+              <span class="estado-badge estado-encurso">En curso</span>
+              <button class="btn btn-primary btn-sm rec-close-btn"><i class="fa fa-check-circle"></i> Cerrar instancia</button>
+            </div>
+          </div>
+          <div class="rec-next-row">
+            <i class="fa fa-rotate-right"></i>
+            <span>Al cerrar se genera</span>
+            <span class="rec-next-dates">01/04 &rarr; 05/05/2026</span>
+            <span class="rec-next-auto"><i class="fa fa-wand-magic-sparkles"></i> Automático</span>
+          </div>
+        </div>
+
+        <!-- Tarjeta 4: a tiempo -->
+        <div class="rec-card rec-card-green">
+          <div class="rec-card-top">
+            <div class="rec-card-info">
+              <div class="rec-card-title">Liquidaciones mensuales</div>
+              <div class="rec-card-meta">Cumpl. Remuneraciones &bull; Fuentes Bro &bull; Instancia #36</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:5px;">
+              <a class="btn-accion editar"><i class="fa fa-pen"></i></a>
+              <a class="btn-accion ver btn-ojo" onclick="goTo('rec-detalle')"><i class="fa fa-eye"></i></a>
+            </div>
+          </div>
+          <div class="rec-card-enc" style="margin-bottom:10px;">
+            <div class="uav"><div class="av" style="background:var(--accent);width:22px;height:22px;font-size:9px;">MG</div> María González</div>
+          </div>
+          <div class="rec-history">
+            <span class="rec-hist-label">Historial:</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> ene</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> feb</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> mar</span>
+            <span class="rec-hist-pill hp-active"><i class="fa fa-circle" style="font-size:6px;"></i> abr activo</span>
+          </div>
+          <div class="rec-current cp-green">
+            <div class="rec-current-label">Instancia actual</div>
+            <div class="rec-current-dates">01/04/2026 &rarr; 28/04/2026</div>
+            <div class="rec-current-footer">
+              <span class="badge green">A tiempo</span>
+              <span class="estado-badge estado-otro">Pendiente</span>
+              <button class="btn btn-primary btn-sm rec-close-btn"><i class="fa fa-check-circle"></i> Cerrar instancia</button>
+            </div>
+          </div>
+          <div class="rec-next-row">
+            <i class="fa fa-rotate-right"></i>
+            <span>Al cerrar se genera</span>
+            <span class="rec-next-dates">01/05 &rarr; 31/05/2026</span>
+            <span class="rec-next-auto"><i class="fa fa-wand-magic-sparkles"></i> Automático</span>
+          </div>
+        </div>
+
+      </div><!-- /rec-cards mensual -->
+
+      <!-- GRUPO: TRIMESTRAL -->
+      <div class="rec-group-hd">
+        <span class="rec-freq-chip fc-trimestral"><i class="fa fa-rotate"></i> Trimestral</span>
+        <span style="color:var(--text-muted);font-size:12px;">1 tarea &mdash;</span>
+        <span style="color:var(--accent-dark);font-size:12.5px;font-weight:700;">1 a tiempo</span>
+      </div>
+      <div class="rec-cards" style="margin-bottom:28px;">
+        <div class="rec-card rec-card-green">
+          <div class="rec-card-top">
+            <div class="rec-card-info">
+              <div class="rec-card-title">Revisión contable trimestral</div>
+              <div class="rec-card-meta">Auditoría Interna &bull; Agua de Palo &bull; Instancia #05</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:5px;">
+              <a class="btn-accion editar"><i class="fa fa-pen"></i></a>
+              <a class="btn-accion ver btn-ojo" onclick="goTo('rec-detalle')"><i class="fa fa-eye"></i></a>
+            </div>
+          </div>
+          <div class="rec-card-enc" style="margin-bottom:10px;">
+            <div class="uav"><div class="av" style="background:var(--purple);width:22px;height:22px;font-size:9px;">RD</div> Rodrigo Díaz</div>
+          </div>
+          <div class="rec-history">
+            <span class="rec-hist-label">Historial:</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> Q1-25</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> Q2-25</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> Q3-25</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> Q4-25</span>
+            <span class="rec-hist-pill hp-active"><i class="fa fa-circle" style="font-size:6px;"></i> Q1-26 activo</span>
+          </div>
+          <div class="rec-current cp-green">
+            <div class="rec-current-label">Instancia actual</div>
+            <div class="rec-current-dates">01/01/2026 &rarr; 31/03/2026</div>
+            <div class="rec-current-footer">
+              <span class="badge green">A tiempo</span>
+              <span class="estado-badge estado-encurso">En curso</span>
+              <button class="btn btn-primary btn-sm rec-close-btn"><i class="fa fa-check-circle"></i> Cerrar instancia</button>
+            </div>
+          </div>
+          <div class="rec-next-row">
+            <i class="fa fa-rotate-right"></i>
+            <span>Al cerrar se genera</span>
+            <span class="rec-next-dates">01/04 &rarr; 30/06/2026</span>
+            <span class="rec-next-auto"><i class="fa fa-wand-magic-sparkles"></i> Automático</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRUPO: ANUAL -->
+      <div class="rec-group-hd">
+        <span class="rec-freq-chip fc-anual"><i class="fa fa-rotate"></i> Anual</span>
+        <span style="color:var(--text-muted);font-size:12px;">1 tarea &mdash;</span>
+        <span style="color:var(--accent-dark);font-size:12.5px;font-weight:700;">1 a tiempo</span>
+      </div>
+      <div class="rec-cards">
+        <div class="rec-card rec-card-green">
+          <div class="rec-card-top">
+            <div class="rec-card-info">
+              <div class="rec-card-title">Declaración F22 &mdash; Notco</div>
+              <div class="rec-card-meta">Cumpl. Tributario &bull; KS &bull; Instancia #03</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:5px;">
+              <a class="btn-accion editar"><i class="fa fa-pen"></i></a>
+              <a class="btn-accion ver btn-ojo" onclick="goTo('rec-detalle')"><i class="fa fa-eye"></i></a>
+            </div>
+          </div>
+          <div class="rec-card-enc" style="margin-bottom:10px;">
+            <div class="uav"><div class="av" style="background:var(--purple);width:22px;height:22px;font-size:9px;">RD</div> Rodrigo Díaz</div>
+          </div>
+          <div class="rec-history">
+            <span class="rec-hist-label">Historial:</span>
+            <span class="rec-hist-pill hp-late"><i class="fa fa-xmark" style="font-size:8px;"></i> 2024 (tardío)</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> 2025</span>
+            <span class="rec-hist-pill hp-active"><i class="fa fa-circle" style="font-size:6px;"></i> 2026 activo</span>
+          </div>
+          <div class="rec-current cp-green">
+            <div class="rec-current-label">Instancia actual</div>
+            <div class="rec-current-dates">01/04/2026 &rarr; 30/06/2026</div>
+            <div class="rec-current-footer">
+              <span class="badge green">A tiempo</span>
+              <span class="estado-badge estado-otro">Pendiente</span>
+              <button class="btn btn-primary btn-sm rec-close-btn"><i class="fa fa-check-circle"></i> Cerrar instancia</button>
+            </div>
+          </div>
+          <div class="rec-next-row">
+            <i class="fa fa-rotate-right"></i>
+            <span>Al cerrar se genera</span>
+            <span class="rec-next-dates">01/04/2027 &rarr; 30/06/2027</span>
+            <span class="rec-next-auto"><i class="fa fa-wand-magic-sparkles"></i> Automático</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /rec-vista-ciclo -->
+
+    <!-- ══ VISTA LISTA ══ -->
+    <div id="rec-vista-lista" style="display:none;">
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Proyecto</th><th>Descripción</th><th>Encargado</th>
+              <th>Frec.</th><th>Instancia actual</th><th>Semáforo</th>
+              <th>Estado</th><th>Ciclos OK</th><th>Próxima</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Cumpl. Mensual</td>
+              <td><div class="desc-limitada">Revisión F29 — Montoya</div></td>
+              <td><div class="enc-cell"><div class="uav"><div class="av" style="background:var(--accent-navy);width:22px;height:22px;font-size:9px;">JP</div> Juan Pérez</div><span class="badge-vac" style="font-size:10px;"><i class="fa fa-umbrella-beach" style="font-size:8px;"></i> Vacaciones</span></div></td>
+              <td><span class="rec-freq-chip fc-mensual" style="font-size:10px;"><i class="fa fa-rotate" style="font-size:8px;"></i> Mensual</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;">01/03 &rarr; 02/04/2026</td>
+              <td><span class="badge red">Vencida</span></td>
+              <td><span class="estado-badge estado-encurso">En curso</span></td>
+              <td style="text-align:center;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--green);font-weight:700;">14</td>
+              <td style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text-muted);">al cerrar →</td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo" onclick="goTo('rec-detalle')"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+            <tr>
+              <td>IVA Mensual</td>
+              <td><div class="desc-limitada">Declaración IVA — Agua de Palo</div></td>
+              <td><div class="enc-cell"><div class="uav"><div class="av" style="background:var(--accent-navy);width:22px;height:22px;font-size:9px;">JP</div> Juan Pérez</div><span class="badge-vac" style="font-size:10px;"><i class="fa fa-umbrella-beach" style="font-size:8px;"></i> Vacaciones</span></div></td>
+              <td><span class="rec-freq-chip fc-mensual" style="font-size:10px;"><i class="fa fa-rotate" style="font-size:8px;"></i> Mensual</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;">01/03 &rarr; 12/04/2026</td>
+              <td><span class="badge red">Vencida</span></td>
+              <td><span class="estado-badge estado-encurso">En curso</span></td>
+              <td style="text-align:center;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--green);font-weight:700;">14</td>
+              <td style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text-muted);">al cerrar →</td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo" onclick="goTo('rec-detalle')"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+            <tr>
+              <td>Contabilidad</td>
+              <td><div class="desc-limitada">Cierre mensual — García Ltda.</div></td>
+              <td><div class="enc-cell"><div class="uav"><div class="av" style="background:var(--accent);width:22px;height:22px;font-size:9px;">MG</div> María González</div><span class="badge-cob" style="font-size:10px;"><i class="fa fa-arrows-left-right" style="font-size:8px;"></i> Cubre a Juan P.</span></div></td>
+              <td><span class="rec-freq-chip fc-mensual" style="font-size:10px;"><i class="fa fa-rotate" style="font-size:8px;"></i> Mensual</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;">01/03 &rarr; 05/04/2026</td>
+              <td><span class="badge orange">Por vencer</span></td>
+              <td><span class="estado-badge estado-encurso">En curso</span></td>
+              <td style="text-align:center;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--green);font-weight:700;">7</td>
+              <td style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text-muted);">al cerrar →</td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo" onclick="goTo('rec-detalle')"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+            <tr>
+              <td>Cumpl. Remuneraciones</td>
+              <td><div class="desc-limitada">Liquidaciones mensuales</div></td>
+              <td><div class="uav"><div class="av" style="background:var(--accent);width:22px;height:22px;font-size:9px;">MG</div> María González</div></td>
+              <td><span class="rec-freq-chip fc-mensual" style="font-size:10px;"><i class="fa fa-rotate" style="font-size:8px;"></i> Mensual</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;">01/04 &rarr; 28/04/2026</td>
+              <td><span class="badge green">A tiempo</span></td>
+              <td><span class="estado-badge estado-otro">Pendiente</span></td>
+              <td style="text-align:center;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--green);font-weight:700;">35</td>
+              <td style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--green);font-weight:600;">01/05 &rarr; 31/05/2026</td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo" onclick="goTo('rec-detalle')"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+            <tr>
+              <td>Auditoría Interna</td>
+              <td><div class="desc-limitada">Revisión contable trimestral</div></td>
+              <td><div class="uav"><div class="av" style="background:var(--purple);width:22px;height:22px;font-size:9px;">RD</div> Rodrigo Díaz</div></td>
+              <td><span class="rec-freq-chip fc-trimestral" style="font-size:10px;"><i class="fa fa-rotate" style="font-size:8px;"></i> Trimestral</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;">01/01 &rarr; 31/03/2026</td>
+              <td><span class="badge green">A tiempo</span></td>
+              <td><span class="estado-badge estado-encurso">En curso</span></td>
+              <td style="text-align:center;font-family:'DM Mono',monospace;font-size:12.5px;color:var(--green);font-weight:700;">4</td>
+              <td style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--green);font-weight:600;">01/04 &rarr; 30/06/2026</td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo" onclick="goTo('rec-detalle')"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div><!-- /rec-vista-lista -->
+
+  </div>
+</div>
+
+
+<!-- ══ PANTALLA: DETALLE TAREA RECURRENTE ══ -->
+<div class="proto-screen" id="screen-rec-detalle">
+  <div class="page-wrap">
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title"><i class="fa fa-rotate"></i> Revisión F29 &mdash; Montoya</h1>
+        <p class="page-subtitle">Cumpl. Mensual &bull; Fuentes Bro &nbsp;<span class="rec-freq-chip fc-mensual" style="vertical-align:middle;"><i class="fa fa-rotate"></i> Mensual</span></p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-outline" onclick="goTo('recurrentes')"><i class="fa fa-arrow-left"></i> Volver</button>
+        <button class="btn btn-primary"><i class="fa fa-pen"></i> Editar plantilla</button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="rec-detail-grid">
+      <div class="card rec-detail-kpi">
+        <div class="rec-kpi-label">Instancias completadas</div>
+        <div class="rec-kpi-val" style="color:var(--green);">14</div>
+        <div class="rec-kpi-sub">desde ene 2025</div>
+      </div>
+      <div class="card rec-detail-kpi">
+        <div class="rec-kpi-label">Cerradas a tiempo</div>
+        <div class="rec-kpi-val">12 <span style="font-size:14px;color:var(--text-muted);">/ 14</span></div>
+        <div class="rec-kpi-sub">86% de cumplimiento</div>
+      </div>
+      <div class="card rec-detail-kpi">
+        <div class="rec-kpi-label">Encargado base</div>
+        <div style="margin-top:8px;"><div class="uav"><div class="av" style="background:var(--accent-navy);">JP</div> <strong>Juan Pérez</strong></div></div>
+        <div class="rec-kpi-sub" style="margin-top:4px;"><span class="badge-vac" style="font-size:10px;"><i class="fa fa-umbrella-beach" style="font-size:8px;"></i> Vacaciones hasta 10/04</span></div>
+      </div>
+    </div>
+
+    <!-- Timeline de instancias -->
+    <div class="form-card" style="padding:22px 24px;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:22px;">Historial de instancias</div>
+
+      <div class="rec-timeline">
+
+        <!-- Instancia futura (aún no generada) -->
+        <div class="rec-tl-item">
+          <div class="rec-tl-dot tld-future"></div>
+          <div class="rec-tl-card tl-future">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="rec-tl-dates" style="color:var(--text-muted);">01/04/2026 &rarr; 30/04/2026</div>
+              <span style="font-size:11.5px;color:var(--text-muted);display:flex;align-items:center;gap:5px;"><i class="fa fa-wand-magic-sparkles" style="color:var(--accent-dark);"></i> Se genera al cerrar la actual</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instancia activa -->
+        <div class="rec-tl-item">
+          <div class="rec-tl-dot tld-active"><i class="fa fa-circle" style="font-size:5px;"></i></div>
+          <div class="rec-tl-card tl-active">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <div class="rec-tl-dates">01/03/2026 &rarr; 02/04/2026</div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span class="badge red">Vencida</span>
+                <span class="estado-badge estado-encurso">En curso</span>
+              </div>
+            </div>
+            <div class="rec-tl-meta" style="margin-bottom:12px;">
+              Encargado: Juan Pérez &nbsp;<span class="badge-vac" style="font-size:10px;"><i class="fa fa-umbrella-beach" style="font-size:8px;"></i> De vacaciones</span>
+            </div>
+            <button class="btn btn-danger btn-sm"><i class="fa fa-check-circle"></i> Cerrar esta instancia y generar la siguiente</button>
+          </div>
+        </div>
+
+        <!-- feb 2026: cerrada a tiempo -->
+        <div class="rec-tl-item">
+          <div class="rec-tl-dot tld-done"><i class="fa fa-check" style="font-size:6px;"></i></div>
+          <div class="rec-tl-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="rec-tl-dates">01/02/2026 &rarr; 28/02/2026</div>
+              <span class="badge green" style="font-size:10.5px;">Cerrada a tiempo</span>
+            </div>
+            <div class="rec-tl-meta">Cerrada por Juan Pérez el 26/02/2026</div>
+          </div>
+        </div>
+
+        <!-- ene 2026: tardío -->
+        <div class="rec-tl-item">
+          <div class="rec-tl-dot tld-late"><i class="fa fa-xmark" style="font-size:6px;"></i></div>
+          <div class="rec-tl-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="rec-tl-dates">01/01/2026 &rarr; 31/01/2026</div>
+              <span class="badge red" style="font-size:10.5px;">Cerrada con retraso</span>
+            </div>
+            <div class="rec-tl-meta">Cerrada por Juan Pérez el 05/02/2026 &mdash; 5 días después del plazo</div>
+          </div>
+        </div>
+
+        <!-- dic 2025: a tiempo -->
+        <div class="rec-tl-item">
+          <div class="rec-tl-dot tld-done"><i class="fa fa-check" style="font-size:6px;"></i></div>
+          <div class="rec-tl-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="rec-tl-dates">01/12/2025 &rarr; 31/12/2025</div>
+              <span class="badge green" style="font-size:10.5px;">Cerrada a tiempo</span>
+            </div>
+            <div class="rec-tl-meta">Cerrada por Juan Pérez el 29/12/2025</div>
+          </div>
+        </div>
+
+        <!-- Mostrar más -->
+        <div class="rec-tl-item" style="opacity:.5;">
+          <div class="rec-tl-dot tld-done"><i class="fa fa-check" style="font-size:6px;"></i></div>
+          <div class="rec-tl-card" style="text-align:center;color:var(--text-muted);font-size:13px;cursor:pointer;">
+            <i class="fa fa-ellipsis"></i> &nbsp; 10 instancias anteriores &mdash; todas cerradas a tiempo
+          </div>
+        </div>
+
+      </div><!-- /rec-timeline -->
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══ PANTALLA: NUEVA TAREA (con recurrencia) ══ -->
+<div class="proto-screen" id="screen-nueva-tarea">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title"><i class="fa fa-plus"></i> Nueva tarea</h1>
+        <p class="page-subtitle">Completa los datos para crear la tarea</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-outline" onclick="goTo('tareas')"><i class="fa fa-arrow-left"></i> Volver</button>
+      </div>
+    </div>
+
+    <div class="tasks-form">
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label><i class="fa fa-folder"></i> Proyecto / Cliente</label>
+            <input type="text" value="Cumplimiento Mensual">
+          </div>
+          <div class="form-group">
+            <label><i class="fa fa-align-left"></i> Descripción</label>
+            <input type="text" value="Revisión F29 — Montoya">
+          </div>
+          <div class="form-group">
+            <label><i class="fa fa-user"></i> Asignado a</label>
+            <select><option>Juan Pérez</option><option>María González</option><option>Rodrigo Díaz</option></select>
+          </div>
+          <div class="form-group">
+            <label><i class="fa fa-flag"></i> Estado</label>
+            <select><option>Asignado</option><option>En curso</option><option>Pendiente</option></select>
+          </div>
+          <div class="form-group">
+            <label><i class="fa fa-calendar"></i> Fecha inicio</label>
+            <input type="date" value="2026-04-01">
+          </div>
+          <div class="form-group">
+            <label><i class="fa fa-calendar-check"></i> Fecha término</label>
+            <input type="date" value="2026-04-30">
+          </div>
+          <div class="form-group">
+            <label><i class="fa fa-exclamation"></i> Prioridad</label>
+            <select><option>Normal</option><option>Alta</option><option>Baja</option></select>
+          </div>
+          <div class="form-group">
+            <label><i class="fa fa-tag"></i> Grupo</label>
+            <select><option>Fuentes Bro</option><option>Agua de Palo</option><option>KS</option></select>
+          </div>
+        </div>
+
+        <!-- RECURRENCIA -->
+        <div class="rec-box">
+          <div class="rec-box-title">
+            <i class="fa fa-rotate"></i> Recurrencia
+            <span style="background:rgba(139,92,246,.15);color:var(--purple);border-radius:20px;padding:1px 9px;font-size:10.5px;font-weight:600;text-transform:none;letter-spacing:0;margin-left:4px;">Opcional</span>
+          </div>
+          <label style="font-size:13px;color:var(--text-secondary);margin-bottom:6px;display:block;">¿Esta tarea se repite automáticamente?</label>
+          <div class="freq-opts">
+            <button class="freq-btn" onclick="setFreq(this,'none')">No se repite</button>
+            <button class="freq-btn" onclick="setFreq(this,'semanal')">Semanal</button>
+            <button class="freq-btn sel" onclick="setFreq(this,'mensual')">Mensual</button>
+            <button class="freq-btn" onclick="setFreq(this,'trimestral')">Trimestral</button>
+            <button class="freq-btn" onclick="setFreq(this,'anual')">Anual</button>
+          </div>
+          <div class="rec-preview" id="rec-preview">
+            <i class="fa fa-circle-info" style="color:var(--purple);font-size:16px;flex-shrink:0;"></i>
+            <div>
+              Al marcar esta tarea como <strong>Terminada</strong>, el sistema creará automáticamente la siguiente instancia:
+              <div style="margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span style="background:var(--purple-bg);padding:3px 10px;border-radius:5px;font-weight:600;color:var(--purple);font-size:13px;">Revisión F29 — Montoya</span>
+                <i class="fa fa-arrow-right" style="color:var(--text-muted);"></i>
+                <span id="rec-next" style="background:var(--green-bg);padding:3px 10px;border-radius:5px;font-weight:600;color:var(--green);font-size:13px;font-family:'DM Mono',monospace;">01/05/2026 → 31/05/2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="goTo('tareas')"><i class="fa fa-check"></i> Crear tarea</button>
+          <button class="btn btn-outline" onclick="goTo('tareas')">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ PANTALLA: DISPONIBILIDAD — LISTA ══ -->
+<div class="proto-screen" id="screen-disp">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title"><i class="fa fa-user-clock"></i> Disponibilidad del equipo</h1>
+        <p class="page-subtitle">Vacaciones, licencias y cobertura activa</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-primary" onclick="goTo('disp-crear')"><i class="fa fa-plus"></i> Registrar período</button>
+      </div>
+    </div>
+
+    <!-- Alertas activas -->
+    <div class="alert-strip warn">
+      <i class="fa fa-triangle-exclamation" style="font-size:16px;flex-shrink:0;margin-top:1px;"></i>
+      <div><strong>Juan Pérez</strong> tiene 3 tareas activas dentro de su período de vacaciones y no todas están cubiertas. <a style="color:inherit;font-weight:600;text-decoration:underline;cursor:pointer;" onclick="goTo('disp-crear')">Revisar</a></div>
+    </div>
+
+    <!-- Activos -->
+    <div style="font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">Períodos activos</div>
+    <div class="table-container" style="margin-top:0;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Tipo</th>
+            <th>Desde</th>
+            <th>Hasta</th>
+            <th>Cubierto por</th>
+            <th>Tareas</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="uav"><div class="av" style="background:var(--accent-navy);">JP</div> <strong>Juan Pérez</strong></div></td>
+            <td><span class="badge orange" style="border-radius:6px;"><i class="fa fa-umbrella-beach" style="font-size:10px;"></i> Vacaciones</span></td>
+            <td class="td-fecha">28/03/2026</td>
+            <td class="td-fecha">10/04/2026</td>
+            <td><div class="uav"><div class="av" style="background:var(--accent);width:22px;height:22px;font-size:9px;">MG</div> María González</div></td>
+            <td><span class="badge green" style="border-radius:6px;">3 reasignadas</span></td>
+            <td>
+              <div class="actions" style="justify-content:flex-start;">
+                <button class="btn btn-outline btn-sm" onclick="goTo('disp-tareas')" style="font-size:12px;">Ver tareas</button>
+                <button class="btn btn-danger btn-sm" onclick="openModal()" style="font-size:12px;">Finalizar</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><div class="uav"><div class="av" style="background:var(--purple);">PR</div> <strong>Pedro Ramos</strong></div></td>
+            <td><span class="badge red" style="border-radius:6px;"><i class="fa fa-hospital" style="font-size:10px;"></i> Licencia</span></td>
+            <td class="td-fecha">20/03/2026</td>
+            <td><span class="badge gray" style="border-radius:6px;">Sin fecha</span></td>
+            <td style="color:var(--text-muted);font-size:13px;">— Sin cobertura</td>
+            <td><span class="badge gray" style="border-radius:6px;">Sin reasignar</span></td>
+            <td>
+              <div class="actions" style="justify-content:flex-start;">
+                <button class="btn btn-outline btn-sm" style="font-size:12px;">Ver tareas</button>
+                <button class="btn btn-danger btn-sm" onclick="openModal()" style="font-size:12px;">Finalizar</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Historial -->
+    <div style="font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin:28px 0 10px;">Historial</div>
+    <div class="table-container" style="margin-top:0;">
+      <table class="table">
+        <thead>
+          <tr><th>Usuario</th><th>Tipo</th><th>Período</th><th>Cubrió</th><th>Tareas</th></tr>
+        </thead>
+        <tbody>
+          <tr style="opacity:.55;">
+            <td><div class="uav"><div class="av" style="background:var(--orange);width:22px;height:22px;font-size:9px;">AS</div> Ana Soto</div></td>
+            <td><span class="badge gray" style="border-radius:6px;">Vacaciones</span></td>
+            <td style="font-family:'DM Mono',monospace;font-size:12.5px;color:var(--text-muted);">05/01/2026 — 20/01/2026</td>
+            <td><div class="uav"><div class="av" style="background:var(--accent);width:22px;height:22px;font-size:9px;">CM</div> Carlos M.</div></td>
+            <td><span class="badge gray" style="border-radius:6px;font-size:11px;">2 reasignadas</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ PANTALLA: DISPONIBILIDAD — CREAR PASO 1 ══ -->
+<div class="proto-screen" id="screen-disp-crear">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title"><i class="fa fa-user-clock"></i> Registrar período</h1>
+        <p class="page-subtitle">Nuevo período de no disponibilidad</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-outline" onclick="goTo('disp')"><i class="fa fa-arrow-left"></i> Cancelar</button>
+      </div>
+    </div>
+
+    <!-- Steps -->
+    <div class="steps-row">
+      <div class="step-item">
+        <div class="step-dot now">1</div>
+        <span class="step-label" style="color:var(--accent-navy);font-weight:600;">Datos del período</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step-item">
+        <div class="step-dot later">2</div>
+        <span class="step-label" style="color:var(--text-muted);">Tareas afectadas</span>
+      </div>
+    </div>
+
+    <div class="tasks-form">
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="form-group">
+            <label><i class="fa fa-user"></i> Usuario</label>
+            <select><option>Juan Pérez</option><option>Pedro Ramos</option><option>Ana Soto</option><option>María González</option></select>
+          </div>
+          <div class="form-group">
+            <label><i class="fa fa-tag"></i> Tipo de período</label>
+            <select>
+              <option>Vacaciones</option>
+              <option>Licencia / Permiso médico</option>
+              <option>Reemplazo permanente</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label><i class="fa fa-calendar"></i> Fecha inicio</label>
+            <input type="date" value="2026-03-28">
+          </div>
+          <div class="form-group">
+            <label><i class="fa fa-calendar-check"></i> Fecha término</label>
+            <input type="date" value="2026-04-10" id="ft-input">
+            <small style="margin-top:5px;display:block;">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px;color:var(--text-secondary);">
+                <input type="checkbox" style="accent-color:var(--accent);" onchange="document.getElementById('ft-input').disabled=this.checked;">
+                Sin fecha definida (licencia indefinida)
+              </label>
+            </small>
+          </div>
+          <div class="form-group" style="grid-column:1/-1;">
+            <label><i class="fa fa-user-shield"></i> Cubierto por <span style="color:var(--text-muted);font-weight:400;">(opcional)</span></label>
+            <select>
+              <option value="">— Sin cobertura asignada —</option>
+              <option selected>María González</option>
+              <option>Carlos Morales</option>
+              <option>Rodrigo Díaz</option>
+            </select>
+            <small style="margin-top:5px;display:block;color:var(--text-muted);font-size:12.5px;">Si asignas cobertura, en el siguiente paso podrás reasignar sus tareas con un clic.</small>
+          </div>
+          <div class="form-group" style="grid-column:1/-1;">
+            <label><i class="fa fa-note-sticky"></i> Notas internas <span style="color:var(--text-muted);font-weight:400;">(opcional)</span></label>
+            <textarea rows="2" placeholder="Ej: Vacaciones anuales aprobadas por RRHH..."></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="goTo('disp-tareas')">Siguiente — Ver tareas afectadas <i class="fa fa-arrow-right"></i></button>
+          <button class="btn btn-outline" onclick="goTo('disp')">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ PANTALLA: DISPONIBILIDAD — TAREAS AFECTADAS (PASO 2) ══ -->
+<div class="proto-screen" id="screen-disp-tareas">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title"><i class="fa fa-user-clock"></i> Tareas afectadas</h1>
+        <p class="page-subtitle">Juan Pérez · Vacaciones 28/03 → 10/04/2026</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-outline" onclick="goTo('disp-crear')"><i class="fa fa-arrow-left"></i> Atrás</button>
+      </div>
+    </div>
+
+    <!-- Steps -->
+    <div class="steps-row">
+      <div class="step-item">
+        <div class="step-dot done"><i class="fa fa-check" style="font-size:10px;"></i></div>
+        <span class="step-label" style="color:var(--green);">Datos del período</span>
+      </div>
+      <div class="step-connector done"></div>
+      <div class="step-item">
+        <div class="step-dot now">2</div>
+        <span class="step-label" style="color:var(--accent-navy);font-weight:600;">Tareas afectadas</span>
+      </div>
+    </div>
+
+    <div class="alert-strip warn">
+      <i class="fa fa-triangle-exclamation" style="font-size:16px;flex-shrink:0;margin-top:1px;"></i>
+      <div>Se encontraron <strong>4 tareas</strong> asignadas a Juan Pérez. Las 3 que vencen <em>dentro del período</em> están marcadas — selecciona cuáles reasignar a María González.</div>
+    </div>
+
+    <div class="tasks-form">
+      <div class="form-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <span style="font-size:14px;font-weight:700;color:var(--text-primary);">Tareas en el período (28/03 — 10/04)</span>
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;color:var(--text-secondary);">
+            <input type="checkbox" checked style="accent-color:var(--accent);"> Seleccionar todas
+          </label>
+        </div>
+
+        <div class="task-row">
+          <input type="checkbox" checked>
+          <div class="task-row-info">
+            <div class="task-row-name">Cumplimiento Mensual — Revisión F29</div>
+            <div class="task-row-meta">Grupo: Fuentes Bro · <span class="badge-rec" style="font-size:10.5px;padding:1px 7px;"><i class="fa fa-rotate" style="font-size:8px;"></i> Mensual</span></div>
+          </div>
+          <div class="task-row-right">
+            <div class="task-row-date">Vence 02/04/2026</div>
+            <div style="margin-top:3px;"><span class="badge red" style="border-radius:4px;font-size:10.5px;">En período</span></div>
+          </div>
+        </div>
+        <div class="task-row">
+          <input type="checkbox" checked>
+          <div class="task-row-info">
+            <div class="task-row-name">Contabilidad — Cierre mensual García</div>
+            <div class="task-row-meta">Grupo: Agua de Palo</div>
+          </div>
+          <div class="task-row-right">
+            <div class="task-row-date">Vence 05/04/2026</div>
+            <div style="margin-top:3px;"><span class="badge red" style="border-radius:4px;font-size:10.5px;">En período</span></div>
+          </div>
+        </div>
+        <div class="task-row">
+          <input type="checkbox" checked>
+          <div class="task-row-info">
+            <div class="task-row-name">Consultas Varias — Informe KS</div>
+            <div class="task-row-meta">Grupo: KS</div>
+          </div>
+          <div class="task-row-right">
+            <div class="task-row-date">Vence 08/04/2026</div>
+            <div style="margin-top:3px;"><span class="badge red" style="border-radius:4px;font-size:10.5px;">En período</span></div>
+          </div>
+        </div>
+        <div class="task-row disabled">
+          <input type="checkbox" disabled>
+          <div class="task-row-info">
+            <div class="task-row-name" style="text-decoration:line-through;color:var(--text-muted);">Patente comercial — Renovación</div>
+            <div class="task-row-meta">Grupo: Conix · vence fuera del período</div>
+          </div>
+          <div class="task-row-right">
+            <div class="task-row-date">Vence 15/04/2026</div>
+            <div style="margin-top:3px;"><span class="badge gray" style="border-radius:4px;font-size:10.5px;">Fuera</span></div>
+          </div>
+        </div>
+
+        <div style="border-top:1.5px solid var(--border);margin-top:22px;padding-top:22px;">
+          <div style="font-size:14px;font-weight:700;margin-bottom:14px;color:var(--text-primary);">¿Qué hacer con las 3 tareas seleccionadas?</div>
+          <div class="radio-opts">
+            <label class="radio-opt sel" onclick="toggleRadio(this)">
+              <input type="radio" name="acc" checked>
+              <div>
+                <div class="radio-opt-title">Reasignar a María González</div>
+                <div class="radio-opt-sub">Las tareas pasan a María mientras dura el período. Al finalizar el período puedes devolvérselas a Juan con un clic.</div>
+              </div>
+            </label>
+            <label class="radio-opt" onclick="toggleRadio(this)">
+              <input type="radio" name="acc">
+              <div>
+                <div class="radio-opt-title">Solo marcar visualmente, no mover encargado</div>
+                <div class="radio-opt-sub">Las tareas quedan con Juan pero aparecen con el badge "De vacaciones" en el tablero para que el equipo lo tenga presente.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="goTo('disp')"><i class="fa fa-check"></i> Confirmar y guardar período</button>
+          <button class="btn btn-outline" onclick="goTo('disp-crear')"><i class="fa fa-arrow-left"></i> Atrás</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- [bloque eliminado] -->
+<div class="proto-screen" id="screen-recurrentes-REMOVED" style="display:none!important">
+  <div class="page-wrap">
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title"><i class="fa fa-rotate"></i> Tareas recurrentes</h1>
+        <p class="page-subtitle">Ciclos activos — se generan automáticamente al cerrarse</p>
+      </div>
+      <div class="page-actions">
+        <!-- Toggle vista -->
+        <div class="view-toggle">
+          <button class="view-toggle-btn active" id="btn-vista-ciclo" onclick="setVista('ciclo')" title="Vista ciclo">
+            <i class="fa fa-table-cells-large"></i> Ciclo
+          </button>
+          <button class="view-toggle-btn" id="btn-vista-lista" onclick="setVista('lista')" title="Vista lista">
+            <i class="fa fa-list"></i> Lista
+          </button>
+        </div>
+        <button class="btn btn-primary" onclick="goTo('nueva-tarea')"><i class="fa fa-plus"></i> Nueva tarea</button>
+      </div>
+    </div>
+
+    <!-- Filtro compacto -->
+    <form class="filter-form" onsubmit="return false;" style="margin-bottom:22px;">
+      <label>Frecuencia:</label>
+      <select>
+        <option>Todas</option><option>Mensual</option><option>Trimestral</option><option>Anual</option>
+      </select>
+      <select>
+        <option>Todos los encargados</option>
+        <option>Juan Pérez</option><option>María González</option><option>Rodrigo Díaz</option>
+      </select>
+      <input type="text" placeholder="Buscar...">
+      <button type="button"><i class="fa fa-magnifying-glass"></i></button>
+    </form>
+
+    <!-- ══ VISTA CICLO (tarjetas) ══ -->
+    <div id="rec-vista-ciclo">
+
+    <!-- ── GRUPO: MENSUAL ───────────────────────── -->
+    <div class="rec-group-label">
+      <span class="badge-rec" style="font-size:12px;padding:3px 12px;"><i class="fa fa-rotate"></i> Mensual</span>
+      <span style="color:var(--text-muted);font-size:12px;">3 tareas</span>
+    </div>
+
+    <div class="rec-cards">
+
+      <!-- Tarjeta 1: vencida · vacaciones -->
+      <div class="rec-card rec-card-red">
+        <div class="rec-card-top">
+          <div class="rec-card-info">
+            <div class="rec-card-title">Revisión F29 — Montoya</div>
+            <div class="rec-card-meta">Cumpl. Mensual &bull; Fuentes Bro</div>
+          </div>
+          <div class="rec-card-actions">
+            <a class="btn-accion editar" title="Editar"><i class="fa fa-pen"></i></a>
+            <a class="btn-accion ver btn-ojo" title="Ver"><i class="fa fa-eye"></i></a>
+          </div>
+        </div>
+        <div class="rec-card-enc">
+          <div class="uav"><div class="av" style="background:var(--accent-navy);width:22px;height:22px;font-size:9px;">JP</div> Juan Pérez</div>
+          <span class="badge-vac"><i class="fa fa-umbrella-beach" style="font-size:9px;"></i> De vacaciones</span>
+        </div>
+        <div class="rec-cycle">
+          <div class="rec-cycle-slot rec-cycle-now red">
+            <div class="rec-cycle-label">Período actual</div>
+            <div class="rec-cycle-dates">01/03/2026 → 02/04/2026</div>
+            <span class="badge red" style="font-size:10.5px;border-radius:4px;margin-top:4px;display:inline-block;">Vencida · En curso</span>
+          </div>
+          <div class="rec-cycle-arrow">
+            <i class="fa fa-arrow-right"></i>
+            <span>al cerrar</span>
+          </div>
+          <div class="rec-cycle-slot rec-cycle-next pending">
+            <div class="rec-cycle-label">Próxima instancia</div>
+            <div class="rec-cycle-dates" style="color:var(--text-muted);">01/04 → 30/04/2026</div>
+            <span style="font-size:11px;color:var(--text-muted);margin-top:4px;display:inline-block;">Se crea automáticamente</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta 2: por vencer · cubriendo -->
+      <div class="rec-card rec-card-orange">
+        <div class="rec-card-top">
+          <div class="rec-card-info">
+            <div class="rec-card-title">Cierre mensual — García Ltda.</div>
+            <div class="rec-card-meta">Contabilidad &bull; Agua de Palo</div>
+          </div>
+          <div class="rec-card-actions">
+            <a class="btn-accion editar"><i class="fa fa-pen"></i></a>
+            <a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a>
+          </div>
+        </div>
+        <div class="rec-card-enc">
+          <div class="uav"><div class="av" style="background:var(--accent);width:22px;height:22px;font-size:9px;">MG</div> María González</div>
+          <span class="badge-cob"><i class="fa fa-arrows-left-right" style="font-size:9px;"></i> Cubre a Juan P.</span>
+        </div>
+        <div class="rec-cycle">
+          <div class="rec-cycle-slot rec-cycle-now orange">
+            <div class="rec-cycle-label">Período actual</div>
+            <div class="rec-cycle-dates">01/03/2026 → 05/04/2026</div>
+            <span class="badge orange" style="font-size:10.5px;border-radius:4px;margin-top:4px;display:inline-block;">Por vencer · En curso</span>
+          </div>
+          <div class="rec-cycle-arrow">
+            <i class="fa fa-arrow-right"></i>
+            <span>al cerrar</span>
+          </div>
+          <div class="rec-cycle-slot rec-cycle-next pending">
+            <div class="rec-cycle-label">Próxima instancia</div>
+            <div class="rec-cycle-dates" style="color:var(--text-muted);">01/04 → 05/05/2026</div>
+            <span style="font-size:11px;color:var(--text-muted);margin-top:4px;display:inline-block;">Se crea automáticamente</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta 3: a tiempo -->
+      <div class="rec-card rec-card-green">
+        <div class="rec-card-top">
+          <div class="rec-card-info">
+            <div class="rec-card-title">Liquidaciones mensuales</div>
+            <div class="rec-card-meta">Cumpl. Remuneraciones &bull; Fuentes Bro</div>
+          </div>
+          <div class="rec-card-actions">
+            <a class="btn-accion editar"><i class="fa fa-pen"></i></a>
+            <a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a>
+          </div>
+        </div>
+        <div class="rec-card-enc">
+          <div class="uav"><div class="av" style="background:var(--accent);width:22px;height:22px;font-size:9px;">MG</div> María González</div>
+        </div>
+        <div class="rec-cycle">
+          <div class="rec-cycle-slot rec-cycle-now green">
+            <div class="rec-cycle-label">Período actual</div>
+            <div class="rec-cycle-dates">01/04/2026 → 28/04/2026</div>
+            <span class="badge green" style="font-size:10.5px;border-radius:4px;margin-top:4px;display:inline-block;">A tiempo · Pendiente</span>
+          </div>
+          <div class="rec-cycle-arrow">
+            <i class="fa fa-arrow-right"></i>
+            <span>al cerrar</span>
+          </div>
+          <div class="rec-cycle-slot rec-cycle-next">
+            <div class="rec-cycle-label">Próxima instancia</div>
+            <div class="rec-cycle-dates" style="color:var(--green);font-weight:600;">01/05 → 31/05/2026</div>
+            <span style="font-size:11px;color:var(--text-muted);margin-top:4px;display:inline-block;">Se crea automáticamente</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /rec-cards mensual -->
+
+    <!-- ── GRUPO: TRIMESTRAL ─────────────────────── -->
+    <div class="rec-group-label" style="margin-top:28px;">
+      <span class="badge-rec" style="font-size:12px;padding:3px 12px;background:var(--blue-bg);color:var(--blue);"><i class="fa fa-rotate"></i> Trimestral</span>
+      <span style="color:var(--text-muted);font-size:12px;">1 tarea</span>
+    </div>
+
+    <div class="rec-cards">
+      <div class="rec-card rec-card-green">
+        <div class="rec-card-top">
+          <div class="rec-card-info">
+            <div class="rec-card-title">Revisión contable trimestral</div>
+            <div class="rec-card-meta">Auditoría Interna &bull; Agua de Palo</div>
+          </div>
+          <div class="rec-card-actions">
+            <a class="btn-accion editar"><i class="fa fa-pen"></i></a>
+            <a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a>
+          </div>
+        </div>
+        <div class="rec-card-enc">
+          <div class="uav"><div class="av" style="background:var(--purple);width:22px;height:22px;font-size:9px;">RD</div> Rodrigo Díaz</div>
+        </div>
+        <div class="rec-cycle">
+          <div class="rec-cycle-slot rec-cycle-now green">
+            <div class="rec-cycle-label">Período actual</div>
+            <div class="rec-cycle-dates">01/01/2026 → 31/03/2026</div>
+            <span class="badge green" style="font-size:10.5px;border-radius:4px;margin-top:4px;display:inline-block;">A tiempo · En curso</span>
+          </div>
+          <div class="rec-cycle-arrow">
+            <i class="fa fa-arrow-right"></i>
+            <span>al cerrar</span>
+          </div>
+          <div class="rec-cycle-slot rec-cycle-next">
+            <div class="rec-cycle-label">Próxima instancia</div>
+            <div class="rec-cycle-dates" style="color:var(--green);font-weight:600;">01/04 → 30/06/2026</div>
+            <span style="font-size:11px;color:var(--text-muted);margin-top:4px;display:inline-block;">Se crea automáticamente</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GRUPO: ANUAL ──────────────────────────── -->
+    <div class="rec-group-label" style="margin-top:28px;">
+      <span class="badge-rec" style="font-size:12px;padding:3px 12px;background:#fef3c7;color:#92400e;"><i class="fa fa-rotate"></i> Anual</span>
+      <span style="color:var(--text-muted);font-size:12px;">1 tarea</span>
+    </div>
+
+    <div class="rec-cards">
+      <div class="rec-card rec-card-green">
+        <div class="rec-card-top">
+          <div class="rec-card-info">
+            <div class="rec-card-title">Declaración F22 — Notco</div>
+            <div class="rec-card-meta">Cumpl. Tributario &bull; KS</div>
+          </div>
+          <div class="rec-card-actions">
+            <a class="btn-accion editar"><i class="fa fa-pen"></i></a>
+            <a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a>
+          </div>
+        </div>
+        <div class="rec-card-enc">
+          <div class="uav"><div class="av" style="background:var(--purple);width:22px;height:22px;font-size:9px;">RD</div> Rodrigo Díaz</div>
+        </div>
+        <div class="rec-cycle">
+          <div class="rec-cycle-slot rec-cycle-now green">
+            <div class="rec-cycle-label">Período actual</div>
+            <div class="rec-cycle-dates">01/04/2026 → 30/06/2026</div>
+            <span class="badge green" style="font-size:10.5px;border-radius:4px;margin-top:4px;display:inline-block;">A tiempo · Pendiente</span>
+          </div>
+          <div class="rec-cycle-arrow">
+            <i class="fa fa-arrow-right"></i>
+            <span>al cerrar</span>
+          </div>
+          <div class="rec-cycle-slot rec-cycle-next">
+            <div class="rec-cycle-label">Próxima instancia</div>
+            <div class="rec-cycle-dates" style="color:var(--green);font-weight:600;">01/04/2027 → 30/06/2027</div>
+            <span style="font-size:11px;color:var(--text-muted);margin-top:4px;display:inline-block;">Se crea automáticamente</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    </div><!-- /rec-vista-ciclo -->
+
+    <!-- ══ VISTA LISTA (tabla compacta) ══ -->
+    <div id="rec-vista-lista" style="display:none;">
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Proyecto</th>
+              <th>Descripción</th>
+              <th>Encargado</th>
+              <th>Frec.</th>
+              <th>Período actual</th>
+              <th>Semáforo</th>
+              <th>Estado</th>
+              <th>Próxima instancia</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Cumpl. Mensual</td>
+              <td><div class="desc-limitada">Revisión F29 — Montoya</div></td>
+              <td>
+                <div class="enc-cell">
+                  <div class="uav"><div class="av" style="background:var(--accent-navy);width:22px;height:22px;font-size:9px;">JP</div> Juan Pérez</div>
+                  <span class="badge-vac" style="font-size:10px;"><i class="fa fa-umbrella-beach" style="font-size:8px;"></i> Vacaciones</span>
+                </div>
+              </td>
+              <td><span class="badge-rec" style="font-size:10.5px;padding:2px 8px;"><i class="fa fa-rotate" style="font-size:8px;"></i> Mensual</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;">01/03 → 02/04/2026</td>
+              <td><span class="badge red">Vencida</span></td>
+              <td><span class="estado-badge estado-encurso">En curso</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text-muted);">— al cerrar</td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+            <tr>
+              <td>Contabilidad</td>
+              <td><div class="desc-limitada">Cierre mensual — García Ltda.</div></td>
+              <td>
+                <div class="enc-cell">
+                  <div class="uav"><div class="av" style="background:var(--accent);width:22px;height:22px;font-size:9px;">MG</div> María González</div>
+                  <span class="badge-cob" style="font-size:10px;"><i class="fa fa-arrows-left-right" style="font-size:8px;"></i> Cubre a Juan P.</span>
+                </div>
+              </td>
+              <td><span class="badge-rec" style="font-size:10.5px;padding:2px 8px;"><i class="fa fa-rotate" style="font-size:8px;"></i> Mensual</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;">01/03 → 05/04/2026</td>
+              <td><span class="badge orange">Por vencer</span></td>
+              <td><span class="estado-badge estado-encurso">En curso</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text-muted);">— al cerrar</td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+            <tr>
+              <td>Cumpl. Remuneraciones</td>
+              <td><div class="desc-limitada">Liquidaciones mensuales</div></td>
+              <td><div class="uav"><div class="av" style="background:var(--accent);width:22px;height:22px;font-size:9px;">MG</div> María González</div></td>
+              <td><span class="badge-rec" style="font-size:10.5px;padding:2px 8px;"><i class="fa fa-rotate" style="font-size:8px;"></i> Mensual</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;">01/04 → 28/04/2026</td>
+              <td><span class="badge green">A tiempo</span></td>
+              <td><span class="estado-badge estado-otro">Pendiente</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green);font-weight:600;">01/05 → 31/05/2026</td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+            <tr>
+              <td>Auditoría Interna</td>
+              <td><div class="desc-limitada">Revisión contable trimestral</div></td>
+              <td><div class="uav"><div class="av" style="background:var(--purple);width:22px;height:22px;font-size:9px;">RD</div> Rodrigo Díaz</div></td>
+              <td><span class="badge-rec" style="font-size:10.5px;padding:2px 8px;background:var(--blue-bg);color:var(--blue);"><i class="fa fa-rotate" style="font-size:8px;"></i> Trimestral</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;">01/01 → 31/03/2026</td>
+              <td><span class="badge green">A tiempo</span></td>
+              <td><span class="estado-badge estado-encurso">En curso</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green);font-weight:600;">01/04 → 30/06/2026</td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+            <tr>
+              <td>Cumpl. Tributario</td>
+              <td><div class="desc-limitada">Declaración F22 — Notco</div></td>
+              <td><div class="uav"><div class="av" style="background:var(--purple);width:22px;height:22px;font-size:9px;">RD</div> Rodrigo Díaz</div></td>
+              <td><span class="badge-rec" style="font-size:10.5px;padding:2px 8px;background:#fef3c7;color:#92400e;"><i class="fa fa-rotate" style="font-size:8px;"></i> Anual</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;">01/04 → 30/06/2026</td>
+              <td><span class="badge green">A tiempo</span></td>
+              <td><span class="estado-badge estado-otro">Pendiente</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green);font-weight:600;">01/04/2027 → 30/06/2027</td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+            <!-- filas extra para mostrar escala -->
+            <tr>
+              <td>Honorarios</td>
+              <td><div class="desc-limitada">Boletas honorarios — Rojas</div></td>
+              <td><div class="uav"><div class="av" style="background:var(--accent);width:22px;height:22px;font-size:9px;">MG</div> María González</div></td>
+              <td><span class="badge-rec" style="font-size:10.5px;padding:2px 8px;"><i class="fa fa-rotate" style="font-size:8px;"></i> Mensual</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;">01/04 → 20/04/2026</td>
+              <td><span class="badge green">A tiempo</span></td>
+              <td><span class="estado-badge estado-otro">Pendiente</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green);font-weight:600;">01/05 → 20/05/2026</td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+            <tr>
+              <td>IVA Mensual</td>
+              <td><div class="desc-limitada">Declaración IVA — Agua de Palo</div></td>
+              <td><div class="uav"><div class="av" style="background:var(--accent-navy);width:22px;height:22px;font-size:9px;">JP</div> Juan Pérez</div></td>
+              <td><span class="badge-rec" style="font-size:10.5px;padding:2px 8px;"><i class="fa fa-rotate" style="font-size:8px;"></i> Mensual</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;">01/03 → 12/04/2026</td>
+              <td><span class="badge red">Vencida</span></td>
+              <td><span class="estado-badge estado-encurso">En curso</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text-muted);">— al cerrar</td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+            <tr>
+              <td>PPM Mensual</td>
+              <td><div class="desc-limitada">Pago provisional mensual — KS</div></td>
+              <td><div class="uav"><div class="av" style="background:var(--purple);width:22px;height:22px;font-size:9px;">RD</div> Rodrigo Díaz</div></td>
+              <td><span class="badge-rec" style="font-size:10.5px;padding:2px 8px;"><i class="fa fa-rotate" style="font-size:8px;"></i> Mensual</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;">01/04 → 12/04/2026</td>
+              <td><span class="badge orange">Por vencer</span></td>
+              <td><span class="estado-badge estado-otro">Pendiente</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text-muted);">— al cerrar</td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver btn-ojo"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div><!-- /rec-vista-lista -->
+
+  </div>
+</div>
+
+<!-- ══ PANTALLA: CALENDARIO ══ -->
+<div class="proto-screen" id="screen-calendario">
+  <div class="page-wrap">
+    <div style="text-align:center;padding:80px 40px;color:var(--text-muted);">
+      <i class="fa fa-calendar-days" style="font-size:40px;color:var(--border);display:block;margin-bottom:16px;"></i>
+      Módulo de Calendario
+    </div>
+  </div>
+</div>
+
+<!-- ══ PANTALLA: CATÁLOGOS ══ -->
+<div class="proto-screen" id="screen-catalogos">
+  <div class="page-wrap">
+    <div style="text-align:center;padding:80px 40px;color:var(--text-muted);">
+      <i class="fa fa-folder-open" style="font-size:40px;color:var(--border);display:block;margin-bottom:16px;"></i>
+      Módulo de Catálogos
+    </div>
+  </div>
+</div>
+
+<!-- ══ PANTALLA: USUARIOS ══ -->
+<div class="proto-screen" id="screen-usuarios">
+  <div class="page-wrap">
+    <div style="text-align:center;padding:80px 40px;color:var(--text-muted);">
+      <i class="fa fa-users" style="font-size:40px;color:var(--border);display:block;margin-bottom:16px;"></i>
+      Módulo de Usuarios
+    </div>
+  </div>
+</div>
+
+
+</main>
+</div><!-- /main-layout -->
+
+
+<!-- ══ MODAL: FINALIZAR PERÍODO ══ -->
+<div class="modal-bg" id="modal-finalizar">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <h3><i class="fa fa-flag-checkered" style="color:var(--accent);margin-right:8px;"></i> Finalizar período</h3>
+      <button style="width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:16px;color:var(--text-muted);line-height:1;" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-bd">
+      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--bg-base);border-radius:8px;margin-bottom:18px;">
+        <div class="av" style="width:44px;height:44px;font-size:15px;background:var(--accent-navy);">JP</div>
+        <div>
+          <div style="font-size:15px;font-weight:700;">Juan Pérez</div>
+          <div style="font-size:13px;color:var(--text-secondary);">Vacaciones · 28/03/2026 → 10/04/2026</div>
+        </div>
+        <span class="badge orange" style="margin-left:auto;border-radius:6px;">Activo</span>
+      </div>
+      <div class="alert-strip ok" style="margin-bottom:18px;">
+        <i class="fa fa-circle-info"></i>
+        Se reasignaron <strong>3 tareas</strong> a <strong>María González</strong> durante este período.
+      </div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:14px;">¿Qué hacemos con esas tareas?</div>
+      <div class="radio-opts">
+        <label class="radio-opt sel" onclick="toggleRadio(this)">
+          <input type="radio" name="fin" checked>
+          <div>
+            <div class="radio-opt-title">Devolver las 3 tareas a Juan Pérez</div>
+            <div class="radio-opt-sub">Las tareas vuelven al dueño original. Se eliminan los badges de cobertura del tablero.</div>
+          </div>
+        </label>
+        <label class="radio-opt" onclick="toggleRadio(this)">
+          <input type="radio" name="fin">
+          <div>
+            <div class="radio-opt-title">Mantenerlas con María González</div>
+            <div class="radio-opt-sub">Las tareas quedan permanentemente con María. Se eliminan los badges de cobertura.</div>
+          </div>
+        </label>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-danger" onclick="closeModal();goTo('disp')"><i class="fa fa-flag-checkered"></i> Finalizar período</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══ BANNER PROTOTIPO ══ -->
+<div class="proto-label">
+  <i class="fa fa-eye" style="color:var(--accent);"></i>
+  <strong>Prototipo</strong> &mdash; Vista previa no funcional
+  <span class="proto-crumb" id="proto-crumb">Inicio</span>
+</div>
+
+
+<script>
+(function(){
+  // Reloj
+  function pad(n){ return n < 10 ? '0'+n : n; }
+  function tick(){
+    var d = new Date();
+    var el = document.getElementById('topbar-clock');
+    if(el) el.textContent = pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+  }
+  tick(); setInterval(tick, 1000);
+})();
+
+var screenNames = {
+  inicio: 'Inicio',
+  tareas: 'Tareas',
+  'nueva-tarea': 'Tareas › Nueva tarea',
+  recurrentes: 'Tareas › Recurrentes',
+  'rec-detalle': 'Tareas › Recurrentes › Detalle',
+  disp: 'Disponibilidad',
+  'disp-crear': 'Disponibilidad › Registrar período — Paso 1',
+  'disp-tareas': 'Disponibilidad › Registrar período — Paso 2',
+  calendario: 'Calendario',
+  catalogos: 'Catálogos',
+  usuarios: 'Usuarios'
+};
+
+var navMap = {
+  inicio: 'nav-inicio',
+  tareas: 'nav-tareas',
+  'nueva-tarea': 'nav-tareas',
+  recurrentes: 'nav-recurrentes',
+  'rec-detalle': 'nav-recurrentes',
+  disp: 'nav-disp',
+  'disp-crear': 'nav-disp',
+  'disp-tareas': 'nav-disp',
+  calendario: 'nav-calendario',
+  catalogos: 'nav-catalogos',
+  usuarios: 'nav-usuarios'
+};
+
+function goTo(page) {
+  document.querySelectorAll('.proto-screen').forEach(function(s){ s.classList.remove('active'); });
+  var screen = document.getElementById('screen-' + page);
+  if (screen) screen.classList.add('active');
+
+  document.querySelectorAll('.sidebar-menu a').forEach(function(a){ a.classList.remove('active'); });
+  var navId = navMap[page];
+  if (navId) {
+    var navEl = document.getElementById(navId);
+    if (navEl) navEl.classList.add('active');
+  }
+
+  var crumb = document.getElementById('proto-crumb');
+  if (crumb) crumb.textContent = screenNames[page] || page;
+
+  // Al entrar a Tareas, resetear tabs
+  if (page === 'tareas') setTab('activas');
+
+  window.scrollTo(0, 0);
+}
+
+function openModal()  { document.getElementById('modal-finalizar').classList.add('open'); }
+function closeModal() { document.getElementById('modal-finalizar').classList.remove('open'); }
+
+function toggleRadio(el) {
+  el.closest('.radio-opts').querySelectorAll('.radio-opt').forEach(function(r){ r.classList.remove('sel'); });
+  el.classList.add('sel');
+  el.querySelector('input').checked = true;
+}
+
+function setTab(tab) {
+  ['activas','terminadas'].forEach(function(t) {
+    var el = document.getElementById('tareas-tab-' + t);
+    var btn = document.getElementById('tab-' + t);
+    if (el)  el.style.display  = (t === tab) ? '' : 'none';
+    if (btn) btn.classList.toggle('activo', t === tab);
+  });
+}
+
+function setVista(v) {
+  var screen = document.getElementById('screen-recurrentes');
+  var ciclo  = screen.querySelector('#rec-vista-ciclo');
+  var lista  = screen.querySelector('#rec-vista-lista');
+  var btnC   = screen.querySelector('#btn-vista-ciclo');
+  var btnL   = screen.querySelector('#btn-vista-lista');
+  if (!ciclo || !lista) return;
+  if (v === 'ciclo') {
+    ciclo.style.display = ''; lista.style.display = 'none';
+    btnC.classList.add('active'); btnL.classList.remove('active');
+  } else {
+    ciclo.style.display = 'none'; lista.style.display = '';
+    btnL.classList.add('active'); btnC.classList.remove('active');
+  }
+}
+
+function setFreq(el, val) {
+  el.closest('.freq-opts').querySelectorAll('.freq-btn').forEach(function(b){ b.classList.remove('sel'); });
+  el.classList.add('sel');
+  var nexts = { semanal:'07/04/2026 → 14/04/2026', mensual:'01/05/2026 → 31/05/2026', trimestral:'01/07/2026 → 30/09/2026', anual:'01/04/2027 → 30/04/2027' };
+  var preview = document.getElementById('rec-preview');
+  if (val === 'none') { preview.style.display = 'none'; return; }
+  preview.style.display = 'flex';
+  if (nexts[val]) document.getElementById('rec-next').textContent = nexts[val];
+}
+
+goTo('inicio');
+</script>
+</body>
+</html>

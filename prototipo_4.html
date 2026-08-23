@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sistema de Gestión — Fuentes Bros · Etapa 5 · Administrador de Clientes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --accent:#2ec4b6; --accent-dark:#1fa99d; --accent-navy:#1a2b5e; --accent-light:#e8f9f7;
+  --bg-base:#EEF2F7; --bg-card:#FFFFFF; --bg-input:#F8FAFC;
+  --text-primary:#0f1e3d; --text-secondary:#4a5f82; --text-muted:#8899bb;
+  --border:#D8E2EE; --sidebar-bg:#1a2b5e;
+  --red:#e84545; --red-bg:#FEE8E8; --orange:#f59e0b; --orange-bg:#FEF3CD;
+  --green:#10b981; --green-bg:#D1FAF0; --blue:#3b82f6; --blue-bg:#EBF5FF;
+  --purple:#8b5cf6; --purple-bg:#F3F0FF;
+  --radius:8px;
+}
+*{box-sizing:border-box;}
+body{margin:0; font-family:'Jost',sans-serif; background:var(--bg-base); color:var(--text-primary); font-size:14px; line-height:1.5;}
+.num{font-family:'DM Mono',monospace;}
+
+/* ══ TOPBAR ══ */
+.topbar{
+  background:#fff; border-bottom:1px solid var(--border);
+  padding:14px 28px; display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:100;
+}
+.topbar-left{display:flex; align-items:center; gap:14px;}
+.logo-icon{
+  width:34px; height:34px; border-radius:8px; flex-shrink:0;
+  background:linear-gradient(135deg, var(--accent), var(--accent-dark));
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-weight:700; font-size:14px;
+}
+.brand-name{font-size:14px; font-weight:700; letter-spacing:.02em; margin:0; color:var(--accent-navy);}
+.brand-sub{font-size:10.5px; color:var(--text-muted); letter-spacing:.06em; margin:2px 0 0; text-transform:uppercase;}
+.preview-badge{background:var(--accent-light); color:var(--accent-dark); font-size:11px; font-weight:700; padding:5px 14px; border-radius:20px; letter-spacing:.02em;}
+.stage-badge{background:var(--purple-bg); color:var(--purple); font-size:11px; font-weight:700; padding:5px 14px; border-radius:20px; letter-spacing:.02em; margin-right:8px;}
+
+/* ══ LAYOUT ══ */
+.layout{display:flex;}
+.sidebar{
+  width:200px; flex-shrink:0; background:var(--sidebar-bg); min-height:calc(100vh - 63px);
+  padding:20px 0;
+}
+.sidebar-title{font-size:10px; text-transform:uppercase; letter-spacing:.1em; color:rgba(255,255,255,.35); padding:0 20px; margin:0 0 10px;}
+.sidebar-menu{list-style:none; margin:0; padding:0;}
+.sidebar-menu a{
+  display:flex; align-items:center; gap:10px;
+  padding:9px 20px; font-size:13.5px; color:rgba(255,255,255,.7); text-decoration:none;
+  border-left:3px solid transparent;
+}
+.sidebar-menu a i{width:16px; text-align:center; font-size:12.5px;}
+.sidebar-menu li.active a{background:rgba(255,255,255,.08); color:#fff; border-left-color:var(--accent);}
+.sidebar-menu a:hover{background:rgba(255,255,255,.05); color:#fff;}
+.sidebar-badge{background:var(--accent); color:#fff; font-size:9px; font-weight:700; padding:1px 6px; border-radius:10px; margin-left:auto;}
+
+.content{flex:1; min-width:0;}
+
+/* ══ BREADCRUMB ══ */
+.crumbbar{background:#fff; border-bottom:1px solid var(--border); padding:10px 28px; display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-muted);}
+.crumb-active{color:var(--accent-navy); font-weight:700;}
+.crumb-link{cursor:pointer; color:var(--text-muted);}
+.crumb-link:hover{color:var(--accent-dark);}
+
+.view{padding:24px 28px 60px; max-width:1280px; margin:0 auto; display:none;}
+.view.active{display:block;}
+
+.page-title{font-size:22px; font-weight:700; color:var(--accent-navy); margin:0 0 4px; display:flex; align-items:center; gap:10px;}
+.page-title i{color:var(--accent);}
+.page-sub{font-size:13px; color:var(--text-muted); margin:0 0 22px;}
+
+/* ══ TOOLBAR ══ */
+.toolbar{display:flex; gap:10px; margin-bottom:16px; align-items:center; flex-wrap:wrap;}
+.search-wrap{flex:1; position:relative; max-width:340px; min-width:220px;}
+.search-wrap input{width:100%; padding:10px 12px 10px 36px; border:1.5px solid var(--border); border-radius:var(--radius); font-size:13px; font-family:inherit; background:var(--bg-input);}
+.search-wrap input:focus{outline:none; border-color:var(--accent); background:#fff;}
+.search-wrap i{position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:13px;}
+select.tb-select{padding:10px 12px; border:1.5px solid var(--border); border-radius:var(--radius); font-family:inherit; font-size:13px; background:var(--bg-input); color:var(--text-primary);}
+.btn{display:inline-flex; align-items:center; gap:7px; padding:9px 16px; border-radius:var(--radius); font-size:13px; font-weight:600; border:1.5px solid var(--border); background:#fff; color:var(--text-primary); cursor:pointer; font-family:inherit; transition:all .15s;}
+.btn:hover{border-color:var(--accent); color:var(--accent-dark); background:var(--accent-light);}
+.btn-primary{background:var(--accent); color:#fff; border-color:var(--accent);}
+.btn-primary:hover{background:var(--accent-dark); border-color:var(--accent-dark); color:#fff;}
+.btn-navy{background:var(--accent-navy); color:#fff; border-color:var(--accent-navy);}
+.btn-navy:hover{background:#243570; border-color:#243570; color:#fff;}
+.btn-sm{padding:6px 12px; font-size:12px;}
+.col-wrap{position:relative;}
+.col-panel{display:none; position:absolute; top:calc(100% + 6px); right:0; background:#fff; border:1.5px solid var(--border); border-radius:var(--radius); box-shadow:0 12px 32px rgba(15,30,61,.14); padding:10px 0; z-index:20; min-width:230px;}
+.col-panel.open{display:block;}
+.col-item{display:flex; align-items:center; gap:9px; padding:7px 16px; font-size:13px;}
+.col-item.disabled{color:var(--text-muted);}
+.col-item input{accent-color:var(--accent);}
+
+/* ══ TABLA — columnas RUT/Razón social fijas en tabla aparte, siempre visibles ══ */
+.table-card{
+  background:var(--bg-card); border:1.5px solid var(--border); border-radius:12px;
+  display:flex; max-height:600px; overflow-y:auto; overflow-x:hidden;
+}
+.table-fixed{
+  border-collapse:separate; border-spacing:0; flex-shrink:0;
+  width:410px; table-layout:fixed;
+}
+.table-scroll-area{flex:1; overflow-x:auto; overflow-y:hidden; min-width:0;}
+.table-scroll{border-collapse:separate; border-spacing:0; width:100%; min-width:600px; table-layout:fixed;}
+
+thead th{
+  position:sticky; top:0; background:var(--bg-base); font-size:10.5px; text-transform:uppercase;
+  letter-spacing:.06em; color:var(--text-muted); font-weight:700; text-align:left; padding:12px 16px;
+  border-bottom:1px solid var(--border); z-index:5; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+tbody td{
+  padding:12px 16px; border-bottom:1px solid #EEF2F7; font-size:13.5px; vertical-align:middle;
+  white-space:nowrap; color:var(--text-primary); background:#fff; overflow:hidden; text-overflow:ellipsis;
+}
+tbody tr{cursor:pointer; transition:background .12s;}
+.table-fixed tbody tr:hover td, .table-scroll tbody tr:hover td{background:var(--accent-light);}
+
+.table-fixed td:first-child, .table-fixed th:first-child{width:150px; min-width:150px; max-width:150px;}
+.table-fixed td:last-child, .table-fixed th:last-child{width:260px; min-width:260px; max-width:260px;}
+.table-fixed{box-shadow:3px 0 6px -3px rgba(15,30,61,.12); position:relative; z-index:6;}
+.chip{display:inline-block; font-size:11px; font-weight:600; padding:3px 10px; border-radius:20px; background:var(--green-bg); color:#0d7d5c; margin:0 4px 3px 0;}
+.chip-grupo{background:var(--purple-bg); color:var(--purple); font-weight:700; cursor:pointer;}
+.chip-grupo:hover{background:var(--purple); color:#fff;}
+.key-cell{display:flex; align-items:center; gap:7px; font-family:'DM Mono',monospace; font-size:12px; color:var(--text-muted);}
+.key-cell i{cursor:pointer; color:var(--text-muted); font-size:11px;}
+.key-cell i:hover{color:var(--accent-dark);}
+.table-footer{display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:12px; color:var(--text-muted);}
+.avatar-mini{width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:9px; font-weight:700; color:#fff; margin-right:6px; vertical-align:middle;}
+
+/* ══ VISTA GRUPO (nueva) ══ */
+.grupo-head{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;}
+.grupo-icon{width:48px; height:48px; border-radius:12px; background:var(--purple-bg); color:var(--purple); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;}
+.grupo-title-row{display:flex; align-items:center; gap:14px;}
+.grupo-name{font-size:21px; font-weight:700; color:var(--accent-navy); margin:0 0 4px;}
+.grupo-meta{font-size:12.5px; color:var(--text-muted);}
+.razones-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:12px;}
+.razon-card{background:var(--bg-card); border:1.5px solid var(--border); border-radius:11px; padding:16px 18px; cursor:pointer; transition:all .15s;}
+.razon-card:hover{border-color:var(--accent); box-shadow:0 6px 18px rgba(46,196,182,.14);}
+.razon-name{font-size:14px; font-weight:700; color:var(--text-primary); margin:0 0 4px;}
+.razon-rut{font-size:11.5px; color:var(--text-muted); margin-bottom:10px;}
+.razon-svc{display:flex; gap:5px; flex-wrap:wrap; margin-bottom:10px;}
+.razon-foot{display:flex; align-items:center; justify-content:space-between; font-size:11.5px; color:var(--text-muted); border-top:1px solid var(--border); padding-top:9px;}
+
+/* ══ FICHA ══ */
+.ficha-head{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;}
+.ficha-name{font-size:21px; font-weight:700; color:var(--accent-navy); margin:0 0 5px;}
+.ficha-meta{font-size:12.5px; color:var(--text-muted); display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.grupo-tag{background:var(--purple-bg); color:var(--purple); font-weight:700; padding:4px 11px; border-radius:20px; font-size:11.5px; cursor:pointer;}
+.grupo-list{display:none; margin-top:9px; background:var(--purple-bg); border-radius:8px; padding:11px 15px; font-size:12.5px; color:var(--purple);}
+.grupo-list.open{display:block;}
+.grupo-list div{padding:3px 0; cursor:pointer;}
+.grupo-list div:hover{text-decoration:underline;}
+
+.svc-row{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;}
+.svc-chip{padding:9px 15px; border-radius:9px; border:1.5px solid var(--border); background:#fff; font-size:12.5px; cursor:pointer; display:flex; flex-direction:column; gap:2px; min-width:126px; transition:all .15s;}
+.svc-chip .svc-name{font-weight:700; color:var(--text-primary);}
+.svc-chip .svc-period{font-size:10.5px; color:var(--text-muted);}
+.svc-chip:hover{border-color:var(--accent);}
+.svc-chip.active{border-color:var(--accent-navy); background:var(--accent-navy);}
+.svc-chip.active .svc-name{color:#fff;}
+.svc-chip.active .svc-period{color:rgba(255,255,255,.6);}
+
+.proceso-card{background:var(--bg-card); border:1.5px solid var(--border); border-left:4px solid var(--accent); border-radius:12px; padding:20px 22px; margin-bottom:20px;}
+.proceso-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;}
+.proceso-title{font-size:11.5px; font-weight:700; color:var(--accent-navy); letter-spacing:.04em; text-transform:uppercase; margin:0;}
+.status-badge{font-size:11px; padding:4px 11px; border-radius:20px; font-weight:700;}
+.status-open{background:var(--orange-bg); color:#92400e;}
+.status-closed{background:var(--green-bg); color:#0d7d5c;}
+.paquete-badge{background:var(--accent-light); color:var(--accent-dark); font-size:10.5px; font-weight:700; padding:3px 10px; border-radius:20px; display:inline-flex; align-items:center; gap:5px;}
+
+.proceso-grid{display:grid; grid-template-columns:1.6fr 1fr; gap:24px;}
+.subhead{font-size:10.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; font-weight:700; margin:0 0 11px; display:flex; align-items:center; justify-content:space-between;}
+.task-list{display:flex; flex-direction:column; gap:6px;}
+.task-row{display:flex; align-items:center; gap:10px; background:var(--bg-base); border-radius:7px; padding:9px 11px;}
+.task-row input[type=checkbox]{width:16px; height:16px; accent-color:var(--accent); flex-shrink:0;}
+.task-row.done{background:var(--green-bg);}
+.task-row.done .task-text{text-decoration:line-through; color:var(--text-muted);}
+.task-row.disabled{opacity:.5; background:repeating-linear-gradient(135deg, var(--bg-base), var(--bg-base) 8px, #e4e9f1 8px, #e4e9f1 16px);}
+.task-text{font-size:13px; flex:1;}
+.task-enc{display:flex; align-items:center; gap:5px; font-size:11px; color:var(--text-muted); flex-shrink:0; cursor:pointer; padding:3px 7px; border-radius:6px; border:1px solid transparent;}
+.task-enc:hover{border-color:var(--border); background:#fff;}
+.task-toggle{font-size:10.5px; color:var(--text-muted); cursor:pointer; border:1px solid var(--border); border-radius:6px; padding:3px 8px; background:#fff; white-space:nowrap; font-weight:600; flex-shrink:0;}
+.task-toggle.off{background:var(--red-bg); color:var(--red); border-color:transparent;}
+.add-task-row{display:flex; gap:8px; margin-top:8px;}
+.add-task-row input{flex:1; border:1.5px dashed var(--border); border-radius:7px; padding:8px 11px; font-size:12.5px; font-family:inherit; background:var(--bg-input);}
+.add-task-row button{border:none; background:var(--accent-light); color:var(--accent-dark); font-size:12px; font-weight:700; border-radius:7px; padding:0 14px; cursor:pointer;}
+.add-task-row button:hover{background:var(--accent); color:#fff;}
+
+.maestro-box{background:var(--bg-base); border-radius:9px; padding:14px 16px;}
+.maestro-row{margin-bottom:12px;}
+.maestro-label{font-size:10.5px; color:var(--text-muted); margin:0 0 3px; text-transform:uppercase; letter-spacing:.04em; font-weight:600;}
+.maestro-val{font-size:13.5px; color:var(--text-primary); margin:0; display:flex; align-items:center; gap:7px; font-weight:500;}
+.maestro-link{font-size:11.5px; color:var(--accent-dark); font-weight:700; cursor:pointer; margin-top:8px; display:inline-block;}
+.maestro-link:hover{text-decoration:underline;}
+
+.split-2{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+.panel-title{font-size:12.5px; font-weight:700; color:var(--accent-navy); margin:0 0 11px;}
+textarea.obs{width:100%; min-height:80px; border:1.5px solid var(--border); border-radius:9px; padding:11px 13px; font-family:inherit; font-size:12.5px; resize:vertical; color:var(--text-primary); background:var(--bg-input);}
+textarea.obs:focus{outline:none; border-color:var(--accent); background:#fff;}
+.obs-foot{display:flex; justify-content:space-between; align-items:center; margin-top:9px;}
+.obs-time{font-size:11px; color:var(--text-muted);}
+
+.hist-item{border:1.5px solid var(--border); border-radius:9px; margin-bottom:7px; overflow:hidden;}
+.hist-head{display:flex; justify-content:space-between; align-items:center; padding:10px 13px; cursor:pointer; font-size:12.5px; font-weight:500;}
+.hist-body{display:none; padding:0 13px 11px; font-size:12px; color:var(--text-muted); border-top:1px solid var(--border); padding-top:9px;}
+.hist-item.open .hist-body{display:block;}
+.hist-item.open .chev{transform:rotate(90deg);}
+.chev{transition:transform .15s; color:var(--text-muted); font-size:11px;}
+
+/* ══ MODAL: elegir paquete ══ */
+.modal-bg{display:none; position:fixed; inset:0; background:rgba(15,30,61,.5); z-index:300; align-items:center; justify-content:center;}
+.modal-bg.open{display:flex;}
+.modal-box{background:#fff; border-radius:14px; width:560px; max-width:92vw; max-height:86vh; overflow-y:auto; box-shadow:0 24px 64px rgba(15,30,61,.3);}
+.modal-hd{padding:18px 22px; border-bottom:1.5px solid var(--border); display:flex; align-items:center; justify-content:space-between;}
+.modal-hd h3{font-size:16px; font-weight:700; color:var(--accent-navy); margin:0; display:flex; align-items:center; gap:8px;}
+.modal-close{background:none; border:1px solid var(--border); border-radius:6px; width:28px; height:28px; cursor:pointer; color:var(--text-muted);}
+.modal-bd{padding:20px 22px;}
+.modal-ft{padding:14px 22px; border-top:1.5px solid var(--border); display:flex; justify-content:flex-end; gap:8px;}
+.paquete-opt{display:flex; align-items:flex-start; gap:12px; padding:13px 15px; border:1.5px solid var(--border); border-radius:10px; cursor:pointer; margin-bottom:9px; transition:all .15s;}
+.paquete-opt:hover{border-color:var(--accent);}
+.paquete-opt.sel{border-color:var(--accent-navy); background:var(--accent-light);}
+.paquete-opt input{margin-top:3px; accent-color:var(--accent);}
+.paquete-opt-title{font-size:13.5px; font-weight:700; color:var(--text-primary);}
+.paquete-opt-sub{font-size:11.5px; color:var(--text-muted); margin-top:3px; line-height:1.5;}
+
+.toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--accent-navy); color:#fff; padding:13px 22px; border-radius:9px; font-size:13px; opacity:0; pointer-events:none; transition:all .25s; display:flex; align-items:center; gap:9px; z-index:400; box-shadow:0 12px 32px rgba(15,30,61,.25);}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+.toast i{color:var(--accent);}
+
+.demo-note{background:var(--orange-bg); color:#92400e; font-size:12px; padding:10px 15px; border-radius:9px; margin-bottom:18px; display:flex; align-items:center; gap:8px;}
+.demo-note i{flex-shrink:0;}
+.info-note{background:var(--blue-bg); color:#1e3a8a; font-size:12px; padding:10px 15px; border-radius:9px; margin-bottom:18px; display:flex; align-items:flex-start; gap:8px;}
+.info-note i{flex-shrink:0; margin-top:1px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-icon">FB</div>
+    <div>
+      <p class="brand-name">FUENTES BROS AUDITORES CONSULTORES</p>
+      <p class="brand-sub">Sistema de Gestión · Etapa 5</p>
+    </div>
+  </div>
+  <div>
+    <span class="stage-badge"><i class="fa fa-layer-group"></i> Secciones 1, 2 y 3</span>
+    <span class="preview-badge"><i class="fa fa-circle-info"></i> Vista previa · datos de ejemplo</span>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <p class="sidebar-title">Navegación</p>
+    <ul class="sidebar-menu">
+      <li><a href="#"><i class="fa fa-house"></i> Inicio</a></li>
+      <li><a href="#"><i class="fa fa-list-check"></i> Tareas</a></li>
+      <li><a href="#"><i class="fa fa-calendar-days"></i> Calendario</a></li>
+      <li><a href="#"><i class="fa fa-rotate"></i> Recurrentes</a></li>
+      <li class="active"><a href="#" onclick="showView('tablero');return false;"><i class="fa fa-users"></i> Clientes <span class="sidebar-badge">Etapa 5</span></a></li>
+      <li><a href="#"><i class="fa fa-folder-open"></i> Catálogos</a></li>
+    </ul>
+  </aside>
+
+  <div class="content">
+    <div class="crumbbar">
+      <span class="crumb-link" onclick="showView('tablero')">Administrador de clientes</span>
+      <span id="crumb-sep1" style="display:none;">›</span>
+      <span id="crumb-grupo" class="crumb-link" style="display:none;" onclick="if(currentGrupo)openGrupo(currentGrupo)"></span>
+      <span id="crumb-sep2" style="display:none;">›</span>
+      <span id="crumb-client" class="crumb-active" style="display:none;"></span>
+    </div>
+
+    <!-- ===================== SECCIÓN 1 — TABLERO ===================== -->
+    <div id="view-tablero" class="view active">
+      <h1 class="page-title"><i class="fa fa-users"></i> Administrador de Clientes</h1>
+      <p class="page-sub">Cartera completa · <span id="totalClientes"></span> razones sociales agrupadas en <span id="totalGrupos"></span> grupos empresariales.</p>
+
+      <div class="demo-note"><i class="fa fa-triangle-exclamation"></i> Datos de ejemplo tomados de la planilla real entregada (nombres, RUT y grupos), con claves y contactos ficticios por confidencialidad.</div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <i class="fa fa-magnifying-glass"></i>
+          <input id="search" placeholder="Buscar por RUT, razón social o grupo..." oninput="renderTable()">
+        </div>
+        <select id="filtroAnalista" class="tb-select" onchange="renderTable()">
+          <option value="">Todos los analistas</option>
+        </select>
+        <select id="filtroGrupo" class="tb-select" onchange="renderTable()">
+          <option value="">Todos los grupos</option>
+        </select>
+        <div class="col-wrap">
+          <button class="btn" onclick="toggleColPanel()">
+            <i class="fa fa-table-columns"></i> Columnas
+          </button>
+          <div id="colPanel" class="col-panel"></div>
+        </div>
+        <button class="btn btn-primary" onclick="exportCSV()">
+          <i class="fa fa-file-excel"></i> Exportar Excel
+        </button>
+      </div>
+
+      <div class="table-card">
+        <table class="table-fixed">
+          <thead><tr id="theadRowFixed"></tr></thead>
+          <tbody id="tbodyFixed"></tbody>
+        </table>
+        <div class="table-scroll-area">
+          <table class="table-scroll">
+            <thead><tr id="theadRow"></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="table-footer">
+        <span id="tableCount"></span>
+        <span>Clic en el grupo para ver todas sus razones sociales · clic en la fila para abrir la ficha.</span>
+      </div>
+    </div>
+
+    <!-- ===================== VISTA GRUPO EMPRESARIAL ===================== -->
+    <div id="view-grupo" class="view">
+      <div class="grupo-head">
+        <div class="grupo-title-row">
+          <div class="grupo-icon"><i class="fa fa-sitemap"></i></div>
+          <div>
+            <p class="grupo-name" id="grupoNombre"></p>
+            <p class="grupo-meta" id="grupoMeta"></p>
+          </div>
+        </div>
+        <button class="btn" onclick="showView('tablero')"><i class="fa fa-arrow-left"></i> Volver al tablero</button>
+      </div>
+      <div class="info-note"><i class="fa fa-circle-info"></i> Un grupo empresarial reúne varias razones sociales (empresas y/o personas naturales) de un mismo titular. Las tareas y procesos se trabajan a nivel de razón social — selecciona una para abrir su ficha.</div>
+      <div class="razones-grid" id="razonesGrid"></div>
+    </div>
+
+    <!-- ===================== SECCIÓN 2 — FICHA DE CLIENTE ===================== -->
+    <div id="view-ficha" class="view">
+      <div class="ficha-head">
+        <div>
+          <p class="ficha-name" id="fichaNombre"></p>
+          <div class="ficha-meta">
+            <span class="num" id="fichaRut"></span>
+            <span>·</span>
+            <span id="fichaAnalista"></span>
+            <span id="fichaGrupoWrap" style="display:none;">·</span>
+            <span id="fichaGrupoTag" class="grupo-tag" style="display:none;" onclick="toggleGrupoList()"></span>
+          </div>
+          <div id="grupoList" class="grupo-list"></div>
+        </div>
+        <button class="btn" onclick="if(currentClient&&currentClient.grupo){openGrupo(currentClient.grupo)}else{showView('tablero')}"><i class="fa fa-arrow-left"></i> Volver</button>
+      </div>
+
+      <div class="svc-row" id="svcRow"></div>
+
+      <div class="proceso-card">
+        <div class="proceso-top">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <p class="proceso-title" id="procesoTitle"></p>
+            <span class="paquete-badge" id="paqueteBadge" style="display:none;"><i class="fa fa-box-archive"></i> <span id="paqueteBadgeText"></span></span>
+          </div>
+          <span class="status-badge status-open" id="procesoStatus">En ejecución</span>
+        </div>
+        <div class="proceso-grid">
+          <div>
+            <p class="subhead">
+              <span id="paqueteLabel">Tareas recurrentes</span>
+              <span class="btn btn-sm" onclick="abrirModalPaquete()" style="font-weight:700;"><i class="fa fa-box-archive"></i> Elegir paquete</span>
+            </p>
+            <div class="task-list" id="taskList"></div>
+            <div class="add-task-row">
+              <input id="newTaskInput" placeholder="Agregar subtarea suelta y presionar Enter" onkeydown="if(event.key==='Enter')addTask()">
+              <button onclick="addTask()">+ Agregar</button>
+            </div>
+          </div>
+          <div>
+            <p class="subhead">Datos del maestro · Sección 1</p>
+            <div class="maestro-box">
+              <div class="maestro-row">
+                <p class="maestro-label">Clave SII</p>
+                <p class="maestro-val"><span id="claveVal">••••••••</span>
+                  <i id="claveEye" class="fa fa-eye" onclick="toggleClave()"></i>
+                </p>
+              </div>
+              <div class="maestro-row">
+                <p class="maestro-label">Analista / Supervisor</p>
+                <p class="maestro-val" id="contactoVal"></p>
+              </div>
+              <div class="maestro-row">
+                <p class="maestro-label">Socio</p>
+                <p class="maestro-val" id="socioVal"></p>
+              </div>
+              <div class="maestro-row" style="margin-bottom:0;">
+                <p class="maestro-label">Última modificación</p>
+                <p class="maestro-val" id="modVal"></p>
+              </div>
+              <a class="maestro-link" onclick="showView('tablero')">Editar en el tablero →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div>
+          <p class="panel-title">Observaciones del período</p>
+          <textarea class="obs" id="obsText"></textarea>
+          <div class="obs-foot">
+            <span class="obs-time">Última edición: hoy 10:42 · M. Soto</span>
+            <button class="btn btn-navy" onclick="cerrarProceso()"><i class="fa fa-check"></i> Cerrar proceso</button>
+          </div>
+        </div>
+        <div>
+          <p class="panel-title">Histórico de períodos</p>
+          <div id="histList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: Elegir paquete de tareas recurrentes ══ -->
+<div class="modal-bg" id="modalPaquete">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <h3><i class="fa fa-box-archive"></i> Elegir paquete de tareas recurrentes</h3>
+      <button class="modal-close" onclick="cerrarModalPaquete()"><i class="fa fa-xmark"></i></button>
+    </div>
+    <div class="modal-bd" id="paquetesLista"></div>
+    <div class="modal-ft">
+      <button class="btn" onclick="cerrarModalPaquete()">Cancelar</button>
+      <button class="btn btn-primary" onclick="aplicarPaquete()"><i class="fa fa-check"></i> Aplicar paquete</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ══════════════════ CATÁLOGO DE PAQUETES — texto exacto pedido por el cliente ══════════════════ */
+const PAQUETES = {
+  "Contabilidad": {
+    periodo:"Mensual",
+    tareas:["Registro Compras y Ventas","Determinar y Registrar Form 29","Registro Cartola Bancaria","Registro de Honorarios",
+            "Inversiones FFMM, acciones, etc.","Provisiones Varias","Depreciaciones A. Fijo","Correcciones Monetarias",
+            "Centralización de Remuneraciones","Cierre y análisis de Balance y Estado de Resultado"]
+  },
+  "Remuneraciones": {
+    periodo:"Mensual",
+    tareas:["Registro Movimientos del Mes","Envío Liquidaciones de Sueldos","Tesorería Sueldos","Centralización de Remuneraciones",
+            "Libro de Remuneraciones en DT","Carga Previred","Pago Previred"]
+  },
+  "Patente Municipal": {
+    periodo:"Anual",
+    tareas:["Certificado Distribución de Capital y Trabajadores","Certificado Rebaja de Inversión",
+            "Presentación Determinación Patente Municipal","Verificar e informar Pago de Patente Municipal"]
+  },
+  "Impuestos Mensuales (F29 y F50)": {
+    periodo:"Mensual",
+    tareas:["Confección HT Impuestos Mensuales","Verificar Registros Contables vs RCV y Honorarios SII",
+            "Confirmar IUSC con Libro Remuneraciones o Mayor Contable","Revisión SII si hay F29 o F50 Observados",
+            "Revisar en SII si existen proveedores observados del período"]
+  }
+};
+
+/* ══════════════════ CLIENTES — muestra real de la planilla entregada ══════════════════ */
+/* Claves y contactos ficticios; nombres, RUT, grupos y analistas tomados del archivo real. */
+const clients = [
+  {rut:"76.434.601-7", nombre:"Rentas Sequoia SpA (Ex - Miraflores SpA)", grupo:"ALE_CAMPOS", analista:"SE", supervisor:"Guillermo", socio:"Jorge",
+   servicios:["Contabilidad","Impuestos Mensuales (F29 y F50)"], clave:"Ac1954ac&", mod:"Hoy 11:20"},
+  {rut:"77.830.688-3", nombre:"Sequoia Consultores SpA", grupo:"ALE_CAMPOS", analista:"JoF", supervisor:"Jorge", socio:"Jorge",
+   servicios:["Contabilidad"], clave:"Sequ.2025", mod:"Ayer 16:04"},
+  {rut:"76.337.665-6", nombre:"Inversiones y Asesorías Cinco C Limitada", grupo:"ALE_CAMPOS", analista:"SE", supervisor:"Guillermo", socio:"Jorge",
+   servicios:["Contabilidad","Impuestos Mensuales (F29 y F50)"], clave:"Ac9755ac&", mod:"12 ago"},
+  {rut:"8.749.647-3", nombre:"Alejandro Campos", grupo:"ALE_CAMPOS", analista:"JoF", supervisor:"Jorge", socio:"Jorge",
+   servicios:["Impuestos Mensuales (F29 y F50)"], clave:"Ac1954ac&", mod:"10 ago"},
+  {rut:"77.569.048-8", nombre:"Acueducto San Isidro Quilapilún SpA", grupo:"AGUAS PACIFICO", analista:"TV", supervisor:"Teresa", socio:"Hugo",
+   servicios:["Contabilidad","Remuneraciones"], clave:"Acueducto22", mod:"Hoy 09:02"},
+  {rut:"76.580.736-0", nombre:"Aguas Pacífico SpA", grupo:"AGUAS PACIFICO", analista:"TV", supervisor:"Teresa", socio:"Hugo",
+   servicios:["Contabilidad","Remuneraciones","Impuestos Mensuales (F29 y F50)"], clave:"76580736", mod:"Hoy 09:02"},
+  {rut:"76.273.507-5", nombre:"Alpacific Export S.A.", grupo:"CYM", analista:"TV", supervisor:"Teresa", socio:"Hugo",
+   servicios:["Contabilidad"], clave:"Alp273.#", mod:"Ayer 16:04"},
+  {rut:"77.139.396-9", nombre:"Cobre Metales Logística SpA", grupo:"CYM", analista:"AC", supervisor:"Teresa", socio:"Hugo",
+   servicios:["Contabilidad","Impuestos Mensuales (F29 y F50)"], clave:"Log.396#", mod:"12 ago"},
+  {rut:"76.427.959-K", nombre:"Asesorías e Inversiones El Tranque Limitada", grupo:"FELIPE HURTADO", analista:"CF", supervisor:"Guillermo", socio:"Jorge",
+   servicios:["Contabilidad"], clave:"fhp1649", mod:"10 ago"},
+  {rut:"76.116.485-6", nombre:"Asesorías e Inversiones Huinganal Ltda", grupo:"FELIPE HURTADO", analista:"CF", supervisor:"Guillermo", socio:"Jorge",
+   servicios:["Contabilidad"], clave:"fhp1649", mod:"Hoy 11:20"},
+  {rut:"18.933.279-3", nombre:"Federico Rigoli Ross", grupo:"FIDELIS", analista:"AC", supervisor:"Teresa", socio:"Hugo",
+   servicios:["Impuestos Mensuales (F29 y F50)"], clave:"8274.KvG", mod:"Ayer 16:04"},
+  {rut:"96.927.850-2", nombre:"Marketing Relacional S.A.", grupo:"FIDELIS", analista:"AC", supervisor:"Teresa", socio:"Hugo",
+   servicios:["Contabilidad","Remuneraciones","Patente Municipal"], clave:"2812rr", mod:"Hoy 09:02"},
+  {rut:"77.398.443-3", nombre:"Relacional Call Center Limitada", grupo:"FIDELIS", analista:"TV", supervisor:"Teresa", socio:"Hugo",
+   servicios:["Contabilidad","Remuneraciones"], clave:"8334Lrlr", mod:"12 ago"},
+  {rut:"76.170.074-K", nombre:"Agrícola Doña Carla Ltda.", grupo:"FUENTES BRO", analista:"JoF", supervisor:"Jorge", socio:"Jorge",
+   servicios:["Contabilidad","Impuestos Mensuales (F29 y F50)"], clave:"carla211", mod:"Hoy 11:20"},
+  {rut:"77.708.299-K", nombre:"Fuentes Bro Auditores Consultores Ltda.", grupo:"FUENTES BRO", analista:"—", supervisor:"—", socio:"—",
+   servicios:["Contabilidad","Remuneraciones"], clave:"", mod:"Ayer 16:04"},
+  {rut:"77.147.129-3", nombre:"Magna OTEC", grupo:"FUENTES BRO", analista:"JoF", supervisor:"Jorge", socio:"Jorge",
+   servicios:["Contabilidad","Impuestos Mensuales (F29 y F50)"], clave:"Magna2024", mod:"10 ago"},
+  {rut:"76.255.909-9", nombre:"Inmobiliaria La Higuera SpA", grupo:"GUI_GALMEZ", analista:"BR", supervisor:"Guillermo", socio:"Jorge",
+   servicios:["Contabilidad","Patente Municipal"], clave:"48174817", mod:"12 ago"},
+  {rut:"4.608.608-2", nombre:"Gonzalo Aspillaga", grupo:null, analista:"JoF", supervisor:"Jorge", socio:"Jorge",
+   servicios:["Impuestos Mensuales (F29 y F50)"], clave:"aspillaga1", mod:"10 ago"},
+  {rut:"78.186.704-7", nombre:"Raíz Modular Arquitectura, Ingeniería y Paisaje Limitada", grupo:null, analista:"JoF", supervisor:"Jorge", socio:"Jorge",
+   servicios:["Contabilidad","Remuneraciones"], clave:"Rmaipl78@", mod:"Hoy 09:02"},
+  {rut:"76.427.922-0", nombre:"Inversiones y Asesorías Rodium Ltda", grupo:"FRANCISCO MUÑOZ", analista:"CF", supervisor:"Teresa", socio:"Hugo",
+   servicios:["Contabilidad"], clave:"76427922", mod:"Ayer 16:04"},
+  {rut:"6.025.878-3", nombre:"Francisco Muñoz", grupo:"FRANCISCO MUÑOZ", analista:"CF", supervisor:"Teresa", socio:"Hugo",
+   servicios:["Impuestos Mensuales (F29 y F50)"], clave:"fjmmsii", mod:"12 ago"}
+];
+
+const COLUMNS = [
+  {key:"rut", label:"RUT", fixed:true},
+  {key:"nombre", label:"Razón social", fixed:true},
+  {key:"grupo", label:"Grupo empresarial"},
+  {key:"servicios", label:"Servicios contratados"},
+  {key:"analista", label:"Analista"},
+  {key:"socio", label:"Socio"},
+  {key:"clave", label:"Clave SII"},
+  {key:"mod", label:"Últ. modificación"}
+];
+let visibleCols = {}; COLUMNS.forEach(c=>visibleCols[c.key]=true);
+
+const AV_COLORS = ["#1a2b5e","#2ec4b6","#8b5cf6","#f59e0b","#3b82f6","#e84545"];
+function avColor(str){ let h=0; for(let i=0;i<str.length;i++) h = str.charCodeAt(i) + ((h<<5)-h); return AV_COLORS[Math.abs(h)%AV_COLORS.length]; }
+function initials(str){ return (str||'?').trim().split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+
+/* ══ ESTADO POR CLIENTE: tareas, paquete activo, historial, observaciones ══ */
+const state = {};
+clients.forEach((c,i)=>{
+  const svc = c.servicios[0];
+  state[c.rut] = {
+    activeSvc: svc,
+    paqueteBySvc: {},     // servicio -> nombre de paquete aplicado (o null)
+    tasksBySvc: {},
+    hist: [
+      {period:"Julio 2026", status:"Cerrado", result:"Cierre sin observaciones. Documentación completa."},
+      {period:"Junio 2026", status:"Cerrado", result:"Cliente entregó boletas con 2 días de atraso, sin impacto en el cierre."},
+      {period:"Mayo 2026", status:"Cerrado", result:"Cierre sin observaciones."}
+    ],
+    obs: i===0 ? "Cliente entregó boletas incompletas de julio — pendiente respaldo de 2 facturas antes del cierre." : ""
+  };
+  c.servicios.forEach(s=>{
+    // Si el servicio coincide con un paquete conocido, se precarga como demo
+    const pk = PAQUETES[s];
+    state[c.rut].paqueteBySvc[s] = pk ? s : null;
+    state[c.rut].tasksBySvc[s] = pk
+      ? pk.tareas.map((t,idx)=>({text:t, done: idx<2, enabled:true, encargado:c.analista}))
+      : [];
+  });
+});
+
+let currentRut = null;
+let currentGrupo = null;
+let currentClient = null;
+let modalSvcTarget = null;
+
+/* ══ NAVEGACIÓN ══ */
+function showView(v){
+  ['tablero','grupo','ficha'].forEach(x=>document.getElementById('view-'+x).classList.toggle('active', x===v));
+  document.getElementById('crumb-sep1').style.display = v!=='tablero' ? 'inline' : 'none';
+  document.getElementById('crumb-grupo').style.display = (v==='grupo'||(v==='ficha'&&currentClient&&currentClient.grupo)) ? 'inline' : 'none';
+  document.getElementById('crumb-sep2').style.display = v==='ficha' ? 'inline' : 'none';
+  document.getElementById('crumb-client').style.display = v==='ficha' ? 'inline' : 'none';
+  window.scrollTo(0,0);
+}
+
+/* ══ VISTA GRUPO EMPRESARIAL ══ */
+function openGrupo(grupo){
+  currentGrupo = grupo;
+  const razones = clients.filter(c=>c.grupo===grupo);
+  document.getElementById('grupoNombre').textContent = grupo;
+  document.getElementById('grupoMeta').textContent = razones.length + ' razones sociales vinculadas';
+  document.getElementById('crumb-grupo').textContent = grupo;
+
+  document.getElementById('razonesGrid').innerHTML = razones.map(c=>`
+    <div class="razon-card" onclick="openFicha('${c.rut}')">
+      <p class="razon-name">${c.nombre}</p>
+      <p class="razon-rut num">${c.rut}</p>
+      <div class="razon-svc">${c.servicios.map(s=>`<span class="chip">${s}</span>`).join('')}</div>
+      <div class="razon-foot">
+        <span><i class="fa fa-user" style="margin-right:4px;"></i>${c.analista}</span>
+        <span>${c.mod}</span>
+      </div>
+    </div>`).join('');
+
+  showView('grupo');
+}
+
+/* ══ FICHA DE CLIENTE (Sección 2) ══ */
+function openFicha(rut){
+  currentRut = rut;
+  const c = clients.find(x=>x.rut===rut);
+  currentClient = c;
+  document.getElementById('fichaNombre').textContent = c.nombre;
+  document.getElementById('fichaRut').textContent = c.rut;
+  document.getElementById('fichaAnalista').textContent = "Analista: " + c.analista + (c.supervisor && c.supervisor!=='—' ? " · Sup: " + c.supervisor : "");
+  document.getElementById('crumb-client').textContent = c.nombre;
+
+  const grupoTag = document.getElementById('fichaGrupoTag');
+  const grupoWrap = document.getElementById('fichaGrupoWrap');
+  if(c.grupo){
+    grupoTag.style.display='inline-block'; grupoWrap.style.display='inline';
+    grupoTag.innerHTML = '<i class="fa fa-sitemap" style="font-size:10px;"></i> ' + c.grupo + ' <i class="fa fa-chevron-down" style="font-size:9px;"></i>';
+    const linked = clients.filter(x=>x.grupo===c.grupo && x.rut!==c.rut);
+    document.getElementById('grupoList').innerHTML = linked.map(x=>`<div onclick="openFicha('${x.rut}')">${x.nombre} · <span class="num">${x.rut}</span></div>`).join('') || '<div style="opacity:.6;">Única razón social del grupo</div>';
+    document.getElementById('grupoList').classList.remove('open');
+    document.getElementById('crumb-grupo').style.display = 'inline';
+    document.getElementById('crumb-sep1').style.display = 'inline';
+  } else {
+    grupoTag.style.display='none'; grupoWrap.style.display='none';
+    document.getElementById('crumb-grupo').style.display = 'none';
+  }
+
+  document.getElementById('claveVal').textContent = '••••••••';
+  document.getElementById('claveVal').dataset.real = c.clave || '(sin registrar)';
+  document.getElementById('claveVal').dataset.shown = 'false';
+  document.getElementById('contactoVal').textContent = (c.analista||'—') + (c.supervisor && c.supervisor!=='—' ? ' / ' + c.supervisor : '');
+  document.getElementById('socioVal').textContent = c.socio || '—';
+  document.getElementById('modVal').textContent = c.mod;
+  document.getElementById('obsText').value = state[c.rut].obs;
+
+  renderServicios(c);
+  renderHistorial(c);
+  showView('ficha');
+}
+
+function renderServicios(c){
+  const wrap = document.getElementById('svcRow');
+  wrap.innerHTML = c.servicios.map(s=>`
+    <div class="svc-chip ${state[c.rut].activeSvc===s?'active':''}" onclick="selectSvc('${s.replace(/'/g,"\\'")}')">
+      <span class="svc-name">${s}</span>
+      <span class="svc-period">${(PAQUETES[s]&&PAQUETES[s].periodo)||'Personalizado'}</span>
+    </div>`).join('');
+  renderProceso(c);
+}
+
+function selectSvc(svc){
+  state[currentRut].activeSvc = svc;
+  renderServicios(currentClient);
+}
+
+function renderProceso(c){
+  const svc = state[c.rut].activeSvc;
+  document.getElementById('procesoTitle').textContent = `Proceso activo · ${svc} — Agosto 2026`;
+  document.getElementById('paqueteLabel').textContent = `Tareas recurrentes`;
+
+  const pk = state[c.rut].paqueteBySvc[svc];
+  const badge = document.getElementById('paqueteBadge');
+  if(pk){
+    badge.style.display='inline-flex';
+    document.getElementById('paqueteBadgeText').textContent = 'Paquete: ' + pk;
+  } else {
+    badge.style.display='none';
+  }
+  renderTasks();
+}
+
+function renderTasks(){
+  const svc = state[currentRut].activeSvc;
+  const tasks = state[currentRut].tasksBySvc[svc] || [];
+  const list = document.getElementById('taskList');
+  if(!tasks.length){
+    list.innerHTML = `<div style="text-align:center;padding:26px 10px;color:var(--text-muted);font-size:12.5px;">
+      Sin subtareas para este servicio todavía.<br>Elige un paquete o agrega subtareas sueltas abajo.</div>`;
+    return;
+  }
+  list.innerHTML = tasks.map((t,i)=>`
+    <div class="task-row ${t.done?'done':''} ${!t.enabled?'disabled':''}">
+      <input type="checkbox" ${t.done?'checked':''} ${!t.enabled?'disabled':''} onchange="toggleTask(${i})">
+      <span class="task-text">${t.text}</span>
+      <span class="task-enc" title="Reasignar encargado" onclick="reasignarTask(${i})"><i class="fa fa-user"></i> ${t.encargado||'—'}</span>
+      <span class="task-toggle ${t.enabled?'':'off'}" onclick="toggleEnabled(${i})">${t.enabled?'Incluida próx. período':'Excluida próx. período'}</span>
+    </div>`).join('');
+}
+function toggleTask(i){
+  const svc = state[currentRut].activeSvc;
+  state[currentRut].tasksBySvc[svc][i].done = !state[currentRut].tasksBySvc[svc][i].done;
+  renderTasks();
+}
+function toggleEnabled(i){
+  const svc = state[currentRut].activeSvc;
+  const t = state[currentRut].tasksBySvc[svc][i];
+  t.enabled = !t.enabled;
+  renderTasks();
+  showToast(t.enabled ? 'Subtarea habilitada para el próximo período' : 'Subtarea deshabilitada — no se regenerará el próximo período');
+}
+function reasignarTask(i){
+  const svc = state[currentRut].activeSvc;
+  const t = state[currentRut].tasksBySvc[svc][i];
+  const nuevo = prompt('Reasignar subtarea "' + t.text + '" a (iniciales del encargado):', t.encargado||'');
+  if(nuevo===null) return;
+  t.encargado = nuevo.trim().toUpperCase() || t.encargado;
+  renderTasks();
+  showToast('Encargado de la subtarea actualizado');
+}
+function addTask(){
+  const input = document.getElementById('newTaskInput');
+  if(!input.value.trim()) return;
+  const svc = state[currentRut].activeSvc;
+  if(!state[currentRut].tasksBySvc[svc]) state[currentRut].tasksBySvc[svc] = [];
+  state[currentRut].tasksBySvc[svc].push({text:input.value.trim(), done:false, enabled:true, encargado:currentClient.analista});
+  input.value='';
+  renderTasks();
+  showToast('Subtarea agregada al checklist');
+}
+
+/* ══ MODAL: elegir paquete ══ */
+function abrirModalPaquete(){
+  modalSvcTarget = state[currentRut].activeSvc;
+  const actual = state[currentRut].paqueteBySvc[modalSvcTarget];
+  const lista = document.getElementById('paquetesLista');
+  lista.innerHTML = Object.keys(PAQUETES).map(nombre=>{
+    const pk = PAQUETES[nombre];
+    return `
+    <label class="paquete-opt ${actual===nombre?'sel':''}" onclick="selPaquete(this,'${nombre.replace(/'/g,"\\'")}')">
+      <input type="radio" name="pkopt" ${actual===nombre?'checked':''}>
+      <div>
+        <div class="paquete-opt-title">${nombre} <span style="font-weight:400;color:var(--text-muted);font-size:11px;">· ${pk.periodo}</span></div>
+        <div class="paquete-opt-sub">${pk.tareas.join(' · ')}</div>
+      </div>
+    </label>`;
+  }).join('');
+  document.getElementById('modalPaquete').classList.add('open');
+}
+function selPaquete(el, nombre){
+  document.querySelectorAll('.paquete-opt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+  el.querySelector('input').checked = true;
+  modalSvcTarget = {svc: state[currentRut].activeSvc, paquete: nombre};
+}
+function cerrarModalPaquete(){ document.getElementById('modalPaquete').classList.remove('open'); }
+function aplicarPaquete(){
+  if(!modalSvcTarget || typeof modalSvcTarget === 'string'){
+    showToast('Selecciona un paquete de la lista');
+    return;
+  }
+  const {svc, paquete} = modalSvcTarget;
+  const pk = PAQUETES[paquete];
+  state[currentRut].paqueteBySvc[svc] = paquete;
+  state[currentRut].tasksBySvc[svc] = pk.tareas.map(t=>({text:t, done:false, enabled:true, encargado:currentClient.analista}));
+  cerrarModalPaquete();
+  renderProceso(currentClient);
+  showToast('Paquete "' + paquete + '" aplicado — ' + pk.tareas.length + ' subtareas generadas, encargado ' + currentClient.analista);
+}
+
+function toggleClave(){
+  const el = document.getElementById('claveVal');
+  const eye = document.getElementById('claveEye');
+  const shown = el.dataset.shown === 'true';
+  el.textContent = shown ? '••••••••' : el.dataset.real;
+  el.dataset.shown = shown ? 'false' : 'true';
+  eye.className = shown ? 'fa fa-eye' : 'fa fa-eye-slash';
+}
+
+function toggleGrupoList(){ document.getElementById('grupoList').classList.toggle('open'); }
+
+function renderHistorial(c){
+  const hist = state[c.rut].hist;
+  document.getElementById('histList').innerHTML = hist.map((h,i)=>`
+    <div class="hist-item" id="hist-${i}">
+      <div class="hist-head" onclick="toggleHist(${i})">
+        <span>${h.period}</span>
+        <span style="display:flex;align-items:center;gap:9px;">
+          <span class="status-badge status-closed">${h.status}</span>
+          <i class="fa fa-chevron-right chev"></i>
+        </span>
+      </div>
+      <div class="hist-body">${h.result}</div>
+    </div>`).join('');
+}
+function toggleHist(i){ document.getElementById('hist-'+i).classList.toggle('open'); }
+
+function cerrarProceso(){
+  const svc = state[currentRut].activeSvc;
+  const c = currentClient;
+  state[currentRut].hist.unshift({period: svc + " — Agosto 2026", status:"Cerrado", result: document.getElementById('obsText').value || "Cierre sin observaciones."});
+  document.getElementById('procesoStatus').textContent = 'Cerrado';
+  document.getElementById('procesoStatus').className = 'status-badge status-closed';
+  renderHistorial(c);
+  showToast('Proceso cerrado — ' + svc + ', agosto 2026');
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.innerHTML = '<i class="fa fa-circle-check"></i> ' + msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+/* ---------- Tablero (Sección 1) ---------- */
+function buildFilters(){
+  const selA = document.getElementById('filtroAnalista');
+  [...new Set(clients.map(c=>c.analista).filter(a=>a && a!=='—'))].sort().forEach(a=>{
+    const o = document.createElement('option'); o.value=a; o.textContent=a; selA.appendChild(o);
+  });
+  const selG = document.getElementById('filtroGrupo');
+  [...new Set(clients.map(c=>c.grupo).filter(Boolean))].sort().forEach(g=>{
+    const o = document.createElement('option'); o.value=g; o.textContent=g; selG.appendChild(o);
+  });
+  document.getElementById('totalClientes').textContent = clients.length;
+  document.getElementById('totalGrupos').textContent = new Set(clients.map(c=>c.grupo).filter(Boolean)).size;
+}
+
+function toggleColPanel(){
+  const p = document.getElementById('colPanel');
+  if(!p.innerHTML){
+    p.innerHTML = COLUMNS.map(c=>`
+      <label class="col-item ${c.fixed?'disabled':''}">
+        <input type="checkbox" ${visibleCols[c.key]?'checked':''} ${c.fixed?'disabled':''} onchange="toggleCol('${c.key}')">
+        ${c.label}${c.fixed?' (fija)':''}
+      </label>`).join('');
+  }
+  p.classList.toggle('open');
+}
+function toggleCol(key){
+  visibleCols[key] = !visibleCols[key];
+  renderTable();
+}
+document.addEventListener('click', e=>{
+  const wrap = document.querySelector('.col-wrap');
+  if(wrap && !wrap.contains(e.target)) document.getElementById('colPanel').classList.remove('open');
+});
+
+function getFiltered(){
+  const q = document.getElementById('search').value.toLowerCase();
+  const an = document.getElementById('filtroAnalista').value;
+  const gr = document.getElementById('filtroGrupo').value;
+  return clients.filter(c=>{
+    const matchQ = !q || c.rut.toLowerCase().includes(q) || c.nombre.toLowerCase().includes(q) || (c.grupo||'').toLowerCase().includes(q);
+    const matchA = !an || c.analista===an;
+    const matchG = !gr || c.grupo===gr;
+    return matchQ && matchA && matchG;
+  });
+}
+
+const FIXED_KEYS = ['rut','nombre'];
+
+function renderTable(){
+  const rows = getFiltered();
+
+  // ── Tabla fija: RUT + Razón social, siempre visibles, nunca se ocultan ni scrollean ──
+  document.getElementById('theadRowFixed').innerHTML =
+    `<th>RUT</th><th>Razón social</th>`;
+  document.getElementById('tbodyFixed').innerHTML = rows.map(c=>`
+    <tr onclick="openFicha('${c.rut}')">
+      <td class="num">${c.rut}</td>
+      <td title="${c.nombre}"><strong>${c.nombre}</strong></td>
+    </tr>`).join('');
+
+  // ── Tabla scrolleable: el resto de columnas, según selector de Columnas ──
+  const scrollCols = COLUMNS.filter(c=>!FIXED_KEYS.includes(c.key));
+  document.getElementById('theadRow').innerHTML = scrollCols.map(c=>{
+    if(!visibleCols[c.key]) return '';
+    return `<th>${c.label}</th>`;
+  }).join('');
+
+  document.getElementById('tbody').innerHTML = rows.map(c=>{
+    let cells = '';
+    if(visibleCols.grupo) cells += `<td>${c.grupo?`<span class="chip chip-grupo" onclick="event.stopPropagation();openGrupo('${c.grupo}')">${c.grupo}</span>`:'<span style="color:var(--text-muted);">—</span>'}</td>`;
+    if(visibleCols.servicios) cells += `<td>${c.servicios.map(s=>`<span class="chip">${s}</span>`).join('')}</td>`;
+    if(visibleCols.analista) cells += `<td><span class="avatar-mini" style="background:${avColor(c.analista)};">${c.analista==='—'?'?':c.analista}</span>${c.analista}</td>`;
+    if(visibleCols.socio) cells += `<td>${c.socio}</td>`;
+    if(visibleCols.clave) cells += `<td><span class="key-cell">•••••••• <i class="fa fa-eye" onclick="event.stopPropagation()"></i></span></td>`;
+    if(visibleCols.mod) cells += `<td style="color:var(--text-muted);">${c.mod}</td>`;
+    return `<tr onclick="openFicha('${c.rut}')">${cells}</tr>`;
+  }).join('');
+
+  document.getElementById('tableCount').textContent = `${rows.length} de ${clients.length} razones sociales`;
+  syncTableRowHeights();
+}
+
+/* Iguala la altura de cada fila entre la tabla fija y la scrolleable (el contenido
+   de las columnas variables — ej. varios chips de servicios — puede ocupar más alto). */
+function syncTableRowHeights(){
+  requestAnimationFrame(()=>{
+    const fixedRows = document.querySelectorAll('#tbodyFixed tr');
+    const scrollRows = document.querySelectorAll('#tbody tr');
+    fixedRows.forEach((tr,i)=>{
+      const other = scrollRows[i];
+      if(!other) return;
+      tr.style.height = ''; other.style.height = '';
+      const h = Math.max(tr.offsetHeight, other.offsetHeight);
+      tr.style.height = h+'px'; other.style.height = h+'px';
+    });
+  });
+}
+
+
+function exportCSV(){
+  const rows = getFiltered();
+  const cols = COLUMNS.filter(c=>visibleCols[c.key]);
+  const header = cols.map(c=>c.label).join(',');
+  const lines = rows.map(c=>{
+    return cols.map(col=>{
+      if(col.key==='servicios') return `"${c.servicios.join(' / ')}"`;
+      if(col.key==='grupo') return c.grupo||'';
+      if(col.key==='clave') return '****';
+      return c[col.key] ?? '';
+    }).join(',');
+  });
+  const csv = [header, ...lines].join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'clientes_fuentes_bros.csv';
+  link.click();
+  showToast('Exportado: ' + rows.length + ' registros, ' + cols.length + ' columnas visibles');
+}
+
+buildFilters();
+renderTable();
+</script>
+</body>
+</html>

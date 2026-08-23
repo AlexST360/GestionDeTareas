@@ -25,12 +25,13 @@ function require_role(array $roles): void {
 
 /**
  * Verifica si el usuario puede ver una tarea según rol.
- * Reglas base:
- * - Admin (1): ve todo
- * - Usuario (3): solo tareas asignadas a él (asignado_a)
+ * Solo usar cuando NO hay conexión a BD disponible (casos sin $conn).
+ * Para la comprobación real con equipo del Líder usar tarea_es_visible_para_usuario() en TareasController.
  *
- * Nota: la regla completa de Líder (2) la cerramos en el Sprint 1 Paso 4
- * con query real de equipo (leader_id).
+ * Reglas:
+ * - Admin (1): ve todo
+ * - Líder (2): solo tareas donde es responsable directo (sin verificar equipo — usar la función con $conn para eso)
+ * - Usuario (3): solo tareas asignadas a él
  */
 function user_can_view_task(array $tarea): bool {
     $uid = (int)($_SESSION['usuario_id'] ?? 0);
@@ -38,14 +39,8 @@ function user_can_view_task(array $tarea): bool {
 
     if ($uid <= 0 || $rid <= 0) return false;
 
-    if ($rid === 1) return true; // admin
+    if ($rid === 1) return true;
 
-    if ($rid === 3) {
-        return isset($tarea['asignado_a']) && (int)$tarea['asignado_a'] === $uid;
-    }
-
-    // Líder (2) lo dejamos abierto por ahora; se define exacto con SQL en Paso 4
-    if ($rid === 2) return true;
-
-    return false;
+    // Líder y Usuario: solo si es el responsable directo
+    return isset($tarea['asignado_a']) && (int)$tarea['asignado_a'] === $uid;
 }

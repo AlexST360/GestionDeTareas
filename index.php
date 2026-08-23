@@ -26,7 +26,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // 5. Si el usuario no está logeado → mostrar login
-if (!isset($_SESSION['usuario'])) {
+if (!isset($_SESSION['usuario_data'])) {
     include __DIR__ . '/views/login.php';
     exit;
 }

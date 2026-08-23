@@ -4,7 +4,8 @@
 // ============================================================
 
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
 
 if (session_status() === PHP_SESSION_NONE) session_start();
 
@@ -37,12 +38,12 @@ function validate_password_policy(string $pass): bool {
 }
 
 // Verificar sesión
-if (!isset($_SESSION['usuario'])) {
+if (!isset($_SESSION['usuario_data'])) {
     redirect_to('/SystemFntsBro/views/login.php');
 }
 
-// Verificar rol de administrador (robusto)
-$rolSesion = $_SESSION['rol'] ?? ($_SESSION['usuario']['rol'] ?? null);
+// Verificar rol de administrador
+$rolSesion = $_SESSION['rol'] ?? ($_SESSION['usuario_data']['rol'] ?? null);
 if ($rolSesion !== 'admin') {
     http_response_code(403);
     echo "Acceso denegado. Solo administradores.";
@@ -89,7 +90,7 @@ if ($action === 'store' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $nombre = limpiar($_POST['nombre'] ?? '');
     $email  = limpiar($_POST['email'] ?? '');
 
-    // ✅ Permitir admin / lider / usuario
+    //  Permitir admin / lider / usuario
     $rol = strtolower(trim($_POST['rol'] ?? 'usuario'));
     $permitidos = ['admin', 'lider', 'usuario'];
     if (!in_array($rol, $permitidos, true)) $rol = 'usuario';
@@ -252,15 +253,24 @@ if ($action === 'delete') {
     }
 
     // Evitar que el usuario actual se elimine a sí mismo (admin incluido)
-    $usuarioActualId = (int)($_SESSION['usuario']['id'] ?? 0);
+    $usuarioActualId = (int)($_SESSION['usuario_id'] ?? 0);
     if ($usuarioActualId === $id) {
         flash_set('error', 'No puedes eliminar tu propio usuario.');
         redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=list');
     }
 
+    $bloqueo = usuario_bloqueo_eliminar($conn, $id);
+    if ($bloqueo !== null) {
+        flash_set('error', $bloqueo);
+        redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=list');
+    }
+
+    // Desasociar tareas terminadas para que la FK no bloquee el DELETE
+    usuario_limpiar_tareas_terminadas($conn, $id);
+
     $ok = usuario_eliminar($conn, $id);
     if (!$ok) {
-        flash_set('error', 'Error al eliminar usuario: ' . $conn->error);
+        flash_set('error', 'No se pudo eliminar el usuario: ' . ($conn->error ?: 'error desconocido'));
         redirect_to('/SystemFntsBro/app/controllers/UsuariosController.php?action=list');
     }
 

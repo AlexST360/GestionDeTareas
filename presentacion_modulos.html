@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuevos Módulos — Fuentes Bros Sistema Interno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent:      #2ec4b6;
+  --accent-d:    #1fa99d;
+  --navy:        #1a2b5e;
+  --navy-mid:    #243570;
+  --bg:          #EEF2F7;
+  --card:        #ffffff;
+  --text:        #0f1e3d;
+  --mid:         #4a5f82;
+  --soft:        #8899bb;
+  --border:      #D8E2EE;
+  --green:       #10b981;
+  --green-bg:    #D1FAF0;
+  --orange:      #f59e0b;
+  --orange-bg:   #FEF3CD;
+  --red:         #e84545;
+  --red-bg:      #FEE8E8;
+  --purple:      #8b5cf6;
+  --purple-bg:   #F3F0FF;
+  --blue:        #3b82f6;
+  --blue-bg:     #EBF5FF;
+  --teal-bg:     #e8f9f7;
+}
+*  { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Jost', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ══ PORTADA ══════════════════════════════════════════════ */
+.cover {
+  background: var(--navy);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 40px;
+  position: relative;
+  overflow: hidden;
+}
+.cover::before {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(46,196,182,.12) 0%, transparent 70%);
+  top: -100px; right: -100px;
+}
+.cover::after {
+  content: '';
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(46,196,182,.08) 0%, transparent 70%);
+  bottom: -80px; left: -80px;
+}
+.cover-logo {
+  width: 70px; height: 70px; border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-d));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 800; color: #fff;
+  letter-spacing: -2px; margin: 0 auto 28px;
+  position: relative; z-index: 1;
+  box-shadow: 0 8px 32px rgba(46,196,182,.35);
+}
+.cover-tag {
+  display: inline-block;
+  background: rgba(46,196,182,.15);
+  border: 1px solid rgba(46,196,182,.35);
+  color: var(--accent);
+  border-radius: 20px; padding: 5px 16px;
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.2px;
+  margin-bottom: 20px; position: relative; z-index: 1;
+}
+.cover h1 {
+  font-size: 40px; font-weight: 700; color: #fff;
+  line-height: 1.15; margin-bottom: 16px;
+  position: relative; z-index: 1;
+}
+.cover h1 span { color: var(--accent); }
+.cover-sub {
+  font-size: 17px; color: rgba(255,255,255,.55);
+  font-weight: 400; margin-bottom: 48px;
+  position: relative; z-index: 1;
+  max-width: 560px;
+}
+.cover-chips {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  justify-content: center; margin-bottom: 60px;
+  position: relative; z-index: 1;
+}
+.cover-chip {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  color: rgba(255,255,255,.75);
+  border-radius: 8px; padding: 8px 16px;
+  font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 7px;
+}
+.cover-chip .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  flex-shrink: 0;
+}
+.cover-scroll {
+  position: relative; z-index: 1;
+  color: rgba(255,255,255,.3); font-size: 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.cover-scroll-arrow {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+
+/* ══ PAGE ══════════════════════════════════════════════════ */
+.page { max-width: 900px; margin: 0 auto; padding: 60px 24px 80px; }
+
+/* ══ SECTION TITLE ════════════════════════════════════════ */
+.section-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1.5px; color: var(--soft);
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 24px;
+}
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ══ MODULE BLOCK ═════════════════════════════════════════ */
+.mod-block { margin-bottom: 56px; }
+
+.mod-hero {
+  border-radius: 14px; padding: 28px 30px 24px;
+  margin-bottom: 20px; position: relative; overflow: hidden;
+}
+.mod-hero::before {
+  content: '';
+  position: absolute; right: -30px; top: -30px;
+  width: 180px; height: 180px; border-radius: 50%;
+  opacity: .07;
+}
+.mod-hero.c1 { background: linear-gradient(135deg, var(--purple-bg), #ede9fe); border: 1.5px solid #c4b5fd; }
+.mod-hero.c1::before { background: var(--purple); }
+.mod-hero.c2 { background: linear-gradient(135deg, var(--blue-bg), #dbeafe); border: 1.5px solid #93c5fd; }
+.mod-hero.c2::before { background: var(--blue); }
+.mod-hero.c3 { background: linear-gradient(135deg, var(--teal-bg), #ccfbf1); border: 1.5px solid #5eead4; }
+.mod-hero.c3::before { background: var(--accent); }
+.mod-hero.c4 { background: linear-gradient(135deg, var(--orange-bg), #fef9c3); border: 1.5px solid #fcd34d; }
+.mod-hero.c4::before { background: var(--orange); }
+.mod-hero.c5 { background: linear-gradient(135deg, #fce7f3, #fdf2f8); border: 1.5px solid #f9a8d4; }
+.mod-hero.c5::before { background: #ec4899; }
+
+.mod-num {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  opacity: .55; margin-bottom: 8px;
+}
+.mod-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.mod-title { font-size: 22px; font-weight: 700; line-height: 1.2; margin-bottom: 8px; }
+.mod-desc  { font-size: 14px; line-height: 1.6; opacity: .7; max-width: 620px; }
+.mod-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+  border: 1px solid currentColor; opacity: .7;
+  flex-shrink: 0;
+}
+
+/* ══ FEATURE LIST ═════════════════════════════════════════ */
+.feat-list { display: flex; flex-direction: column; gap: 12px; }
+
+.feat-item {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 16px 18px;
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.feat-icon {
+  width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.feat-body { flex: 1; }
+.feat-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.feat-detail { font-size: 13px; color: var(--mid); line-height: 1.55; }
+.feat-detail ul { margin: 6px 0 0 16px; }
+.feat-detail ul li { margin-bottom: 3px; }
+
+/* ══ NOTIFICATION STRIP ════════════════════════════════════ */
+.notif-group {
+  background: var(--navy);
+  border-radius: 12px; padding: 20px 22px;
+  margin-top: 14px;
+}
+.notif-group-title {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: rgba(255,255,255,.4);
+  margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.notif-group-title::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,.1); }
+
+.notif-list { display: flex; flex-direction: column; gap: 8px; }
+.notif-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: rgba(255,255,255,.06); border-radius: 8px;
+  padding: 11px 14px; border: 1px solid rgba(255,255,255,.08);
+}
+.notif-bell {
+  width: 28px; height: 28px; border-radius: 6px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+}
+.notif-bell.nb-green  { background: rgba(16,185,129,.2);  color: var(--green); }
+.notif-bell.nb-teal   { background: rgba(46,196,182,.2);  color: var(--accent); }
+.notif-bell.nb-orange { background: rgba(245,158,11,.2);  color: var(--orange); }
+.notif-bell.nb-red    { background: rgba(232,69,69,.2);   color: var(--red); }
+.notif-bell.nb-blue   { background: rgba(59,130,246,.2);  color: var(--blue); }
+.notif-bell.nb-purple { background: rgba(139,92,246,.2);  color: var(--purple); }
+
+.notif-body { flex: 1; }
+.notif-who { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: rgba(255,255,255,.35); margin-bottom: 3px; }
+.notif-text { font-size: 13px; color: rgba(255,255,255,.8); line-height: 1.4; }
+.notif-text strong { color: #fff; }
+.notif-text em { color: var(--accent); font-style: normal; }
+
+/* ══ INTEGRATION BADGE ════════════════════════════════════ */
+.integ-row {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;
+}
+.integ-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--bg); border: 1.5px solid var(--border);
+  border-radius: 6px; padding: 5px 11px; font-size: 12px; font-weight: 600;
+  color: var(--mid);
+}
+.integ-chip .arrow { color: var(--accent); font-size: 10px; }
+
+/* ══ RESUMEN FINAL ════════════════════════════════════════ */
+.summary-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 14px;
+  margin-bottom: 28px;
+}
+.summary-kpi {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 18px 20px; text-align: center;
+}
+.summary-kpi .sk-num { font-size: 32px; font-weight: 700; line-height: 1; }
+.summary-kpi .sk-label { font-size: 12px; color: var(--soft); margin-top: 5px; }
+
+/* ══ DIVIDER ══════════════════════════════════════════════ */
+.divider { height: 1px; background: var(--border); margin: 40px 0; }
+
+/* ══ UTIL ═════════════════════════════════════════════════ */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
+}
+.badge-green  { background: var(--green-bg);  color: var(--green); }
+.badge-orange { background: var(--orange-bg); color: #92400e; }
+.badge-red    { background: var(--red-bg);    color: var(--red); }
+.badge-purple { background: var(--purple-bg); color: var(--purple); }
+.badge-blue   { background: var(--blue-bg);   color: var(--blue); }
+.badge-teal   { background: var(--teal-bg);   color: var(--accent-d); }
+.badge-navy   { background: var(--navy);      color: #fff; }
+
+@media print {
+  .cover { min-height: auto; page-break-after: always; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     PORTADA
+═══════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-logo">FB</div>
+  <div class="cover-tag">Sistema Interno — Nuevas funcionalidades</div>
+  <h1>Lo que viene al<br><span>sistema de tareas</span></h1>
+  <p class="cover-sub">5 módulos que complementan el sistema actual para mejorar el seguimiento, la coordinación del equipo y la automatización de tareas repetitivas.</p>
+  <div class="cover-chips">
+    <div class="cover-chip"><div class="dot" style="background:#8b5cf6;"></div> Columna Encargado</div>
+    <div class="cover-chip"><div class="dot" style="background:#3b82f6;"></div> Filtros profesionales</div>
+    <div class="cover-chip"><div class="dot" style="background:#2ec4b6;"></div> Tareas recurrentes</div>
+    <div class="cover-chip"><div class="dot" style="background:#f59e0b;"></div> Reasignación masiva</div>
+    <div class="cover-chip"><div class="dot" style="background:#ec4899;"></div> Gestión de vacaciones</div>
+  </div>
+  <div class="cover-scroll">
+    <div>Ver detalle completo</div>
+    <div class="cover-scroll-arrow">↓</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     CONTENIDO
+═══════════════════════════════════════════ -->
+<div class="page">
+
+  <!-- ── Resumen numérico ── -->
+  <div class="section-label">Resumen de alcance</div>
+  <div class="summary-grid">
+    <div class="summary-kpi">
+      <div class="sk-num" style="color:var(--navy);">5</div>
+      <div class="sk-label">módulos nuevos</div>
+    </div>
+    <div class="summary-kpi">
+      <div class="sk-num" style="color:var(--accent-d);">14+</div>
+      <div class="sk-label">pantallas y vistas</div>
+    </div>
+    <div class="summary-kpi">
+      <div class="sk-num" style="color:var(--purple);">12+</div>
+      <div class="sk-label">notificaciones automáticas</div>
+    </div>
+  </div>
+  <div class="divider"></div>
+
+
+  <!-- ═══════════════════════════════════════
+       MÓDULO 1 — COLUMNA ENCARGADO
+  ════════════════════════════════════════ -->
+  <div class="mod-block">
+    <div class="section-label">Módulo 01</div>
+    <div class="mod-hero c1">
+      <div class="mod-num">Mejora al tablero principal</div>
+      <div class="mod-title-row">
+        <div>
+          <div class="mod-title">Columna Encargado</div>
+          <div class="mod-desc">Agrega visibilidad directa de quién es responsable de cada tarea en el tablero principal, sin necesidad de abrir el detalle. Muestra en tiempo real el estado de disponibilidad del encargado.</div>
+        </div>
+        <span class="mod-tag" style="color:var(--purple);">Mejora tablero</span>
+      </div>
+    </div>
+
+    <div class="feat-list">
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--purple-bg);color:var(--purple);">👤</div>
+        <div class="feat-body">
+          <div class="feat-title">Nueva columna "Encargado" en el tablero</div>
+          <div class="feat-detail">Se añade entre las columnas existentes la columna Encargado con el avatar (iniciales) y nombre completo del responsable de cada tarea. Visible tanto en la vista de tareas activas como en terminadas.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:#fef3c7;color:#d97706;">🏖️</div>
+        <div class="feat-body">
+          <div class="feat-title">Badge "De vacaciones" automático</div>
+          <div class="feat-detail">Si el encargado tiene un período de no disponibilidad activo, aparece automáticamente el badge <span class="badge badge-orange">🏖 De vacaciones</span> debajo de su nombre en la columna. Desaparece cuando termina el período, sin intervención manual.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--teal-bg);color:var(--accent-d);">🔄</div>
+        <div class="feat-body">
+          <div class="feat-title">Badge "Cubre a [nombre]" automático</div>
+          <div class="feat-detail">Cuando una tarea fue reasignada como cobertura de vacaciones, aparece el badge <span class="badge badge-teal">↔ Cubre a Juan P.</span> junto al encargado actual. El equipo sabe de inmediato por qué esa persona tiene esa tarea.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--purple-bg);color:var(--purple);">🔁</div>
+        <div class="feat-body">
+          <div class="feat-title">Badge de tarea recurrente en descripción</div>
+          <div class="feat-detail">Las tareas que pertenecen a un ciclo recurrente muestran bajo su descripción el badge <span class="badge badge-purple">↻ Mensual</span> (o Trimestral / Anual según corresponda). Así se distinguen de las tareas únicas a simple vista.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════
+       MÓDULO 2 — FILTROS PROFESIONALES
+  ════════════════════════════════════════ -->
+  <div class="mod-block">
+    <div class="section-label">Módulo 02</div>
+    <div class="mod-hero c2">
+      <div class="mod-num">Mejora al tablero principal</div>
+      <div class="mod-title-row">
+        <div>
+          <div class="mod-title">Filtros profesionales</div>
+          <div class="mod-desc">Herramientas de búsqueda y filtrado avanzado para el tablero, orientadas a las necesidades reales de seguimiento de una firma contable: por encargado, semáforo, estado, cliente y texto libre.</div>
+        </div>
+        <span class="mod-tag" style="color:var(--blue);">Mejora tablero</span>
+      </div>
+    </div>
+
+    <div class="feat-list">
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--blue-bg);color:var(--blue);">👥</div>
+        <div class="feat-body">
+          <div class="feat-title">Filtro por encargado</div>
+          <div class="feat-detail">Dropdown con todos los usuarios activos del sistema. Al seleccionar uno, el tablero muestra únicamente las tareas de esa persona. Útil para que un líder revise la carga de trabajo de un miembro del equipo en segundos.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--red-bg);color:var(--red);">🚦</div>
+        <div class="feat-body">
+          <div class="feat-title">Filtro por semáforo</div>
+          <div class="feat-detail">
+            Filtra por estado de urgencia:
+            <ul>
+              <li><span class="badge badge-red">Vencidas</span> — plazo ya superado</li>
+              <li><span class="badge badge-orange">Por vencer</span> — vencen en los próximos 7 días</li>
+              <li><span class="badge badge-green">A tiempo</span> — sin urgencia inmediata</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--green-bg);color:var(--green);">📋</div>
+        <div class="feat-body">
+          <div class="feat-title">Filtro por estado de la tarea</div>
+          <div class="feat-detail">Filtra por Asignada, En curso, Pendiente o cualquier combinación. Permite, por ejemplo, ver solo las tareas "En curso" que están vencidas — combinando dos filtros al mismo tiempo.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--orange-bg);color:#d97706;">🔍</div>
+        <div class="feat-body">
+          <div class="feat-title">Búsqueda por texto libre</div>
+          <div class="feat-detail">Campo de búsqueda que filtra en tiempo real por descripción, nombre de proyecto o nombre de cliente. Escribir "Montoya" muestra al instante todas las tareas relacionadas con ese cliente, sin importar quién las tenga asignadas.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--blue-bg);color:var(--blue);">💾</div>
+        <div class="feat-body">
+          <div class="feat-title">Filtros combinables y persistentes en sesión</div>
+          <div class="feat-detail">Todos los filtros funcionan juntos simultáneamente. Si un usuario aplica "Encargado: Juan Pérez + Semáforo: Vencida", el sistema recuerda esa combinación durante la sesión para no tener que volver a configurarla cada vez que regrese al tablero.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════
+       MÓDULO 3 — TAREAS RECURRENTES
+  ════════════════════════════════════════ -->
+  <div class="mod-block">
+    <div class="section-label">Módulo 03</div>
+    <div class="mod-hero c3">
+      <div class="mod-num">Módulo nuevo</div>
+      <div class="mod-title-row">
+        <div>
+          <div class="mod-title">Tareas recurrentes</div>
+          <div class="mod-desc">Las tareas que se repiten cada mes, trimestre o año se configuran una sola vez. El sistema genera automáticamente la siguiente instancia cuando la anterior se cierra, sin necesidad de crearla manualmente cada período.</div>
+        </div>
+        <span class="mod-tag" style="color:var(--accent-d);">Módulo nuevo</span>
+      </div>
+    </div>
+
+    <div class="feat-list">
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--teal-bg);color:var(--accent-d);">⚙️</div>
+        <div class="feat-body">
+          <div class="feat-title">Configuración de recurrencia al crear una tarea</div>
+          <div class="feat-detail">En el formulario de nueva tarea aparece una sección opcional "¿Esta tarea se repite?". El usuario elige la frecuencia (Semanal / Mensual / Trimestral / Anual) y el sistema calcula automáticamente cuándo se generará la próxima instancia, mostrando una previsualización antes de guardar.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--teal-bg);color:var(--accent-d);">🔄</div>
+        <div class="feat-body">
+          <div class="feat-title">Motor de ciclos automático</div>
+          <div class="feat-detail">Cuando un encargado marca una tarea recurrente como <strong>Terminada</strong>, el sistema crea de inmediato la siguiente instancia con las fechas calculadas según la frecuencia configurada. No hay que recordarlo ni hacerlo manualmente. El historial de la tarea anterior queda conservado.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--teal-bg);color:var(--accent-d);">📊</div>
+        <div class="feat-body">
+          <div class="feat-title">Pantalla "Recurrentes" en el menú lateral</div>
+          <div class="feat-detail">
+            Nueva sección en el sidebar con dos vistas:
+            <ul>
+              <li><strong>Vista ciclo (tarjetas):</strong> cada tarea muestra su historial reciente (✓ ene · ✗ feb tardío · abr activo), el período actual con semáforo en color y el botón <strong>"Cerrar instancia"</strong> como acción principal.</li>
+              <li><strong>Vista lista (tabla):</strong> cuando hay muchas tareas, permite ver todas compactas con columnas de período actual, semáforo, estado y próxima instancia.</li>
+            </ul>
+            Las tareas se agrupan por frecuencia (Mensual · Trimestral · Anual) con un resumen de cuántas están vencidas, por vencer y a tiempo en cada grupo.
+          </div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--teal-bg);color:var(--accent-d);">📈</div>
+        <div class="feat-body">
+          <div class="feat-title">Detalle e historial completo por tarea</div>
+          <div class="feat-detail">Al hacer clic en el ojo de cualquier tarjeta se abre la vista de detalle con el historial completo: cuántas instancias se han completado, porcentaje de cumplimiento (ej: 86% cerradas a tiempo), y una línea de tiempo con cada instancia pasada indicando si se cerró a tiempo, tarde, o está activa.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--teal-bg);color:var(--accent-d);">✅</div>
+        <div class="feat-body">
+          <div class="feat-title">Acción "Cerrar instancia"</div>
+          <div class="feat-detail">El botón principal de cada tarjeta. Al presionarlo, el sistema: (1) registra la instancia actual como terminada con fecha y hora, (2) calcula las fechas del siguiente período según la frecuencia, (3) crea la nueva instancia asignada al mismo encargado, (4) envía notificación automática al encargado. Todo en un solo clic.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notif-group">
+      <div class="notif-group-title">🔔 Notificaciones automáticas — Módulo Recurrentes</div>
+      <div class="notif-list">
+        <div class="notif-item">
+          <div class="notif-bell nb-teal">🔔</div>
+          <div class="notif-body">
+            <div class="notif-who">Al encargado</div>
+            <div class="notif-text">Se generó automáticamente la siguiente instancia de <strong>"Revisión F29 — Montoya"</strong>. Período: <em>01/05 → 31/05/2026</em>. Ya está en tu tablero.</div>
+          </div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-bell nb-red">⚠️</div>
+          <div class="notif-body">
+            <div class="notif-who">Al líder / administrador</div>
+            <div class="notif-text">La instancia de <strong>"Declaración IVA — Agua de Palo"</strong> lleva <em>5 días vencida</em> sin cerrarse. Encargado: Juan Pérez.</div>
+          </div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-bell nb-orange">⚡</div>
+          <div class="notif-body">
+            <div class="notif-who">Al encargado</div>
+            <div class="notif-text">Tu tarea recurrente <strong>"Liquidaciones mensuales"</strong> vence en <em>3 días</em>. Recuerda cerrar la instancia para que el sistema genere la del mes siguiente.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="integ-row">
+      <div class="integ-chip"><span class="arrow">↔</span> Tablero principal (badge Recurrente)</div>
+      <div class="integ-chip"><span class="arrow">↔</span> Formulario nueva tarea</div>
+      <div class="integ-chip"><span class="arrow">↔</span> Sistema de notificaciones</div>
+      <div class="integ-chip"><span class="arrow">↔</span> Módulo Vacaciones (instancia → cobertor)</div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════
+       MÓDULO 4 — REASIGNACIÓN MASIVA
+  ════════════════════════════════════════ -->
+  <div class="mod-block">
+    <div class="section-label">Módulo 04</div>
+    <div class="mod-hero c4">
+      <div class="mod-num">Módulo nuevo</div>
+      <div class="mod-title-row">
+        <div>
+          <div class="mod-title">Reasignación masiva</div>
+          <div class="mod-desc">Permite mover todas las tareas de un usuario a otro con un solo flujo, sin tener que entrar tarea por tarea. Pensado para cuando alguien abandona la empresa, cambia de rol, o hay una redistribución de carga.</div>
+        </div>
+        <span class="mod-tag" style="color:var(--orange);">Módulo nuevo</span>
+      </div>
+    </div>
+
+    <div class="feat-list">
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--orange-bg);color:#d97706;">👥</div>
+        <div class="feat-body">
+          <div class="feat-title">Selección de usuario origen y destino</div>
+          <div class="feat-detail">El administrador o líder elige el usuario desde el que se quieren mover las tareas (origen) y el usuario que las recibirá (destino). El sistema carga automáticamente todas las tareas activas del usuario origen.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--orange-bg);color:#d97706;">☑️</div>
+        <div class="feat-body">
+          <div class="feat-title">Selección individual o masiva</div>
+          <div class="feat-detail">Se puede seleccionar todas las tareas con un clic ("Seleccionar todas") o elegir solo algunas de la lista. Cada tarea muestra su nombre, proyecto, fecha de vencimiento y semáforo para facilitar la decisión de qué mover.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--orange-bg);color:#d97706;">✅</div>
+        <div class="feat-body">
+          <div class="feat-title">Confirmación y reasignación con un clic</div>
+          <div class="feat-detail">Tras confirmar, el sistema reasigna todas las tareas seleccionadas al usuario destino de forma inmediata. La columna Encargado en el tablero se actualiza en tiempo real para todos los usuarios del sistema que tengan el tablero abierto.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--orange-bg);color:#d97706;">📋</div>
+        <div class="feat-body">
+          <div class="feat-title">Historial de reasignaciones</div>
+          <div class="feat-detail">Queda registrado quién reasignó, desde qué usuario, hacia quién, cuántas tareas y en qué fecha. Permite tener trazabilidad completa de los movimientos de tareas en el equipo.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notif-group">
+      <div class="notif-group-title">🔔 Notificaciones automáticas — Reasignación masiva</div>
+      <div class="notif-list">
+        <div class="notif-item">
+          <div class="notif-bell nb-blue">📥</div>
+          <div class="notif-body">
+            <div class="notif-who">Al usuario que recibe las tareas</div>
+            <div class="notif-text">Se te asignaron <strong>6 tareas</strong> que estaban a cargo de <em>Juan Pérez</em>. Las puedes ver en tu tablero filtradas como nuevas asignaciones.</div>
+          </div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-bell nb-orange">📤</div>
+          <div class="notif-body">
+            <div class="notif-who">Al usuario que cede las tareas</div>
+            <div class="notif-text"><strong>6 de tus tareas</strong> fueron reasignadas a <em>María González</em> por el administrador. Si tienes dudas, contacta a tu supervisor.</div>
+          </div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-bell nb-purple">✔️</div>
+          <div class="notif-body">
+            <div class="notif-who">Al administrador / líder (confirmación)</div>
+            <div class="notif-text">Reasignación completada. <strong>6 tareas</strong> movidas de Juan Pérez a María González correctamente.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="integ-row">
+      <div class="integ-chip"><span class="arrow">↔</span> Tablero principal (actualiza columna Encargado)</div>
+      <div class="integ-chip"><span class="arrow">↔</span> Sistema de notificaciones</div>
+      <div class="integ-chip"><span class="arrow">↔</span> Módulo Vacaciones (reasignación temporal)</div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════
+       MÓDULO 5 — GESTIÓN DE VACACIONES
+  ════════════════════════════════════════ -->
+  <div class="mod-block">
+    <div class="section-label">Módulo 05</div>
+    <div class="mod-hero c5">
+      <div class="mod-num">Módulo nuevo</div>
+      <div class="mod-title-row">
+        <div>
+          <div class="mod-title">Gestión de vacaciones y disponibilidad</div>
+          <div class="mod-desc">Registra períodos de no disponibilidad (vacaciones, licencias, reemplazos), detecta automáticamente qué tareas quedan sin atender, y permite reasignarlas a un cobertor con un clic. Al finalizar el período, las tareas se devuelven al dueño original con igual facilidad.</div>
+        </div>
+        <span class="mod-tag" style="color:#ec4899;">Módulo nuevo</span>
+      </div>
+    </div>
+
+    <div class="feat-list">
+      <div class="feat-item">
+        <div class="feat-icon" style="background:#fce7f3;color:#db2777;">📅</div>
+        <div class="feat-body">
+          <div class="feat-title">Registro de período — Paso 1</div>
+          <div class="feat-detail">
+            Formulario para registrar el período de no disponibilidad con:
+            <ul>
+              <li><strong>Tipo:</strong> Vacaciones · Licencia médica · Reemplazo permanente</li>
+              <li><strong>Fechas</strong> inicio y término, con opción "sin fecha definida" para licencias indefinidas</li>
+              <li><strong>Cobertor asignado</strong> (opcional): quién cubrirá las tareas durante el período</li>
+              <li><strong>Notas internas</strong> para el registro administrativo</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:#fce7f3;color:#db2777;">🔍</div>
+        <div class="feat-body">
+          <div class="feat-title">Detección automática de tareas en conflicto — Paso 2</div>
+          <div class="feat-detail">Al avanzar al paso 2, el sistema detecta automáticamente todas las tareas activas del usuario cuya fecha de término cae dentro del período registrado. Las clasifica en "dentro del período" (requieren atención) y "fuera del período" (no urgente). El administrador no tiene que buscarlas manualmente.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:#fce7f3;color:#db2777;">🔄</div>
+        <div class="feat-body">
+          <div class="feat-title">Reasignación al cobertor con un clic</div>
+          <div class="feat-detail">
+            Para las tareas detectadas en conflicto, el administrador elige una de dos opciones:
+            <ul>
+              <li><strong>Reasignar al cobertor:</strong> las tareas se mueven al usuario cobertor. En el tablero aparecen con el badge "Cubre a [nombre]" para que todo el equipo sepa el contexto.</li>
+              <li><strong>Solo marcar visualmente:</strong> las tareas quedan con el encargado original pero muestran el badge "De vacaciones", alertando al equipo sin mover la responsabilidad.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:#fce7f3;color:#db2777;">📊</div>
+        <div class="feat-body">
+          <div class="feat-title">Panel de disponibilidad activa</div>
+          <div class="feat-detail">Vista con todos los períodos activos actualmente, mostrando quién está ausente, tipo de período, fechas, quién lo cubre y cuántas tareas fueron reasignadas. Incluye alertas destacadas cuando hay tareas dentro del período que aún no tienen cobertura asignada.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:#fce7f3;color:#db2777;">🏁</div>
+        <div class="feat-body">
+          <div class="feat-title">Finalizar período — reverso automático</div>
+          <div class="feat-detail">
+            Al finalizar el período, el sistema ofrece dos opciones sobre las tareas reasignadas:
+            <ul>
+              <li><strong>Devolver al dueño original:</strong> todas las tareas regresan a Juan Pérez con un clic. Se eliminan los badges de cobertura del tablero.</li>
+              <li><strong>Mantener con el cobertor:</strong> si la reasignación fue permanente, las tareas quedan con María González sin badges.</li>
+            </ul>
+            El historial del período queda guardado para consulta futura.
+          </div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:#fce7f3;color:#db2777;">📂</div>
+        <div class="feat-body">
+          <div class="feat-title">Historial de períodos pasados</div>
+          <div class="feat-detail">Registro completo de todos los períodos de no disponibilidad anteriores: quién estuvo ausente, cuándo, quién cubrió y cuántas tareas se movieron. Útil para RRHH y para planificación de cargas futuras.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--navy);color:#fff;">⚡</div>
+        <div class="feat-body">
+          <div class="feat-title">Integración con Tareas Recurrentes</div>
+          <div class="feat-detail">Si el encargado de una tarea recurrente tiene un período activo al momento de generarse una nueva instancia, el sistema se lo advierte al administrador y sugiere asignarla directamente al cobertor activo. Evita que instancias nuevas aparezcan en el tablero de alguien que está de vacaciones.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="background:var(--accent-light);color:var(--accent-d);">🏠</div>
+        <div class="feat-body">
+          <div class="feat-title">Alerta en el Panel de control</div>
+          <div class="feat-detail">En el dashboard principal aparece un aviso cuando hay períodos activos con tareas sin cobertura o cuando se acerca la fecha de término de un período activo. Permite actuar antes de que haya problemas.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notif-group">
+      <div class="notif-group-title">🔔 Notificaciones automáticas — Gestión de vacaciones</div>
+      <div class="notif-list">
+        <div class="notif-item">
+          <div class="notif-bell nb-blue">📋</div>
+          <div class="notif-body">
+            <div class="notif-who">Al usuario al que se le registra el período</div>
+            <div class="notif-text">Se registró tu período de <strong>vacaciones</strong> del <em>28/03 al 10/04/2026</em>. Tus 3 tareas activas en ese período fueron reasignadas a María González.</div>
+          </div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-bell nb-teal">📥</div>
+          <div class="notif-body">
+            <div class="notif-who">Al cobertor asignado</div>
+            <div class="notif-text">Se te asignaron <strong>3 tareas</strong> mientras <em>Juan Pérez</em> está de vacaciones (28/03 → 10/04). Aparecen en tu tablero con el badge "Cubre a Juan P."</div>
+          </div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-bell nb-red">⚠️</div>
+          <div class="notif-body">
+            <div class="notif-who">Al líder / administrador</div>
+            <div class="notif-text"><em>Pedro Ramos</em> tiene un período activo y <strong>2 tareas vencen esta semana</strong> sin cobertura asignada. Requiere acción.</div>
+          </div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-bell nb-green">✅</div>
+          <div class="notif-body">
+            <div class="notif-who">Al usuario que regresa</div>
+            <div class="notif-text">Bienvenido de vuelta, <strong>Juan Pérez</strong>. Tu período finalizó. <em>3 tareas</em> fueron devueltas a tu tablero desde María González.</div>
+          </div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-bell nb-orange">🔄</div>
+          <div class="notif-body">
+            <div class="notif-who">Al cobertor cuando termina el período</div>
+            <div class="notif-text">El período de <em>Juan Pérez</em> finalizó. Las <strong>3 tareas</strong> que cubriste fueron devueltas al encargado original. Gracias.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="integ-row">
+      <div class="integ-chip"><span class="arrow">↔</span> Tablero principal (badges automáticos)</div>
+      <div class="integ-chip"><span class="arrow">↔</span> Panel de control (alerta activa)</div>
+      <div class="integ-chip"><span class="arrow">↔</span> Módulo Tareas Recurrentes</div>
+      <div class="integ-chip"><span class="arrow">↔</span> Sistema de notificaciones</div>
+      <div class="integ-chip"><span class="arrow">↔</span> Reasignación masiva</div>
+    </div>
+  </div>
+
+
+  <!-- ── Cierre ── -->
+  <div class="divider"></div>
+  <div style="text-align:center;padding:20px 0 10px;">
+    <div class="cover-logo" style="margin:0 auto 16px;">FB</div>
+    <div style="font-size:13px;color:var(--soft);">Sistema Interno — Fuentes Bros &nbsp;&bull;&nbsp; Propuesta técnica 2026</div>
+  </div>
+
+</div>
+</body>
+</html>

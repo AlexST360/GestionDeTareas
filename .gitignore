@@ -32,3 +32,6 @@ fuentes-bros-sistema-completo.html
 Thumbs.db
 .vscode/
 .idea/
+
+# Herramientas del asistente (config local, no es código del sistema)
+.claude/

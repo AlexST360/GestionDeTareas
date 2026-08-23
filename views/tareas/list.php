@@ -1,6 +1,6 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) session_start();
-if (!isset($_SESSION['usuario'])) {
+if (!isset($_SESSION['usuario_data'])) {
   header('Location: /SystemFntsBro/views/login.php');
   exit;
 }
@@ -9,7 +9,8 @@ if (!isset($_SESSION['usuario'])) {
 $view = $view ?? ($_GET['view'] ?? 'activas');
 
 // Fallback por si el controller aún no lo pasa
-$unreadCounts = $unreadCounts ?? [];
+$unreadCounts   = $unreadCounts   ?? [];
+$unreadAdjuntos = $unreadAdjuntos ?? [];
 ?>
 <div class="page-wrap">
 
@@ -19,6 +20,9 @@ $unreadCounts = $unreadCounts ?? [];
     <p class="page-subtitle">Listado de tareas asignadas y en curso</p>
   </div>
   <div class="page-actions">
+    <a href="/SystemFntsBro/app/controllers/RecurrentesController.php?action=list" class="btn btn-outline">
+      <i class="fa fa-rotate"></i> Recurrentes
+    </a>
     <a href="/SystemFntsBro/app/controllers/TareasController.php?action=create" class="btn btn-primary">
       <i class="fa fa-plus"></i> Nueva tarea
     </a>
@@ -42,17 +46,30 @@ $unreadCounts = $unreadCounts ?? [];
   <div class="resumen-proyectos">
     <h3>Proyectos</h3>
     <div class="proyectos-grid">
-      <?php while ($r = $resumen->fetch_assoc()): ?>
-        <a class="card-proyecto"
-           href="/SystemFntsBro/app/controllers/TareasController.php?action=list&q=<?= urlencode($r['proyecto_nombre']) ?>">
+      <?php while ($r = $resumen->fetch_assoc()):
+        $vencidas = (int)$r['vencidas'];
+        $a_tiempo = (int)$r['a_tiempo'];
+        $pid        = (int)$r['proyecto_id'];
+        $activa     = ($filtro_proyecto === $pid && $pid > 0);
+      ?>
+        <a class="card-proyecto<?= $activa ? ' active' : '' ?>"
+           href="/SystemFntsBro/app/controllers/TareasController.php?action=list&view=<?= urlencode($view) ?>&filtro_proyecto=<?= $pid ?>">
           <strong><?= htmlspecialchars($r['proyecto_nombre'] ?? 'Sin nombre', ENT_QUOTES, 'UTF-8') ?></strong>
-          <span class="pill"><?= (int)$r['total'] ?> tareas</span>
+          <span class="pill"><?= (int)$r['total'] ?> tarea<?= (int)$r['total'] !== 1 ? 's' : '' ?></span>
+          <div class="card-proyecto-badges">
+            <?php if ($vencidas > 0): ?>
+              <span class="cp-badge cp-badge-red"><?= $vencidas ?> vencida<?= $vencidas > 1 ? 's' : '' ?></span>
+            <?php endif; ?>
+            <?php if ($a_tiempo > 0): ?>
+              <span class="cp-badge cp-badge-green"><?= $a_tiempo ?> a tiempo</span>
+            <?php endif; ?>
+          </div>
         </a>
       <?php endwhile; ?>
 
-      <?php if (!empty($_GET['q'])): ?>
+      <?php if ($filtro_proyecto > 0): ?>
         <a class="card-proyecto limpiar"
-           href="/SystemFntsBro/app/controllers/TareasController.php?action=list">
+           href="/SystemFntsBro/app/controllers/TareasController.php?action=list&view=<?= urlencode($view) ?>">
           Ver todas
         </a>
       <?php endif; ?>
@@ -60,22 +77,84 @@ $unreadCounts = $unreadCounts ?? [];
   </div>
 <?php endif; ?>
 
-<!-- Filtro de color + búsqueda -->
+<!-- Filtros tablero principal -->
 <form method="GET" action="/SystemFntsBro/app/controllers/TareasController.php" class="filter-form">
   <input type="hidden" name="action" value="list">
   <input type="hidden" name="view" value="<?= htmlspecialchars($view, ENT_QUOTES, 'UTF-8') ?>">
 
-  <label for="filtro_color">Mostrar:</label>
-  <select name="filtro_color" id="filtro_color" onchange="this.form.submit()">
-    <option value="">Todas</option>
+  <!-- Semáforo -->
+  <select name="filtro_color" id="filtro_color" onchange="this.form.submit()" title="Semáforo">
+    <option value="">Semáforo</option>
     <option value="green"  <?= ($_GET['filtro_color'] ?? '') === 'green'  ? 'selected' : '' ?>>A tiempo</option>
     <option value="orange" <?= ($_GET['filtro_color'] ?? '') === 'orange' ? 'selected' : '' ?>>Por vencer</option>
     <option value="red"    <?= ($_GET['filtro_color'] ?? '') === 'red'    ? 'selected' : '' ?>>Vencidas</option>
   </select>
 
+  <!-- Encargado -->
+  <select name="filtro_encargado" title="Encargado" onchange="this.form.submit()">
+    <option value="">Encargado</option>
+    <?php foreach ($usuarios_filtro_arr as $u): ?>
+      <option value="<?= (int)$u['id'] ?>" <?= $filtro_encargado === (int)$u['id'] ? 'selected' : '' ?>>
+        <?= htmlspecialchars($u['nombre'], ENT_QUOTES, 'UTF-8') ?>
+      </option>
+    <?php endforeach; ?>
+  </select>
+
+  <!-- Proyecto -->
+  <select name="filtro_proyecto" title="Proyecto" onchange="this.form.submit()">
+    <option value="">Proyecto</option>
+    <?php foreach ($proyectos_filtro_arr as $p): ?>
+      <option value="<?= (int)$p['id'] ?>" <?= $filtro_proyecto === (int)$p['id'] ? 'selected' : '' ?>>
+        <?= htmlspecialchars($p['nombre'], ENT_QUOTES, 'UTF-8') ?>
+      </option>
+    <?php endforeach; ?>
+  </select>
+
+  <!-- Grupo -->
+  <select name="filtro_grupo" title="Grupo" onchange="this.form.submit()">
+    <option value="">Grupo</option>
+    <?php foreach ($grupos_filtro_arr as $g): ?>
+      <option value="<?= (int)$g['id'] ?>"
+              <?= $filtro_grupo === (int)$g['id'] ? 'selected' : '' ?>>
+        <?= htmlspecialchars($g['nombre'], ENT_QUOTES, 'UTF-8') ?>
+      </option>
+    <?php endforeach; ?>
+  </select>
+
+  <!-- Estado (sin Terminado) -->
+  <select name="filtro_estado" title="Estado" onchange="this.form.submit()">
+    <option value="">Estado</option>
+    <?php
+      $estados_opciones = ['Pendiente', 'Asignado', 'En curso', 'Listo', 'Pausado'];
+      foreach ($estados_opciones as $est):
+    ?>
+      <option value="<?= $est ?>" <?= $filtro_estado === $est ? 'selected' : '' ?>><?= $est ?></option>
+    <?php endforeach; ?>
+  </select>
+
+  <!-- Año -->
+  <select name="filtro_anio" title="Año" onchange="this.form.submit()">
+    <option value="">Año</option>
+    <?php for ($y = (int)date('Y'); $y >= 2023; $y--): ?>
+      <option value="<?= $y ?>" <?= $filtro_anio === $y ? 'selected' : '' ?>><?= $y ?></option>
+    <?php endfor; ?>
+  </select>
+
+  <!-- Búsqueda texto -->
   <input type="text" name="q" placeholder="Buscar tarea..."
          value="<?= htmlspecialchars($_GET['q'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
   <button type="submit"><i class="fa fa-magnifying-glass"></i></button>
+
+  <?php
+    $hay_filtros = !empty($_GET['filtro_color'])    || !empty($_GET['filtro_encargado'])
+                || !empty($_GET['filtro_proyecto']) || !empty($_GET['filtro_grupo'])
+                || !empty($_GET['filtro_estado'])   || !empty($_GET['filtro_anio'])
+                || !empty($_GET['q']);
+  ?>
+  <?php if ($hay_filtros): ?>
+    <a href="/SystemFntsBro/app/controllers/TareasController.php?action=list&view=<?= urlencode($view) ?>"
+       class="btn btn-outline btn-sm" style="white-space:nowrap;">Limpiar filtros</a>
+  <?php endif; ?>
 </form>
 
 <div class="table-container">
@@ -85,6 +164,7 @@ $unreadCounts = $unreadCounts ?? [];
         <th>Proyecto</th>
         <th>Descripción</th>
         <th>Grupo</th>
+        <th>Encargado</th>
         <th>Inicio</th>
         <th>Término</th>
         <th>Semáforo</th>
@@ -95,7 +175,7 @@ $unreadCounts = $unreadCounts ?? [];
     </thead>
     <tbody>
       <?php if (!$tareas || $tareas->num_rows === 0): ?>
-        <tr><td colspan="9" style="text-align:center; color:#ccc;">No hay tareas registradas</td></tr>
+        <tr><td colspan="10" style="text-align:center; color:#ccc;">No hay tareas registradas</td></tr>
       <?php else: ?>
         <?php while ($t = $tareas->fetch_assoc()): ?>
           <?php
@@ -139,16 +219,23 @@ $unreadCounts = $unreadCounts ?? [];
             $mostrarVerMas = (mb_strlen($descripcion) > 80) || (substr_count($descripcion, "\n") > 0);
 
             // =========================
-            // NOTIF NIVEL 1: unread badge
+            // NOTIF NIVEL 1: unread badges
             // =========================
-            $tid = (int)($t['id'] ?? 0);
-            $unread = (int)($unreadCounts[$tid] ?? 0);
+            $tid            = (int)($t['id'] ?? 0);
+            $unread         = (int)($unreadCounts[$tid]   ?? 0);
+            $unreadAdj      = (int)($unreadAdjuntos[$tid] ?? 0);
           ?>
           <tr>
             <td><?= htmlspecialchars($t['proyecto_nombre'] ?? 'Sin nombre', ENT_QUOTES, 'UTF-8') ?></td>
 
             <td>
               <div class="desc-container">
+                <?php if (!empty($t['instancia_recurrente_id'])): ?>
+                  <span title="Tarea recurrente — al terminarla se genera el siguiente ciclo"
+                        style="display:inline-flex;align-items:center;gap:4px;background:var(--accent-light);color:var(--accent-dark);border-radius:20px;padding:2px 8px;font-size:10.5px;font-weight:700;margin-bottom:3px;">
+                    <i class="fa fa-rotate" style="font-size:9px;"></i> Recurrente
+                  </span>
+                <?php endif; ?>
                 <div class="desc-limitada">
                   <?= nl2br(htmlspecialchars($descripcionCorta, ENT_QUOTES, 'UTF-8')) ?>
                 </div>
@@ -196,6 +283,7 @@ $unreadCounts = $unreadCounts ?? [];
               };
             ?>
             <td><?= htmlspecialchars($t['grupo'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
+            <td><?= htmlspecialchars($t['asignado_nombre'] ?? '—', ENT_QUOTES, 'UTF-8') ?></td>
             <td class="td-fecha"><?= $fInicio ?></td>
             <td class="td-fecha"><?= $fTermino ?></td>
 
@@ -213,12 +301,12 @@ $unreadCounts = $unreadCounts ?? [];
                   <i class="fa fa-pen"></i>
                 </a>
 
-                <!-- Ver detalle + badge -->
+                <!-- Ver detalle + badges -->
                 <a href="/SystemFntsBro/app/controllers/TareasController.php?action=detail&tarea_id=<?= $tid ?>"
                    class="btn-accion ver btn-ojo" title="Ver detalle">
                   <i class="fa fa-eye"></i>
-                  <?php if ($unread > 0): ?>
-                    <span class="badge-unread"><?= $unread ?></span>
+                  <?php if ($unread > 0 || $unreadAdj > 0): ?>
+                    <span class="badge-unread"><?= $unread + $unreadAdj ?></span>
                   <?php endif; ?>
                 </a>
 

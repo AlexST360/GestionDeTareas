@@ -8,6 +8,22 @@
 
   <div class="archivos-wrapper">
 
+    <?php
+    $uploadErr = $_GET['err'] ?? '';
+    if ($uploadErr !== ''): ?>
+      <div style="background:#FEE8E8;border:1px solid #e84545;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:#c0392b;display:flex;align-items:center;gap:8px;">
+        <i class="fa fa-triangle-exclamation"></i>
+        <?php
+          echo match($uploadErr) {
+            'ext'  => 'Tipo de archivo no permitido.',
+            'size' => 'El archivo supera el máximo de 10 MB.',
+            'mime' => 'El contenido del archivo no coincide con su extensión.',
+            default => 'No se pudo subir el archivo.',
+          };
+        ?>
+      </div>
+    <?php endif; ?>
+
     <!-- SUBIR ARCHIVO -->
     <form method="POST"
           enctype="multipart/form-data"

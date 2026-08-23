@@ -65,16 +65,17 @@ function tarea_por_id($conn, $id) {
 function tarea_crear($conn, $data) {
   $stmt = $conn->prepare(
     "INSERT INTO tareas
-     (proyecto_nombre, proyecto_id, descripcion, grupo, grupo_id, fecha_inicio, fecha_termino, estado, prioridad, asignado_a)
-     VALUES (?,?,?,?,?,?,?,?,?,?)"
+     (proyecto_nombre, proyecto_id, descripcion, grupo, grupo_id, fecha_inicio, fecha_termino, estado, prioridad, asignado_a, creado_por)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?)"
   );
 
   $asignado_a  = isset($data['asignado_a']) ? (int)$data['asignado_a'] : null;
   $proyecto_id = !empty($data['proyecto_id']) ? (int)$data['proyecto_id'] : null;
   $grupo_id    = !empty($data['grupo_id']) ? (int)$data['grupo_id'] : null;
+  $creado_por  = !empty($data['creado_por']) ? (int)$data['creado_por'] : null;
 
   $stmt->bind_param(
-    "sississssi",
+    "sississssii",
     $data['proyecto_nombre'],
     $proyecto_id,
     $data['descripcion'],
@@ -84,7 +85,8 @@ function tarea_crear($conn, $data) {
     $data['fecha_termino'],
     $data['estado'],
     $data['prioridad'],
-    $asignado_a
+    $asignado_a,
+    $creado_por
   );
 
   $ok = $stmt->execute();
@@ -141,15 +143,47 @@ function tarea_eliminar($conn, $id) {
 // ------------------------------------------------------------
 // RESUMEN DE PROYECTOS (para la vista de "Proyectos")
 // ------------------------------------------------------------
-function tareas_resumen_proyectos($conn, $limit = 8) {
-  $sql = "SELECT proyecto_nombre, COUNT(*) AS total
+function tareas_resumen_proyectos($conn, $limit = 8, $rid = 1, $uid = 0) {
+  $where  = ["proyecto_nombre IS NOT NULL", "proyecto_nombre <> ''", "estado NOT IN ('Terminado')"];
+  $params = [];
+  $types  = '';
+
+  // Misma lógica de visibilidad que TareasController::list()
+  if ($rid === 3 && $uid > 0) {
+    $where[] = "(asignado_a = ? OR id IN (SELECT tarea_id FROM tarea_participantes WHERE usuario_id = ?))";
+    $types  .= 'ii';
+    $params[] = $uid;
+    $params[] = $uid;
+  } elseif ($rid === 2 && $uid > 0) {
+    $where[] = "(asignado_a IN (SELECT id FROM usuarios WHERE leader_id = ? OR id = ?)
+                 OR id IN (SELECT tp.tarea_id FROM tarea_participantes tp
+                           JOIN usuarios u2 ON u2.id = tp.usuario_id
+                           WHERE u2.leader_id = ? OR u2.id = ?))";
+    $types  .= 'iiii';
+    $params[] = $uid; $params[] = $uid;
+    $params[] = $uid; $params[] = $uid;
+  }
+
+  $types  .= 'i';
+  $params[] = $limit;
+
+  $sql = "SELECT
+            proyecto_nombre,
+            MAX(proyecto_id) AS proyecto_id,
+            COUNT(*) AS total,
+            SUM(CASE WHEN fecha_termino IS NOT NULL AND fecha_termino < CURDATE()
+                     THEN 1 ELSE 0 END) AS vencidas,
+            SUM(CASE WHEN fecha_termino IS NOT NULL AND fecha_termino >= CURDATE()
+                     THEN 1 ELSE 0 END) AS a_tiempo
           FROM tareas
-          WHERE proyecto_nombre IS NOT NULL AND proyecto_nombre <> ''
+          WHERE " . implode(' AND ', $where) . "
           GROUP BY proyecto_nombre
-          ORDER BY total DESC, proyecto_nombre ASC
+          HAVING total > 0
+          ORDER BY vencidas DESC, total DESC, proyecto_nombre ASC
           LIMIT ?";
+
   $stmt = $conn->prepare($sql);
-  $stmt->bind_param("i", $limit);
+  if (!empty($params)) $stmt->bind_param($types, ...$params);
   $stmt->execute();
   return $stmt->get_result();
 }
@@ -235,6 +269,49 @@ function adjunto_eliminar_registro($conn, $id, $tarea_id) {
   return $stmt->execute();
 }
 
+// ── Adjuntos de subtarea ─────────────────────────────────
+function adjuntos_listar_subtarea($conn, $tarea_id, $subtarea_id) {
+  $stmt = $conn->prepare(
+    "SELECT * FROM adjuntos
+     WHERE tarea_id=? AND subtarea_id=?
+     ORDER BY fecha_subida DESC, id DESC"
+  );
+  $stmt->bind_param("ii", $tarea_id, $subtarea_id);
+  $stmt->execute();
+  return $stmt->get_result();
+}
+
+function adjunto_registrar_subtarea($conn, array $data) {
+  $stmt = $conn->prepare(
+    "INSERT INTO adjuntos
+     (tarea_id, subtarea_id, nombre_original, nombre_guardado, tipo, tamano)
+     VALUES (?,?,?,?,?,?)"
+  );
+  $stmt->bind_param(
+    "iisssi",
+    $data['tarea_id'],
+    $data['subtarea_id'],
+    $data['nombre_original'],
+    $data['nombre_guardado'],
+    $data['tipo'],
+    $data['tamano']
+  );
+  return $stmt->execute();
+}
+
+function adjunto_subtarea_por_id($conn, $id, $subtarea_id) {
+  $stmt = $conn->prepare("SELECT * FROM adjuntos WHERE id=? AND subtarea_id=?");
+  $stmt->bind_param("ii", $id, $subtarea_id);
+  $stmt->execute();
+  return $stmt->get_result()->fetch_assoc();
+}
+
+function adjunto_subtarea_eliminar($conn, $id, $subtarea_id) {
+  $stmt = $conn->prepare("DELETE FROM adjuntos WHERE id=? AND subtarea_id=?");
+  $stmt->bind_param("ii", $id, $subtarea_id);
+  return $stmt->execute();
+}
+
 // ============================================================
 // PARTICIPANTES
 // ============================================================
@@ -290,7 +367,13 @@ function subtareas_listar_por_tarea($conn, int $tarea_id) {
   $sql = "
     SELECT
       s.*,
-      u.nombre AS creado_por_nombre
+      u.nombre AS creado_por_nombre,
+      (
+        SELECT GROUP_CONCAT(u2.nombre ORDER BY u2.nombre SEPARATOR ', ')
+        FROM subtarea_participantes sp
+        JOIN usuarios u2 ON u2.id = sp.id_usuario
+        WHERE sp.id_subtarea = s.id
+      ) AS asignado_nombre
     FROM subtareas s
     LEFT JOIN usuarios u ON u.id = s.creado_por
     WHERE s.tarea_id=?
@@ -339,7 +422,7 @@ function subtarea_obtener_tarea_id($conn, int $subtarea_id): ?int {
 }
 
 //  FIX PRO: ahora acepta creado_por y lo inserta
-function subtarea_crear($conn, int $tarea_id, string $titulo, ?string $descripcion = null, ?int $creado_por = null): int|false {
+function subtarea_crear($conn, int $tarea_id, string $titulo, ?string $descripcion = null, ?int $creado_por = null) {
   $titulo = trim($titulo);
   if ($titulo === '') return false;
 

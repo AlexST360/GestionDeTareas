@@ -65,7 +65,7 @@ class Controller
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
-        if (empty($_SESSION['usuario'])) {
+        if (empty($_SESSION['usuario_data'])) {
             $this->redirect('/SystemFntsBro/views/login.php');
         }
     }

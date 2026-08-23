@@ -20,7 +20,7 @@ body {
    ══════════════════════════════════════════════════════════ */
 .login-left {
   flex: 1;
-  background: linear-gradient(145deg, #1a2b5e 0%, #0f1e3d 60%, #0a1628 100%);
+  background: linear-gradient(155deg, #2c4e9a 0%, #264488 40%, #213d80 100%);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -32,95 +32,15 @@ body {
 }
 
 /* ══════════════════════════════════════════════════════════
-   LÍNEAS ANIMADAS DE FONDO
+   RED DE PARTÍCULAS — canvas (solo zona derecha)
    ══════════════════════════════════════════════════════════ */
-.login-geo {
+#netCanvas {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  overflow: hidden;
   z-index: 0;
-}
-
-/* Glows ambientales */
-.geo-glow-tr {
-  position: absolute;
-  top: -100px; right: -100px;
-  width: 420px; height: 420px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(46,196,182,0.13) 0%, transparent 65%);
-}
-.geo-glow-bl {
-  position: absolute;
-  bottom: -80px; left: -80px;
-  width: 340px; height: 340px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(46,196,182,0.07) 0%, transparent 65%);
-}
-
-/* Línea base */
-.geo-line {
-  position: absolute;
-  left: -20%;
-  width: 140%;
-  height: 1px;
-  transform-origin: left center;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(46,196,182,0.35) 30%,
-    rgba(46,196,182,0.50) 50%,
-    rgba(46,196,182,0.35) 70%,
-    transparent 100%
-  );
-}
-
-/* Animación de barrido suave */
-@keyframes line-sweep {
-  0%   { transform: translateY(var(--start-y)) rotate(var(--angle)) scaleX(0.4); opacity: 0; }
-  15%  { opacity: 1; }
-  85%  { opacity: 1; }
-  100% { transform: translateY(var(--end-y))   rotate(var(--angle)) scaleX(0.4); opacity: 0; }
-}
-
-.geo-line.l1 {
-  --angle: -18deg; --start-y: -80px; --end-y: 110vh;
-  top: 0; height: 1px;
-  animation: line-sweep 12s ease-in-out infinite;
-  animation-delay: 0s;
-}
-.geo-line.l2 {
-  --angle: -18deg; --start-y: -80px; --end-y: 110vh;
-  top: 0; height: 2px; opacity: 0.6;
-  background: linear-gradient(90deg, transparent 0%, rgba(46,196,182,0.20) 30%, rgba(200,214,240,0.30) 50%, rgba(46,196,182,0.20) 70%, transparent 100%);
-  animation: line-sweep 17s ease-in-out infinite;
-  animation-delay: -5s;
-}
-.geo-line.l3 {
-  --angle: -18deg; --start-y: -80px; --end-y: 110vh;
-  top: 0; height: 1px;
-  animation: line-sweep 9s ease-in-out infinite;
-  animation-delay: -3s;
-}
-.geo-line.l4 {
-  --angle: -25deg; --start-y: -120px; --end-y: 120vh;
-  top: 0; height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 40%, rgba(255,255,255,0.14) 50%, rgba(255,255,255,0.08) 60%, transparent 100%);
-  animation: line-sweep 14s ease-in-out infinite;
-  animation-delay: -8s;
-}
-.geo-line.l5 {
-  --angle: -12deg; --start-y: -60px; --end-y: 110vh;
-  top: 0; height: 1.5px;
-  animation: line-sweep 20s ease-in-out infinite;
-  animation-delay: -11s;
-}
-.geo-line.l6 {
-  --angle: -22deg; --start-y: -100px; --end-y: 115vh;
-  top: 0; height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.05) 40%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.05) 60%, transparent 100%);
-  animation: line-sweep 16s ease-in-out infinite;
-  animation-delay: -14s;
 }
 
 /* ── Logo — esquina superior izquierda ── */
@@ -153,7 +73,7 @@ body {
 
 .login-desc {
   font-size: 16px;
-  color: rgba(200,214,240,0.75);
+  color: rgba(220,232,252,0.92);
   line-height: 1.75;
   max-width: 380px;
   position: relative;

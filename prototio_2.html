@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fuentes Bros | Sistema Interno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+/* ══ RESET & BASE ══ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --accent:       #2EC4B6;
+  --accent-dark:  #1a9e92;
+  --accent-navy:  #1A2B5E;
+  --accent-light: rgba(46,196,182,.1);
+  --bg-base:      #F4F6FA;
+  --surface:      #FFFFFF;
+  --border:       #E2E8F0;
+  --text-primary: #1A202C;
+  --text-secondary:#4A5568;
+  --text-muted:   #718096;
+  --red:          #E53E3E;
+  --red-bg:       #FFF5F5;
+  --orange:       #DD6B20;
+  --orange-bg:    #FFFAF0;
+  --green:        #38A169;
+  --green-bg:     #F0FFF4;
+  --blue:         #3182CE;
+  --blue-bg:      #EBF8FF;
+  --purple:       #805AD5;
+  --purple-bg:    #FAF5FF;
+  --sidebar-w:    200px;
+}
+
+body {
+  font-family: 'Jost', system-ui, sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ══ LAYOUT ══ */
+.main-layout { display: flex; min-height: 100vh; }
+
+/* ══ SIDEBAR ══ */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--accent-navy);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 200;
+  overflow-y: auto;
+}
+.sidebar-logo { display: block; padding: 18px 14px 14px; }
+.sidebar-logo-img { width: 100%; border-radius: 8px; }
+.sidebar-title {
+  font-size: 9.5px; font-weight: 700; letter-spacing: 1.2px;
+  text-transform: uppercase; color: rgba(255,255,255,.3);
+  padding: 4px 14px 8px;
+}
+.sidebar-section-label {
+  font-size: 9.5px; font-weight: 700; letter-spacing: 1.2px;
+  text-transform: uppercase; color: rgba(255,255,255,.3);
+  padding: 16px 14px 4px;
+}
+.sidebar-menu { list-style: none; flex: 1; }
+.sidebar-menu a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,.65); cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all .15s; text-decoration: none;
+}
+.sidebar-menu a:hover { background: rgba(255,255,255,.07); color: #fff; }
+.sidebar-menu a.active {
+  background: rgba(46,196,182,.18); color: #fff; font-weight: 600;
+  border-left-color: var(--accent); padding-left: 11px;
+}
+.sidebar-menu a i { font-size: 14px; width: 16px; text-align: center; }
+.sidebar-bottom {
+  padding: 14px;
+  border-top: 1px solid rgba(255,255,255,.1);
+}
+.sidebar-bottom a {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; color: rgba(255,255,255,.45);
+  cursor: pointer; padding: 8px 0;
+}
+.sidebar-bottom a:hover { color: rgba(255,255,255,.7); }
+
+/* ══ CONTENT ══ */
+.content {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 40px;
+}
+
+/* ══ TOPBAR ══ */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-left { display: flex; align-items: center; gap: 14px; }
+.topbar-fecha { font-size: 13px; color: var(--text-muted); }
+.topbar-hora { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text-secondary); }
+.topbar-user { display: flex; align-items: center; gap: 8px; }
+.topbar-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent-navy); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+.topbar-nombre { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+
+/* ══ PAGE WRAP ══ */
+.page-wrap { padding: 28px 28px 0; }
+.proto-screen { display: none; }
+.proto-screen.active { display: block; }
+
+.page-header {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; margin-bottom: 22px;
+}
+.page-title {
+  font-size: 20px; font-weight: 700; color: var(--text-primary);
+  display: flex; align-items: center; gap: 10px;
+}
+.page-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+.page-actions { display: flex; align-items: center; gap: 10px; }
+
+/* ══ BUTTONS ══ */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 16px; border-radius: 7px; font-size: 13px;
+  font-weight: 600; font-family: 'Jost', sans-serif;
+  cursor: pointer; border: none; transition: all .15s;
+}
+.btn-primary { background: var(--accent-navy); color: #fff; }
+.btn-primary:hover { background: #253777; }
+.btn-outline { background: #fff; color: var(--text-secondary); border: 1.5px solid var(--border); }
+.btn-outline:hover { border-color: var(--accent-navy); color: var(--accent-navy); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:hover { background: #C53030; }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+
+/* ══ CARD ══ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+.form-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px 24px;
+  margin-bottom: 16px;
+}
+
+/* ══ TABS ══ */
+.tareas-filtros-estado { display: flex; gap: 4px; margin-bottom: 18px; }
+.btn-filtro-estado {
+  padding: 7px 18px; border-radius: 7px; font-size: 13px;
+  cursor: pointer; border: 1px solid transparent;
+  color: var(--text-muted); font-family: 'Jost', sans-serif;
+  font-weight: 500; background: none; transition: all .15s;
+}
+.btn-filtro-estado:hover { background: var(--surface); }
+.btn-filtro-estado.activo {
+  background: var(--surface); border-color: var(--border);
+  color: var(--text-primary); font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+
+/* ══ FILTER FORM ══ */
+.filter-form {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 16px; flex-wrap: wrap;
+}
+.filter-form label { font-size: 12.5px; color: var(--text-muted); }
+.filter-form select,
+.filter-form input[type="text"] {
+  font-size: 13px; padding: 7px 11px;
+  border: 1.5px solid var(--border); border-radius: 7px;
+  background: var(--surface); color: var(--text-primary);
+  font-family: 'Jost', sans-serif; outline: none;
+  transition: border-color .15s;
+}
+.filter-form select:focus,
+.filter-form input:focus { border-color: var(--accent); }
+.filter-form button {
+  padding: 7px 14px; background: var(--accent); color: #fff;
+  border: none; border-radius: 7px; cursor: pointer; font-size: 14px;
+}
+
+/* ══ TABLE ══ */
+.table-container {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; overflow: hidden; margin-bottom: 16px;
+}
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table thead tr { border-bottom: 1.5px solid var(--border); background: #FAFBFD; }
+.table th {
+  text-align: left; padding: 10px 14px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .08em;
+  color: var(--text-muted); text-transform: uppercase;
+}
+.table tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+.table tbody tr:last-child { border-bottom: none; }
+.table tbody tr:hover { background: #FAFBFD; }
+.table td { padding: 11px 14px; vertical-align: middle; }
+.td-fecha { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text-muted); }
+.desc-container { display: flex; flex-direction: column; gap: 3px; }
+.desc-limitada {
+  max-width: 260px; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; color: var(--text-secondary);
+}
+
+/* ══ BADGES ══ */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 20px;
+  font-size: 11.5px; font-weight: 600; white-space: nowrap;
+}
+.badge.red    { background: var(--red-bg);    color: var(--red); }
+.badge.orange { background: var(--orange-bg); color: var(--orange); }
+.badge.green  { background: var(--green-bg);  color: var(--green); }
+.badge.gray   { background: #F7FAFC;          color: var(--text-muted); border: 1px solid var(--border); }
+
+.estado-badge {
+  display: inline-block; padding: 3px 10px;
+  border-radius: 20px; font-size: 11.5px; font-weight: 600;
+}
+.estado-encurso  { background: #EBF8FF; color: #2B6CB0; }
+.estado-asignado { background: var(--purple-bg); color: var(--purple); }
+.estado-listo    { background: var(--green-bg); color: var(--green); }
+.estado-otro     { background: #F7FAFC; color: var(--text-muted); border: 1px solid var(--border); }
+
+.prio-badge {
+  display: inline-block; padding: 3px 10px;
+  border-radius: 20px; font-size: 11.5px; font-weight: 600;
+}
+.prio-urgente { background: var(--red-bg); color: var(--red); }
+.prio-alta    { background: var(--orange-bg); color: var(--orange); }
+.prio-normal  { background: #F7FAFC; color: var(--text-muted); border: 1px solid var(--border); }
+
+.badge-vac {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #fff3cd; color: #856404;
+  border-radius: 20px; padding: 2px 9px;
+  font-size: 11px; font-weight: 600;
+}
+.badge-rec {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--purple-bg); color: var(--purple);
+  border-radius: 20px; padding: 2px 9px;
+  font-size: 11px; font-weight: 600;
+}
+.badge-cob {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--purple-bg); color: var(--purple);
+  border-radius: 20px; padding: 2px 9px;
+  font-size: 11px; font-weight: 600;
+}
+
+/* ══ ACTIONS ══ */
+.actions { display: flex; gap: 5px; }
+.btn-accion {
+  width: 30px; height: 30px; border-radius: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; border: 1px solid var(--border);
+  font-size: 13px; transition: all .15s; background: #fff;
+}
+.btn-accion.editar  { color: var(--accent); }
+.btn-accion.ver     { color: var(--text-muted); }
+.btn-accion.eliminar{ color: var(--red); }
+.btn-accion:hover   { border-color: currentColor; background: var(--bg-base); }
+
+/* ══ AVATAR ══ */
+.uav { display: inline-flex; align-items: center; gap: 7px; }
+.av {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; flex-shrink: 0; color: #fff;
+}
+.enc-cell { display: flex; flex-direction: column; gap: 4px; }
+
+/* ══ PANEL DE CONTROL ══ */
+.kpi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+.kpi-card { text-align: center; padding: 24px 16px; }
+.kpi-num { font-size: 32px; font-weight: 700; }
+.kpi-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+.alert-strip {
+  padding: 12px 16px; border-radius: 8px; font-size: 13.5px;
+  display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px;
+}
+.alert-strip.warn { background: var(--orange-bg); color: #92400e; border: 1px solid #fcd34d; }
+.alert-strip.info { background: var(--blue-bg); color: #1e40af; border: 1px solid #93c5fd; }
+.alert-strip.ok   { background: var(--accent-light); color: var(--accent-dark); border: 1px solid var(--accent); }
+
+/* ══ PROTO LABEL ══ */
+.proto-label {
+  position: fixed; bottom: 0; left: var(--sidebar-w); right: 0;
+  background: var(--accent-navy); border-top: 1px solid rgba(46,196,182,.3);
+  padding: 5px 16px; font-size: 11.5px; color: rgba(255,255,255,.6);
+  display: flex; align-items: center; gap: 8px; z-index: 999;
+}
+.proto-label strong { color: var(--accent); }
+.proto-crumb { margin-left: auto; font-size: 11px; color: rgba(255,255,255,.45); font-family: 'DM Mono', monospace; }
+
+/* ══════════════════════════════════════
+   ÍTEM 18 — GESTIÓN DE TAREAS MEJORADA
+════════════════════════════════════════ */
+
+/* Legend */
+.proj-legend {
+  display: flex; align-items: center; gap: 20px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 9px 14px; margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.proj-legend-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text-muted); }
+.legend-bar { width: 3px; height: 16px; border-radius: 2px; }
+.proj-legend-note { margin-left: auto; font-size: 11.5px; color: var(--text-muted); font-style: italic; display: flex; align-items: center; gap: 5px; }
+
+/* Project cards grid */
+.proj-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.proj-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  border-radius: 10px;
+  padding: 13px 14px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.proj-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.07); border-color: #CBD5E0; }
+.proj-card.urgent   { border-left: 3px solid var(--red); }
+.proj-card.important{ border-left: 3px solid var(--orange); }
+.proj-card.selected { border-color: var(--accent) !important; background: rgba(46,196,182,.06); }
+.proj-card-name { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 5px; line-height: 1.3; }
+.proj-card-total { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+.proj-card-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.proj-chip {
+  font-size: 11px; padding: 2px 8px;
+  border-radius: 20px; font-weight: 600;
+}
+.proj-chip-red    { background: var(--red-bg);    color: var(--red); }
+.proj-chip-orange { background: var(--orange-bg); color: var(--orange); }
+.proj-chip-gray   { background: #F7FAFC; color: var(--text-muted); border: 1px solid var(--border); }
+
+.proj-ver-todas {
+  background: #FAFBFD; border: 1px solid var(--border);
+  border-radius: 10px; padding: 13px 14px;
+  cursor: pointer; display: flex; align-items: center;
+  justify-content: center; gap: 8px;
+  font-size: 13px; color: var(--text-muted);
+  transition: all .15s;
+}
+.proj-ver-todas:hover { background: var(--surface); border-color: #CBD5E0; }
+
+/* Active filter chip */
+.active-filter-wrap { margin-bottom: 12px; min-height: 28px; }
+.active-filter-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(46,196,182,.12); color: var(--accent-dark);
+  border: 1px solid rgba(46,196,182,.3);
+  border-radius: 20px; font-size: 12.5px; font-weight: 600;
+  padding: 4px 12px;
+}
+.active-filter-chip button {
+  background: none; border: none; cursor: pointer;
+  color: var(--accent-dark); font-size: 14px;
+  line-height: 1; padding: 0; display: flex; align-items: center;
+}
+
+/* Empty state */
+.table-empty {
+  padding: 40px; text-align: center;
+  color: var(--text-muted); font-size: 13px;
+}
+.table-empty i { font-size: 30px; color: var(--border); display: block; margin-bottom: 10px; }
+
+/* ══ FORM STYLES ══ */
+.tasks-form { max-width: 860px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 13px; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 9px 12px; border: 1.5px solid var(--border);
+  border-radius: 7px; font-size: 13.5px; font-family: 'Jost', sans-serif;
+  color: var(--text-primary); background: var(--surface); outline: none;
+  transition: border-color .15s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus { border-color: var(--accent); }
+.form-actions { display: flex; gap: 10px; padding-top: 8px; }
+
+/* ══ RECURRENTES ══ */
+.rec-stats-bar { display:flex; gap:12px; margin-bottom:22px; flex-wrap:wrap; }
+.rec-stat-pill {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 16px; border-radius:8px;
+  background:#fff; border:1.5px solid var(--border);
+  font-size:12.5px; font-weight:500; color:var(--text-secondary);
+  min-width:110px;
+}
+.rec-stat-pill .rs-num { font-size:22px; font-weight:700; line-height:1; }
+.rec-stat-pill.rs-red    { border-color:var(--red);    background:var(--red-bg);    color:var(--red); }
+.rec-stat-pill.rs-orange { border-color:var(--orange); background:var(--orange-bg); color:#92400e; }
+.rec-stat-pill.rs-green  { border-color:var(--green);  background:var(--green-bg);  color:var(--accent-dark); }
+.rec-freq-chip {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:2px 9px; border-radius:20px;
+  font-size:10.5px; font-weight:700; letter-spacing:.2px; flex-shrink:0;
+}
+.rec-freq-chip.fc-mensual    { background:var(--purple-bg); color:var(--purple); }
+.rec-freq-chip.fc-trimestral { background:var(--blue-bg);   color:var(--blue); }
+.rec-freq-chip.fc-anual      { background:#fef3c7;          color:#92400e; }
+.rec-group-hd { display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+.rec-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:14px; }
+.rec-card { background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:16px 18px; border-left-width:4px; }
+.rec-card-red    { border-left-color:var(--red); }
+.rec-card-orange { border-left-color:var(--orange); }
+.rec-card-green  { border-left-color:var(--green); }
+.rec-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.rec-card-title { font-size:14px; font-weight:700; color:var(--text-primary); line-height:1.3; }
+.rec-card-meta { font-size:11.5px; color:var(--text-muted); margin-top:3px; }
+.rec-card-enc { display:flex; align-items:center; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+.rec-history { display:flex; align-items:center; gap:4px; margin-bottom:10px; flex-wrap:wrap; }
+.rec-hist-label { font-size:9.5px; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:.6px; margin-right:2px; }
+.rec-hist-pill { display:inline-flex; align-items:center; gap:3px; padding:2px 7px; border-radius:4px; font-size:10.5px; font-weight:600; font-family:'DM Mono',monospace; }
+.rec-hist-pill.hp-done   { background:var(--green-bg); color:var(--green); }
+.rec-hist-pill.hp-late   { background:var(--red-bg);   color:var(--red); }
+.rec-hist-pill.hp-active { background:var(--accent-navy); color:#fff; }
+.rec-current { border-radius:8px; padding:12px 14px; margin-bottom:8px; }
+.rec-current.cp-red    { background:var(--red-bg);    border:1px solid #fca5a5; }
+.rec-current.cp-orange { background:var(--orange-bg); border:1px solid #fcd34d; }
+.rec-current.cp-green  { background:var(--green-bg);  border:1px solid #6ee7b7; }
+.rec-current-label { font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--text-muted); margin-bottom:5px; }
+.rec-current-dates { font-family:'DM Mono',monospace; font-size:13.5px; font-weight:700; color:var(--text-primary); margin-bottom:10px; }
+.rec-current-footer { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.rec-close-btn { margin-left:auto; white-space:nowrap; }
+.rec-next-row { display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:6px; background:var(--bg-base); border:1.5px dashed var(--border); font-size:12px; color:var(--text-muted); }
+.rec-next-dates { font-family:'DM Mono',monospace; font-weight:600; color:var(--text-secondary); font-size:12.5px; }
+.rec-next-auto { margin-left:auto; font-size:11px; color:var(--accent-dark); font-weight:600; display:flex; align-items:center; gap:4px; }
+
+/* View toggle */
+.view-toggle { display:flex; border:1.5px solid var(--border); border-radius:6px; overflow:hidden; background:#fff; }
+.view-toggle-btn { padding:6px 13px; font-size:12.5px; font-weight:500; border:none; background:transparent; color:var(--text-secondary); cursor:pointer; font-family:'Jost',sans-serif; display:flex; align-items:center; gap:5px; transition:all .12s; }
+.view-toggle-btn:first-child { border-right:1.5px solid var(--border); }
+.view-toggle-btn.active { background:var(--accent-navy); color:#fff; }
+
+/* ══ MODAL ══ */
+.modal-bg { display:none; position:fixed; inset:0; background:rgba(15,30,61,.5); z-index:400; align-items:center; justify-content:center; }
+.modal-bg.open { display:flex; }
+.modal-box { background:#fff; border-radius:12px; width:520px; max-width:95vw; box-shadow:0 20px 60px rgba(15,30,61,.25); overflow:hidden; }
+.modal-hd { padding:18px 22px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.modal-hd h3 { font-size:16px; font-weight:700; }
+.modal-bd { padding:22px; }
+.modal-ft { padding:14px 22px; border-top:1px solid var(--border); background:var(--bg-base); display:flex; justify-content:flex-end; gap:10px; }
+
+/* Steps */
+.steps-row { display:flex; align-items:center; margin-bottom:28px; }
+.step-item { display:flex; align-items:center; gap:8px; }
+.step-dot { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+.step-dot.done  { background:var(--green); color:#fff; }
+.step-dot.now   { background:var(--accent-navy); color:#fff; }
+.step-dot.later { background:var(--border); color:var(--text-muted); }
+.step-label { font-size:13px; font-weight:500; margin-left:8px; }
+.step-connector { flex:1; height:2px; background:var(--border); margin:0 12px; }
+.step-connector.done { background:var(--green); }
+
+/* Radio opts */
+.radio-opts { display:flex; flex-direction:column; gap:10px; }
+.radio-opt { display:flex; align-items:flex-start; gap:12px; padding:13px 16px; border:1.5px solid var(--border); border-radius:8px; cursor:pointer; transition:all .15s; }
+.radio-opt.sel { border-color:var(--accent); background:var(--accent-light); }
+.radio-opt input { accent-color:var(--accent); margin-top:3px; flex-shrink:0; }
+.radio-opt-title { font-size:14px; font-weight:600; color:var(--text-primary); }
+.radio-opt-sub { font-size:12.5px; color:var(--text-secondary); margin-top:3px; }
+
+/* Recurrence box */
+.rec-box { border:1.5px solid var(--purple); border-radius:10px; padding:20px 24px; background:var(--purple-bg); margin-top:24px; }
+.rec-box-title { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:var(--purple); text-transform:uppercase; letter-spacing:.5px; margin-bottom:14px; }
+.freq-opts { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.freq-btn { padding:7px 15px; border:1.5px solid var(--border); border-radius:6px; font-size:13px; font-weight:500; cursor:pointer; background:#fff; color:var(--text-secondary); transition:all .15s; font-family:'Jost',sans-serif; }
+.freq-btn.sel { border-color:var(--purple); color:var(--purple); font-weight:700; }
+.rec-preview { background:#fff; border:1px solid #c4b5fd; border-radius:8px; padding:12px 16px; margin-top:14px; font-size:13.5px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+
+/* Disponibilidad */
+.disp-user-card { display:flex; align-items:center; gap:12px; padding:14px 18px; background:var(--bg-base); border-radius:10px; margin-bottom:14px; border:1.5px solid var(--border); }
+.task-row { display:flex; align-items:center; gap:14px; padding:13px 0; border-bottom:1px solid var(--border); }
+.task-row:last-child { border-bottom:none; }
+.task-row input[type=checkbox] { accent-color:var(--accent); width:16px; height:16px; flex-shrink:0; }
+.task-row-info { flex:1; }
+.task-row-name { font-size:14px; font-weight:600; color:var(--text-primary); }
+.task-row-meta { font-size:12px; color:var(--text-muted); margin-top:2px; }
+.task-row-right { text-align:right; flex-shrink:0; }
+.task-row-date { font-size:12.5px; font-family:'DM Mono',monospace; color:var(--text-secondary); }
+.task-row.disabled { opacity:.4; }
+</style>
+</head>
+<body>
+<div class="main-layout">
+
+<!-- ════════════════ SIDEBAR ════════════════ -->
+<aside class="sidebar">
+  <a class="sidebar-logo" onclick="goTo('inicio')" style="cursor:pointer;">
+    <div style="background:rgba(46,196,182,.15);border-radius:8px;padding:10px;text-align:center;">
+      <span style="font-size:16px;font-weight:800;color:#fff;letter-spacing:.05em;">FUENTES<span style="color:var(--accent);">BROS</span></span>
+      <div style="font-size:10px;color:rgba(255,255,255,.4);margin-top:2px;letter-spacing:.08em;">SISTEMA INTERNO</div>
+    </div>
+  </a>
+  <p class="sidebar-title">Navegación</p>
+  <ul class="sidebar-menu">
+    <li><a id="nav-inicio"      onclick="goTo('inicio')"><i class="fa fa-gauge"></i> Inicio</a></li>
+    <li><a id="nav-tareas"      onclick="goTo('tareas')"><i class="fa fa-list-check"></i> Tareas</a></li>
+    <li><a id="nav-recurrentes" onclick="goTo('recurrentes')" style="padding-left:28px;font-size:12.5px;"><i class="fa fa-rotate" style="font-size:11px;"></i> Recurrentes</a></li>
+    <li><a id="nav-calendario"  onclick="goTo('calendario')"><i class="fa fa-calendar-days"></i> Calendario</a></li>
+    <li><a id="nav-catalogos"   onclick="goTo('catalogos')"><i class="fa fa-folder-open"></i> Catálogos</a></li>
+    <li><div class="sidebar-section-label">Gestión</div></li>
+    <li><a id="nav-disp"        onclick="goTo('disp')"><i class="fa fa-user-clock"></i> Disponibilidad</a></li>
+    <li><a id="nav-usuarios"    onclick="goTo('usuarios')"><i class="fa fa-users"></i> Usuarios</a></li>
+  </ul>
+  <div class="sidebar-bottom">
+    <a><i class="fa fa-arrow-right-from-bracket"></i> Cerrar sesión</a>
+  </div>
+</aside>
+
+<!-- ════════════════ CONTENT ════════════════ -->
+<main class="content">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-fecha" id="topbar-fecha">Sábado, 6 de junio 2026</span>
+    <span class="topbar-hora" id="topbar-clock">00:00:00</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div style="position:relative;cursor:pointer;padding:6px 8px;border-radius:6px;border:1px solid var(--border);background:#fff;">
+      <i class="fa fa-bell" style="font-size:15px;color:var(--text-secondary);"></i>
+      <span style="position:absolute;top:2px;right:2px;background:var(--red);color:#fff;border-radius:50%;width:14px;height:14px;font-size:8px;display:flex;align-items:center;justify-content:center;font-weight:700;">2</span>
+    </div>
+    <div class="topbar-user">
+      <div class="topbar-avatar">A</div>
+      <span class="topbar-nombre">Administrador</span>
+    </div>
+  </div>
+</header>
+
+
+<!-- ════════ PANTALLA: INICIO ════════ -->
+<div class="proto-screen active" id="screen-inicio">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title"><i class="fa fa-gauge" style="color:var(--accent);"></i> Panel de control</h1>
+        <p class="page-subtitle">Resumen del día</p>
+      </div>
+    </div>
+    <div class="kpi-grid">
+      <div class="card kpi-card">
+        <div class="kpi-num" style="color:var(--accent-navy);">12</div>
+        <div class="kpi-label">Tareas activas</div>
+      </div>
+      <div class="card kpi-card">
+        <div class="kpi-num" style="color:var(--red);">3</div>
+        <div class="kpi-label">Vencidas</div>
+      </div>
+      <div class="card kpi-card" style="cursor:pointer;" onclick="goTo('disp')">
+        <div class="kpi-num" style="color:var(--orange);">2</div>
+        <div class="kpi-label">Períodos activos <i class="fa fa-arrow-right" style="font-size:11px;"></i></div>
+      </div>
+    </div>
+    <div class="alert-strip warn" style="cursor:pointer;" onclick="goTo('disp')">
+      <i class="fa fa-triangle-exclamation" style="font-size:16px;flex-shrink:0;"></i>
+      <div><strong>Juan Pérez</strong> está de vacaciones hasta el 10/04. Tiene 3 tareas activas en ese período — <u>ver disponibilidad</u></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ PANTALLA: TAREAS (ÍTEM 18) ════════ -->
+<div class="proto-screen" id="screen-tareas">
+  <div class="page-wrap">
+
+    <div class="page-header">
+      <div>
+        <h1 class="page-title"><i class="fa fa-list-check" style="color:var(--accent);"></i> Gestión de Tareas</h1>
+        <p class="page-subtitle">Listado de tareas asignadas y en curso</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn btn-primary" onclick="goTo('nueva-tarea')"><i class="fa fa-plus"></i> Nueva tarea</button>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tareas-filtros-estado">
+      <a id="tab-activas"    class="btn-filtro-estado activo" onclick="setTab('activas')"    style="cursor:pointer;">Tareas activas</a>
+      <a id="tab-terminadas" class="btn-filtro-estado"        onclick="setTab('terminadas')" style="cursor:pointer;">Terminadas</a>
+    </div>
+
+    <!-- ─── TAB: ACTIVAS ─── -->
+    <div id="tareas-tab-activas">
+
+      <!-- SECCIÓN PROYECTOS — ÍTEM 18 -->
+      <div style="font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">Proyectos</div>
+
+      <!-- Leyenda -->
+      <div class="proj-legend">
+        <div class="proj-legend-item">
+          <div class="legend-bar" style="background:var(--red);"></div>
+          Tiene tareas vencidas
+        </div>
+        <div class="proj-legend-item">
+          <div class="legend-bar" style="background:var(--orange);"></div>
+          Tiene tareas importantes
+        </div>
+        <span class="proj-legend-note">
+          <i class="fa fa-user-check" style="font-size:12px;"></i>
+          Solo ves proyectos con tareas asignadas a ti
+        </span>
+      </div>
+
+      <!-- Tarjetas de proyecto -->
+      <div class="proj-cards-grid" id="proj-cards-grid">
+        <!-- generado por JS -->
+      </div>
+
+      <!-- Chip de filtro activo -->
+      <div class="active-filter-wrap" id="active-filter-wrap" style="display:none;">
+        <span class="active-filter-chip">
+          <i class="fa fa-filter" style="font-size:11px;"></i>
+          <span id="active-filter-label"></span>
+          <button onclick="clearProjFilter()" title="Quitar filtro"><i class="fa fa-xmark"></i></button>
+        </span>
+      </div>
+
+      <!-- Filtros -->
+      <form class="filter-form" onsubmit="return false;">
+        <label>Mostrar:</label>
+        <select id="f-semaforo" onchange="renderTareas()">
+          <option value="">Todas</option>
+          <option value="vencida">Vencidas</option>
+          <option value="porvencer">Por vencer</option>
+          <option value="atiempo">A tiempo</option>
+        </select>
+        <select id="f-encargado" onchange="renderTareas()">
+          <option value="">Todos los encargados</option>
+          <option value="Juan Pérez">Juan Pérez</option>
+          <option value="María González">María González</option>
+          <option value="Rodrigo Díaz">Rodrigo Díaz</option>
+        </select>
+        <input type="text" id="f-buscar" placeholder="Buscar tarea..." oninput="renderTareas()">
+        <button type="button" onclick="renderTareas()"><i class="fa fa-magnifying-glass"></i></button>
+      </form>
+
+      <!-- Tabla -->
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Proyecto</th><th>Descripción</th><th>Grupo</th>
+              <th>Encargado</th><th>Inicio</th><th>Término</th>
+              <th>Semáforo</th><th>Estado</th><th>Prioridad</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tareas-tbody"></tbody>
+        </table>
+        <div class="table-empty" id="tareas-empty" style="display:none;">
+          <i class="fa fa-inbox"></i>
+          No hay tareas que coincidan con los filtros.
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─── TAB: TERMINADAS ─── -->
+    <div id="tareas-tab-terminadas" style="display:none;">
+      <form class="filter-form" onsubmit="return false;">
+        <label>Mostrar:</label>
+        <select><option>Todas</option><option>A tiempo</option><option>Vencidas</option></select>
+        <input type="text" placeholder="Buscar tarea...">
+        <button type="button"><i class="fa fa-magnifying-glass"></i></button>
+      </form>
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr><th>Proyecto</th><th>Descripción</th><th>Grupo</th><th>Encargado</th><th>Inicio</th><th>Término</th><th>Semáforo</th><th>Estado</th><th>Prioridad</th><th>Acciones</th></tr>
+          </thead>
+          <tbody>
+            <tr style="opacity:.65;">
+              <td>Cumpl. Mensual</td>
+              <td><div class="desc-container"><div class="desc-limitada">Revisión F29 — Montoya</div><span class="badge-rec" style="margin-top:5px;display:inline-flex;"><i class="fa fa-rotate" style="font-size:9px;"></i> Mensual</span></div></td>
+              <td>Fuentes Bro</td>
+              <td><div class="uav"><div class="av" style="background:var(--accent-navy);width:22px;height:22px;font-size:9px;">JP</div> Juan Pérez</div></td>
+              <td class="td-fecha">01/02/2026</td><td class="td-fecha">28/02/2026</td>
+              <td><span class="badge green">A tiempo</span></td>
+              <td><span class="estado-badge estado-listo">Terminado</span></td>
+              <td><span class="prio-badge prio-normal">Normal</span></td>
+              <td><div class="actions"><a class="btn-accion ver"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ════════ PANTALLA: TAREAS RECURRENTES ════════ -->
+<div class="proto-screen" id="screen-recurrentes">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title"><i class="fa fa-rotate" style="color:var(--accent);"></i> Tareas recurrentes</h1>
+        <p class="page-subtitle">Ciclos activos — al cerrar una instancia, la siguiente se genera automáticamente</p>
+      </div>
+      <div class="page-actions">
+        <div class="view-toggle">
+          <button class="view-toggle-btn active" id="btn-vista-ciclo" onclick="setVista('ciclo')"><i class="fa fa-table-cells-large"></i> Ciclo</button>
+          <button class="view-toggle-btn" id="btn-vista-lista" onclick="setVista('lista')"><i class="fa fa-list"></i> Lista</button>
+        </div>
+        <button class="btn btn-primary" onclick="goTo('nueva-tarea')"><i class="fa fa-plus"></i> Nueva tarea</button>
+      </div>
+    </div>
+    <div class="rec-stats-bar">
+      <div class="rec-stat-pill"><div class="rs-num" style="color:var(--accent-navy);">5</div><div>ciclos activos</div></div>
+      <div class="rec-stat-pill rs-red"><div class="rs-num">2</div><div>vencidas</div></div>
+      <div class="rec-stat-pill rs-orange"><div class="rs-num">1</div><div>por vencer</div></div>
+      <div class="rec-stat-pill rs-green"><div class="rs-num">2</div><div>a tiempo</div></div>
+    </div>
+    <form class="filter-form" onsubmit="return false;" style="margin-bottom:22px;">
+      <label>Frecuencia:</label>
+      <select><option>Todas</option><option>Mensual</option><option>Trimestral</option><option>Anual</option></select>
+      <select><option>Todos los encargados</option><option>Juan Pérez</option><option>María González</option><option>Rodrigo Díaz</option></select>
+      <input type="text" placeholder="Buscar tarea...">
+      <button type="button"><i class="fa fa-magnifying-glass"></i></button>
+    </form>
+
+    <div id="rec-vista-ciclo">
+      <div class="rec-group-hd">
+        <span class="rec-freq-chip fc-mensual"><i class="fa fa-rotate"></i> Mensual</span>
+        <span style="color:var(--text-muted);font-size:12px;">4 tareas —</span>
+        <span style="color:var(--red);font-size:12.5px;font-weight:700;">2 vencidas</span>
+        <span style="color:var(--text-muted);font-size:12px;">·</span>
+        <span style="color:#92400e;font-size:12.5px;font-weight:700;">1 por vencer</span>
+        <span style="color:var(--text-muted);font-size:12px;">·</span>
+        <span style="color:var(--accent-dark);font-size:12.5px;font-weight:700;">1 a tiempo</span>
+      </div>
+      <div class="rec-cards" style="margin-bottom:28px;">
+        <div class="rec-card rec-card-red">
+          <div class="rec-card-top">
+            <div><div class="rec-card-title">Revisión F29 — Montoya</div><div class="rec-card-meta">Cumpl. Mensual · Fuentes Bro · Instancia #15</div></div>
+            <div style="display:flex;gap:5px;"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver"><i class="fa fa-eye"></i></a></div>
+          </div>
+          <div class="rec-card-enc">
+            <div class="uav"><div class="av" style="background:var(--accent-navy);width:22px;height:22px;font-size:9px;">JP</div> Juan Pérez</div>
+            <span class="badge-vac"><i class="fa fa-umbrella-beach" style="font-size:9px;"></i> De vacaciones hasta 10/04</span>
+          </div>
+          <div class="rec-history">
+            <span class="rec-hist-label">Historial:</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> ene</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> feb</span>
+            <span class="rec-hist-pill hp-late"><i class="fa fa-xmark" style="font-size:8px;"></i> mar (tardío)</span>
+            <span class="rec-hist-pill hp-active"><i class="fa fa-circle" style="font-size:6px;"></i> abr activo</span>
+          </div>
+          <div class="rec-current cp-red">
+            <div class="rec-current-label">Instancia actual</div>
+            <div class="rec-current-dates">01/03/2026 → 02/04/2026</div>
+            <div class="rec-current-footer">
+              <span class="badge red">Vencida</span>
+              <span class="estado-badge estado-encurso">En curso</span>
+              <button class="btn btn-danger btn-sm rec-close-btn"><i class="fa fa-check-circle"></i> Cerrar instancia</button>
+            </div>
+          </div>
+          <div class="rec-next-row">
+            <i class="fa fa-rotate-right"></i><span>Al cerrar se genera</span>
+            <span class="rec-next-dates">01/04 → 30/04/2026</span>
+            <span class="rec-next-auto"><i class="fa fa-wand-magic-sparkles"></i> Automático</span>
+          </div>
+        </div>
+        <div class="rec-card rec-card-green">
+          <div class="rec-card-top">
+            <div><div class="rec-card-title">Liquidaciones mensuales</div><div class="rec-card-meta">Cumpl. Remuneraciones · Fuentes Bro · Instancia #36</div></div>
+            <div style="display:flex;gap:5px;"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver"><i class="fa fa-eye"></i></a></div>
+          </div>
+          <div class="rec-card-enc"><div class="uav"><div class="av" style="background:var(--accent);width:22px;height:22px;font-size:9px;">MG</div> María González</div></div>
+          <div class="rec-history">
+            <span class="rec-hist-label">Historial:</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> ene</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> feb</span>
+            <span class="rec-hist-pill hp-done"><i class="fa fa-check" style="font-size:8px;"></i> mar</span>
+            <span class="rec-hist-pill hp-active"><i class="fa fa-circle" style="font-size:6px;"></i> abr activo</span>
+          </div>
+          <div class="rec-current cp-green">
+            <div class="rec-current-label">Instancia actual</div>
+            <div class="rec-current-dates">01/04/2026 → 28/04/2026</div>
+            <div class="rec-current-footer">
+              <span class="badge green">A tiempo</span>
+              <span class="estado-badge estado-otro">Pendiente</span>
+              <button class="btn btn-primary btn-sm rec-close-btn"><i class="fa fa-check-circle"></i> Cerrar instancia</button>
+            </div>
+          </div>
+          <div class="rec-next-row">
+            <i class="fa fa-rotate-right"></i><span>Al cerrar se genera</span>
+            <span class="rec-next-dates">01/05 → 31/05/2026</span>
+            <span class="rec-next-auto"><i class="fa fa-wand-magic-sparkles"></i> Automático</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="rec-vista-lista" style="display:none;">
+      <div class="table-container">
+        <table class="table">
+          <thead><tr><th>Proyecto</th><th>Descripción</th><th>Encargado</th><th>Frec.</th><th>Instancia actual</th><th>Semáforo</th><th>Estado</th><th>Próxima</th><th>Acciones</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Cumpl. Mensual</td>
+              <td><div class="desc-limitada">Revisión F29 — Montoya</div></td>
+              <td><div class="enc-cell"><div class="uav"><div class="av" style="background:var(--accent-navy);width:22px;height:22px;font-size:9px;">JP</div> Juan Pérez</div><span class="badge-vac" style="font-size:10px;"><i class="fa fa-umbrella-beach" style="font-size:8px;"></i> Vacaciones</span></div></td>
+              <td><span class="rec-freq-chip fc-mensual" style="font-size:10px;">Mensual</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:12px;">01/03 → 02/04/2026</td>
+              <td><span class="badge red">Vencida</span></td>
+              <td><span class="estado-badge estado-encurso">En curso</span></td>
+              <td style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text-muted);">al cerrar →</td>
+              <td><div class="actions"><a class="btn-accion editar"><i class="fa fa-pen"></i></a><a class="btn-accion ver"><i class="fa fa-eye"></i></a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ PANTALLA: NUEVA TAREA ════════ -->
+<div class="proto-screen" id="screen-nueva-tarea">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div><h1 class="page-title"><i class="fa fa-plus" style="color:var(--accent);"></i> Nueva tarea</h1><p class="page-subtitle">Completa los datos para crear la tarea</p></div>
+      <div class="page-actions"><button class="btn btn-outline" onclick="goTo('tareas')"><i class="fa fa-arrow-left"></i> Volver</button></div>
+    </div>
+    <div class="tasks-form">
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="form-group"><label><i class="fa fa-folder"></i> Proyecto</label><input type="text" value="Cumplimiento Mensual"></div>
+          <div class="form-group"><label><i class="fa fa-align-left"></i> Descripción</label><input type="text" value="Revisión F29 — Montoya"></div>
+          <div class="form-group"><label><i class="fa fa-user"></i> Asignado a</label><select><option>Juan Pérez</option><option>María González</option><option>Rodrigo Díaz</option></select></div>
+          <div class="form-group"><label><i class="fa fa-flag"></i> Estado</label><select><option>Asignado</option><option>En curso</option><option>Pendiente</option></select></div>
+          <div class="form-group"><label><i class="fa fa-calendar"></i> Fecha inicio</label><input type="date" value="2026-04-01"></div>
+          <div class="form-group"><label><i class="fa fa-calendar-check"></i> Fecha término</label><input type="date" value="2026-04-30"></div>
+          <div class="form-group"><label><i class="fa fa-exclamation"></i> Prioridad</label><select><option>Normal</option><option>Importante</option><option>Urgente</option></select></div>
+          <div class="form-group"><label><i class="fa fa-tag"></i> Grupo</label><select><option>Fuentes Bro</option><option>Agua de Palo</option><option>KS</option></select></div>
+        </div>
+        <div class="rec-box">
+          <div class="rec-box-title"><i class="fa fa-rotate"></i> Recurrencia <span style="background:rgba(139,92,246,.15);color:var(--purple);border-radius:20px;padding:1px 9px;font-size:10.5px;font-weight:600;text-transform:none;letter-spacing:0;margin-left:4px;">Opcional</span></div>
+          <div class="freq-opts">
+            <button class="freq-btn" onclick="setFreq(this,'none')">No se repite</button>
+            <button class="freq-btn" onclick="setFreq(this,'semanal')">Semanal</button>
+            <button class="freq-btn sel" onclick="setFreq(this,'mensual')">Mensual</button>
+            <button class="freq-btn" onclick="setFreq(this,'trimestral')">Trimestral</button>
+            <button class="freq-btn" onclick="setFreq(this,'anual')">Anual</button>
+          </div>
+          <div class="rec-preview" id="rec-preview">
+            <i class="fa fa-circle-info" style="color:var(--purple);font-size:16px;flex-shrink:0;"></i>
+            <div>Al marcar como <strong>Terminada</strong>, se crea automáticamente la siguiente instancia:
+              <div style="margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span style="background:var(--purple-bg);padding:3px 10px;border-radius:5px;font-weight:600;color:var(--purple);font-size:13px;">Revisión F29 — Montoya</span>
+                <i class="fa fa-arrow-right" style="color:var(--text-muted);"></i>
+                <span id="rec-next" style="background:var(--green-bg);padding:3px 10px;border-radius:5px;font-weight:600;color:var(--green);font-size:13px;font-family:'DM Mono',monospace;">01/05/2026 → 31/05/2026</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions" style="margin-top:20px;">
+          <button class="btn btn-primary" onclick="goTo('tareas')"><i class="fa fa-check"></i> Crear tarea</button>
+          <button class="btn btn-outline" onclick="goTo('tareas')">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════ PANTALLAS: DISPONIBILIDAD ════════ -->
+<div class="proto-screen" id="screen-disp">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div><h1 class="page-title"><i class="fa fa-user-clock" style="color:var(--accent);"></i> Disponibilidad del equipo</h1><p class="page-subtitle">Vacaciones, licencias y cobertura activa</p></div>
+      <div class="page-actions"><button class="btn btn-primary" onclick="goTo('disp-crear')"><i class="fa fa-plus"></i> Registrar período</button></div>
+    </div>
+    <div class="alert-strip warn">
+      <i class="fa fa-triangle-exclamation" style="font-size:16px;flex-shrink:0;"></i>
+      <div><strong>Juan Pérez</strong> tiene 3 tareas activas dentro de su período de vacaciones. <a style="color:inherit;font-weight:600;text-decoration:underline;cursor:pointer;" onclick="goTo('disp-crear')">Revisar</a></div>
+    </div>
+    <div style="font-size:10.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;">Períodos activos</div>
+    <div class="table-container" style="margin-top:0;">
+      <table class="table">
+        <thead><tr><th>Usuario</th><th>Tipo</th><th>Desde</th><th>Hasta</th><th>Cubierto por</th><th>Tareas</th><th>Acciones</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="uav"><div class="av" style="background:var(--accent-navy);">JP</div> <strong>Juan Pérez</strong></div></td>
+            <td><span class="badge orange" style="border-radius:6px;"><i class="fa fa-umbrella-beach" style="font-size:10px;"></i> Vacaciones</span></td>
+            <td class="td-fecha">28/03/2026</td><td class="td-fecha">10/04/2026</td>
+            <td><div class="uav"><div class="av" style="background:var(--accent);width:22px;height:22px;font-size:9px;">MG</div> María González</div></td>
+            <td><span class="badge green" style="border-radius:6px;">3 reasignadas</span></td>
+            <td><div class="actions" style="justify-content:flex-start;"><button class="btn btn-outline btn-sm" style="font-size:12px;">Ver tareas</button><button class="btn btn-danger btn-sm" onclick="openModal()" style="font-size:12px;">Finalizar</button></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="proto-screen" id="screen-disp-crear">
+  <div class="page-wrap">
+    <div class="page-header">
+      <div><h1 class="page-title"><i class="fa fa-user-clock" style="color:var(--accent);"></i> Registrar período</h1><p class="page-subtitle">Nuevo período de no disponibilidad</p></div>
+      <div class="page-actions"><button class="btn btn-outline" onclick="goTo('disp')"><i class="fa fa-arrow-left"></i> Cancelar</button></div>
+    </div>
+    <div class="steps-row">
+      <div class="step-item"><div class="step-dot now">1</div><span class="step-label" style="color:var(--accent-navy);font-weight:600;">Datos del período</span></div>
+      <div class="step-connector"></div>
+      <div class="step-item"><div class="step-dot later">2</div><span class="step-label" style="color:var(--text-muted);">Tareas afectadas</span></div>
+    </div>
+    <div class="tasks-form">
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="form-group"><label><i class="fa fa-user"></i> Usuario</label><select><option>Juan Pérez</option><option>Pedro Ramos</option><option>María González</option></select></div>
+          <div class="form-group"><label><i class="fa fa-tag"></i> Tipo de período</label><select><option>Vacaciones</option><option>Licencia / Permiso médico</option><option>Reemplazo permanente</option></select></div>
+          <div class="form-group"><label><i class="fa fa-calendar"></i> Fecha inicio</label><input type="date" value="2026-03-28"></div>
+          <div class="form-group"><label><i class="fa fa-calendar-check"></i> Fecha término</label><input type="date" value="2026-04-10"></div>
+          <div class="form-group" style="grid-column:1/-1;"><label><i class="fa fa-user-shield"></i> Cubierto por <span style="color:var(--text-muted);font-weight:400;">(opcional)</span></label><select><option value="">— Sin cobertura —</option><option selected>María González</option><option>Rodrigo Díaz</option></select></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" onclick="goTo('disp')"><i class="fa fa-check"></i> Confirmar y guardar</button><button class="btn btn-outline" onclick="goTo('disp')">Cancelar</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Placeholders -->
+<div class="proto-screen" id="screen-calendario"><div class="page-wrap" style="text-align:center;padding:80px;color:var(--text-muted);"><i class="fa fa-calendar-days" style="font-size:40px;color:var(--border);display:block;margin-bottom:16px;"></i>Módulo de Calendario</div></div>
+<div class="proto-screen" id="screen-catalogos"><div class="page-wrap" style="text-align:center;padding:80px;color:var(--text-muted);"><i class="fa fa-folder-open" style="font-size:40px;color:var(--border);display:block;margin-bottom:16px;"></i>Módulo de Catálogos</div></div>
+<div class="proto-screen" id="screen-usuarios"><div class="page-wrap" style="text-align:center;padding:80px;color:var(--text-muted);"><i class="fa fa-users" style="font-size:40px;color:var(--border);display:block;margin-bottom:16px;"></i>Módulo de Usuarios</div></div>
+
+</main>
+</div>
+
+<!-- ════════ MODAL ════════ -->
+<div class="modal-bg" id="modal-finalizar">
+  <div class="modal-box">
+    <div class="modal-hd"><h3><i class="fa fa-flag-checkered" style="color:var(--accent);margin-right:8px;"></i> Finalizar período</h3><button style="width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:16px;color:var(--text-muted);" onclick="closeModal()">×</button></div>
+    <div class="modal-bd">
+      <div class="alert-strip ok" style="margin-bottom:18px;"><i class="fa fa-circle-info"></i> Se reasignaron <strong>3 tareas</strong> a <strong>María González</strong> durante este período.</div>
+      <div class="radio-opts">
+        <label class="radio-opt sel" onclick="toggleRadio(this)"><input type="radio" name="fin" checked><div><div class="radio-opt-title">Devolver las 3 tareas a Juan Pérez</div><div class="radio-opt-sub">Las tareas vuelven al dueño original.</div></div></label>
+        <label class="radio-opt" onclick="toggleRadio(this)"><input type="radio" name="fin"><div><div class="radio-opt-title">Mantenerlas con María González</div><div class="radio-opt-sub">Las tareas quedan permanentemente con María.</div></div></label>
+      </div>
+    </div>
+    <div class="modal-ft"><button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-danger" onclick="closeModal();goTo('disp')"><i class="fa fa-flag-checkered"></i> Finalizar período</button></div>
+  </div>
+</div>
+
+<!-- PROTO LABEL -->
+<div class="proto-label">
+  <i class="fa fa-eye" style="color:var(--accent);"></i>
+  <strong>Prototipo</strong> — Vista previa · Ítem 18 activo en Tareas
+  <span class="proto-crumb" id="proto-crumb">Inicio</span>
+</div>
+
+<script>
+/* ══ DATA ══ */
+var PROYECTOS = [
+  { id:'tributario',     nombre:'Cumplimiento Tributario',      total:26, vencidas:3,  importantes:5,  normales:18 },
+  { id:'consultas',      nombre:'Consultas Varias',             total:12, vencidas:0,  importantes:0,  normales:12 },
+  { id:'mensual',        nombre:'Cumplimiento Mensual',         total:10, vencidas:0,  importantes:2,  normales:8  },
+  { id:'especial',       nombre:'Trabajo especial',             total:9,  vencidas:1,  importantes:0,  normales:8  },
+  { id:'remuneraciones', nombre:'Cumplimiento Remuneraciones',  total:5,  vencidas:0,  importantes:0,  normales:5  },
+  { id:'transferencias', nombre:'Precios de Transferencias',    total:4,  vencidas:0,  importantes:1,  normales:3  },
+  { id:'asesorias',      nombre:'Cumplimiento Asesorías',       total:3,  vencidas:0,  importantes:0,  normales:3  },
+  { id:'contable',       nombre:'Cumplimiento Contable',        total:3,  vencidas:0,  importantes:0,  normales:3  },
+];
+
+var TAREAS = [
+  { proyectoId:'tributario',    proyecto:'Cumplimiento Tributario',    desc:'Revisión declaración anual Ufinet',             grupo:'Ufinet',            encargado:'Juan Pérez',    avEn:'JP', avBg:'var(--accent-navy)', inicio:'01/05/2026', termino:'30/05/2026', semaforo:'vencida',   estado:'encurso',  prioridad:'urgente',   vac:true  },
+  { proyectoId:'tributario',    proyecto:'Cumplimiento Tributario',    desc:'F22 Agua de Palo',                              grupo:'Agua de Palo',      encargado:'María González',avEn:'MG', avBg:'var(--accent)',       inicio:'01/04/2026', termino:'30/06/2026', semaforo:'atiempo',   estado:'pendiente', prioridad:'normal',    vac:false },
+  { proyectoId:'mensual',       proyecto:'Cumplimiento Mensual',       desc:'Revisión F29 — Montoya',                        grupo:'Fuentes Bro',       encargado:'Juan Pérez',    avEn:'JP', avBg:'var(--accent-navy)', inicio:'01/03/2026', termino:'02/04/2026', semaforo:'vencida',   estado:'encurso',  prioridad:'urgente',   vac:true, rec:true  },
+  { proyectoId:'mensual',       proyecto:'Cumplimiento Mensual',       desc:'Cierre mensual García Ltda.',                   grupo:'Agua de Palo',      encargado:'María González',avEn:'MG', avBg:'var(--accent)',       inicio:'01/03/2026', termino:'05/04/2026', semaforo:'porvencer', estado:'encurso',  prioridad:'alta',      vac:false, cob:true },
+  { proyectoId:'transferencias',proyecto:'Precios de Transferencias',  desc:'DJ 1907 precios de transferencia Brenntag',     grupo:'Brenntag',          encargado:'Juan Pérez',    avEn:'JP', avBg:'var(--accent-navy)', inicio:'01/06/2026', termino:'30/06/2026', semaforo:'atiempo',   estado:'asignado', prioridad:'normal',    vac:false },
+  { proyectoId:'transferencias',proyecto:'Precios de Transferencias',  desc:'Presentación DJ 1907 en IFM Electronic',        grupo:'IFM Electronic',    encargado:'Rodrigo Díaz',  avEn:'RD', avBg:'var(--purple)',       inicio:'26/05/2026', termino:'30/06/2026', semaforo:'atiempo',   estado:'asignado', prioridad:'importante',vac:false },
+  { proyectoId:'remuneraciones',proyecto:'Cumplimiento Remuneraciones',desc:'Liquidaciones mensuales',                       grupo:'Fuentes Bro',       encargado:'María González',avEn:'MG', avBg:'var(--accent)',       inicio:'01/04/2026', termino:'28/04/2026', semaforo:'atiempo',   estado:'pendiente', prioridad:'normal',    vac:false, rec:true },
+  { proyectoId:'consultas',     proyecto:'Consultas Varias',           desc:'Factura de Compra Notco',                       grupo:'Notco',             encargado:'Rodrigo Díaz',  avEn:'RD', avBg:'var(--purple)',       inicio:'20/11/2025', termino:'21/11/2025', semaforo:'vencida',   estado:'encurso',  prioridad:'normal',    vac:false },
+  { proyectoId:'especial',      proyecto:'Trabajo especial',           desc:'Elaboración informe precio transferencia',       grupo:'Precio Transferencia',encargado:'Juan Pérez', avEn:'JP', avBg:'var(--accent-navy)', inicio:'19/11/2025', termino:'25/11/2025', semaforo:'vencida',   estado:'asignado', prioridad:'importante',vac:true  },
+];
+
+var proyectoActivo = sessionStorage.getItem('fb_proyectoActivo') || null;
+
+/* ══ RENDER PROYECTOS ══ */
+function renderProyectos() {
+  var grid = document.getElementById('proj-cards-grid');
+  if (!grid) return;
+  var html = '';
+  PROYECTOS.forEach(function(p) {
+    var cls = p.vencidas > 0 ? 'urgent' : p.importantes > 0 ? 'important' : '';
+    var sel = proyectoActivo === p.id ? 'selected' : '';
+    var chips = '';
+    if (p.vencidas > 0)    chips += '<span class="proj-chip proj-chip-red">'+p.vencidas+' vencida'+(p.vencidas>1?'s':'')+'</span>';
+    if (p.importantes > 0) chips += '<span class="proj-chip proj-chip-orange">'+p.importantes+' importante'+(p.importantes>1?'s':'')+'</span>';
+    if (p.normales > 0)    chips += '<span class="proj-chip proj-chip-gray">'+p.normales+' normal'+(p.normales>1?'es':'')+'</span>';
+    html += '<div class="proj-card '+cls+' '+sel+'" onclick="selectProyecto(\''+p.id+'\',\''+p.nombre+'\')">'
+          + '<div class="proj-card-name">'+p.nombre+'</div>'
+          + '<div class="proj-card-total">'+p.total+' tareas</div>'
+          + '<div class="proj-card-chips">'+chips+'</div>'
+          + '</div>';
+  });
+  html += '<div class="proj-ver-todas" onclick="clearProjFilter()"><i class="fa fa-layout-grid"></i> Ver todas</div>';
+  grid.innerHTML = html;
+}
+
+function selectProyecto(id, nombre) {
+  proyectoActivo = id;
+  sessionStorage.setItem('fb_proyectoActivo', id);
+  renderProyectos();
+  var wrap = document.getElementById('active-filter-wrap');
+  var lbl  = document.getElementById('active-filter-label');
+  if (wrap) wrap.style.display = 'block';
+  if (lbl)  lbl.textContent = nombre;
+  renderTareas();
+}
+
+function clearProjFilter() {
+  proyectoActivo = null;
+  sessionStorage.removeItem('fb_proyectoActivo');
+  renderProyectos();
+  var wrap = document.getElementById('active-filter-wrap');
+  if (wrap) wrap.style.display = 'none';
+  renderTareas();
+}
+
+/* ══ RENDER TAREAS ══ */
+function semBadge(s) {
+  if (s==='vencida')   return '<span class="badge red"><i class="fa fa-circle" style="font-size:7px;"></i> Vencida</span>';
+  if (s==='porvencer') return '<span class="badge orange"><i class="fa fa-circle" style="font-size:7px;"></i> Por vencer</span>';
+  if (s==='atiempo')   return '<span class="badge green"><i class="fa fa-circle" style="font-size:7px;"></i> A tiempo</span>';
+  return '';
+}
+function estadoBadge(s) {
+  if (s==='encurso')   return '<span class="estado-badge estado-encurso">En curso</span>';
+  if (s==='asignado')  return '<span class="estado-badge estado-asignado">Asignado</span>';
+  if (s==='pendiente') return '<span class="estado-badge estado-otro">Pendiente</span>';
+  if (s==='listo')     return '<span class="estado-badge estado-listo">Terminado</span>';
+  return '';
+}
+function prioBadge(p) {
+  if (p==='urgente')    return '<span class="prio-badge prio-urgente">Urgente</span>';
+  if (p==='alta')       return '<span class="prio-badge prio-alta">Alta</span>';
+  if (p==='importante') return '<span class="prio-badge prio-alta">Importante</span>';
+  return '<span class="prio-badge prio-normal">Normal</span>';
+}
+
+function renderTareas() {
+  var tbody = document.getElementById('tareas-tbody');
+  var empty = document.getElementById('tareas-empty');
+  if (!tbody) return;
+
+  var fSem  = (document.getElementById('f-semaforo')  || {}).value || '';
+  var fEnc  = (document.getElementById('f-encargado') || {}).value || '';
+  var fBusq = ((document.getElementById('f-buscar')   || {}).value || '').toLowerCase();
+
+  var filtered = TAREAS.filter(function(t) {
+    var matchProy = !proyectoActivo || t.proyectoId === proyectoActivo;
+    var matchSem  = !fSem  || t.semaforo === fSem;
+    var matchEnc  = !fEnc  || t.encargado === fEnc;
+    var matchBusq = !fBusq || t.desc.toLowerCase().indexOf(fBusq) >= 0
+                           || t.proyecto.toLowerCase().indexOf(fBusq) >= 0
+                           || t.grupo.toLowerCase().indexOf(fBusq) >= 0;
+    return matchProy && matchSem && matchEnc && matchBusq;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '';
+    if (empty) empty.style.display = 'block';
+    return;
+  }
+  if (empty) empty.style.display = 'none';
+
+  tbody.innerHTML = filtered.map(function(t) {
+    var encHTML = '<div class="enc-cell"><div class="uav"><div class="av" style="background:'+t.avBg+';width:22px;height:22px;font-size:9px;">'+t.avEn+'</div> '+t.encargado+'</div>';
+    if (t.vac) encHTML += '<span class="badge-vac"><i class="fa fa-umbrella-beach" style="font-size:9px;"></i> De vacaciones</span>';
+    if (t.cob) encHTML += '<span class="badge-cob"><i class="fa fa-arrows-left-right" style="font-size:9px;"></i> Cubre a Juan P.</span>';
+    encHTML += '</div>';
+
+    var descHTML = '<div class="desc-container"><div class="desc-limitada">'+t.desc+'</div>';
+    if (t.rec) descHTML += '<span class="badge-rec" style="margin-top:4px;display:inline-flex;"><i class="fa fa-rotate" style="font-size:9px;"></i> Mensual</span>';
+    descHTML += '</div>';
+
+    return '<tr>'
+      + '<td>'+t.proyecto+'</td>'
+      + '<td>'+descHTML+'</td>'
+      + '<td class="td-fecha">'+t.grupo+'</td>'
+      + '<td>'+encHTML+'</td>'
+      + '<td class="td-fecha">'+t.inicio+'</td>'
+      + '<td class="td-fecha">'+t.termino+'</td>'
+      + '<td>'+semBadge(t.semaforo)+'</td>'
+      + '<td>'+estadoBadge(t.estado)+'</td>'
+      + '<td>'+prioBadge(t.prioridad)+'</td>'
+      + '<td><div class="actions">'
+      + '<a class="btn-accion editar" title="Editar"><i class="fa fa-pen"></i></a>'
+      + '<a class="btn-accion ver" title="Ver"><i class="fa fa-eye"></i></a>'
+      + '<a class="btn-accion eliminar" title="Eliminar"><i class="fa fa-trash"></i></a>'
+      + '</div></td>'
+      + '</tr>';
+  }).join('');
+}
+
+/* ══ NAVEGACIÓN ══ */
+var screenNames = {
+  inicio:'Inicio', tareas:'Tareas', 'nueva-tarea':'Tareas › Nueva tarea',
+  recurrentes:'Tareas › Recurrentes', disp:'Disponibilidad',
+  'disp-crear':'Disponibilidad › Registrar período',
+  calendario:'Calendario', catalogos:'Catálogos', usuarios:'Usuarios'
+};
+var navMap = {
+  inicio:'nav-inicio', tareas:'nav-tareas', 'nueva-tarea':'nav-tareas',
+  recurrentes:'nav-recurrentes', disp:'nav-disp', 'disp-crear':'nav-disp',
+  calendario:'nav-calendario', catalogos:'nav-catalogos', usuarios:'nav-usuarios'
+};
+
+function goTo(page) {
+  document.querySelectorAll('.proto-screen').forEach(function(s){ s.classList.remove('active'); });
+  var s = document.getElementById('screen-'+page);
+  if (s) s.classList.add('active');
+
+  document.querySelectorAll('.sidebar-menu a').forEach(function(a){ a.classList.remove('active'); });
+  var navId = navMap[page];
+  if (navId && document.getElementById(navId)) document.getElementById(navId).classList.add('active');
+
+  var crumb = document.getElementById('proto-crumb');
+  if (crumb) crumb.textContent = screenNames[page] || page;
+
+  if (page === 'tareas') {
+    setTab('activas');
+    renderProyectos();
+    // Restore filter chip if needed
+    if (proyectoActivo) {
+      var p = PROYECTOS.find(function(x){ return x.id === proyectoActivo; });
+      if (p) {
+        var wrap = document.getElementById('active-filter-wrap');
+        var lbl  = document.getElementById('active-filter-label');
+        if (wrap) wrap.style.display = 'block';
+        if (lbl)  lbl.textContent = p.nombre;
+      }
+    }
+    renderTareas();
+  }
+  window.scrollTo(0, 0);
+}
+
+function setTab(tab) {
+  ['activas','terminadas'].forEach(function(t) {
+    var el  = document.getElementById('tareas-tab-'+t);
+    var btn = document.getElementById('tab-'+t);
+    if (el)  el.style.display  = (t===tab) ? '' : 'none';
+    if (btn) btn.classList.toggle('activo', t===tab);
+  });
+}
+
+function setVista(v) {
+  var ciclo = document.getElementById('rec-vista-ciclo');
+  var lista = document.getElementById('rec-vista-lista');
+  var btnC  = document.getElementById('btn-vista-ciclo');
+  var btnL  = document.getElementById('btn-vista-lista');
+  if (!ciclo || !lista) return;
+  if (v==='ciclo') {
+    ciclo.style.display=''; lista.style.display='none';
+    btnC.classList.add('active'); btnL.classList.remove('active');
+  } else {
+    ciclo.style.display='none'; lista.style.display='';
+    btnL.classList.add('active'); btnC.classList.remove('active');
+  }
+}
+
+function setFreq(el, val) {
+  el.closest('.freq-opts').querySelectorAll('.freq-btn').forEach(function(b){ b.classList.remove('sel'); });
+  el.classList.add('sel');
+  var nexts = { semanal:'07/04/2026 → 14/04/2026', mensual:'01/05/2026 → 31/05/2026', trimestral:'01/07/2026 → 30/09/2026', anual:'01/04/2027 → 30/04/2027' };
+  var preview = document.getElementById('rec-preview');
+  if (val==='none') { if(preview) preview.style.display='none'; return; }
+  if (preview) preview.style.display='flex';
+  var next = document.getElementById('rec-next');
+  if (next && nexts[val]) next.textContent = nexts[val];
+}
+
+function openModal()  { document.getElementById('modal-finalizar').classList.add('open'); }
+function closeModal() { document.getElementById('modal-finalizar').classList.remove('open'); }
+function toggleRadio(el) {
+  el.closest('.radio-opts').querySelectorAll('.radio-opt').forEach(function(r){ r.classList.remove('sel'); });
+  el.classList.add('sel');
+  el.querySelector('input').checked = true;
+}
+
+/* ══ CLOCK ══ */
+(function(){
+  function pad(n){ return n<10?'0'+n:n; }
+  function tick(){
+    var d = new Date();
+    var el = document.getElementById('topbar-clock');
+    if (el) el.textContent = pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+  }
+  tick(); setInterval(tick, 1000);
+})();
+
+/* ══ INIT ══ */
+goTo('inicio');
+</script>
+</body>
+</html>
